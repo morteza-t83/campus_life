@@ -34,6 +34,8 @@ The specification is approved; application implementation is on hold until expli
 - Always use Conventional Commits (`<type>[optional scope]: <description>`). Keep commits atomic, focused, and descriptive.
 - After completing a ticket, validate the changes, record validation evidence and update its status in the corresponding local ticket within the same branch, then commit using Conventional Commits. Inspect the staged diff for unnecessary files and secrets before committing any changes.
 - Push the working branch and open a pull request targeting `master`. Include the exact ticket ID for ticket-related work, an implementation summary, and validation results in the pull request. For work unrelated to tickets, state that no ticket applies.
+- Use Conventional Commits for pull request titles and ensure each title accurately describes the proposed changes.
+- Integrate pull requests into `master` using squash merging to maintain a clean, linear commit history. Ensure every squash commit message follows Conventional Commits and accurately describes the integrated changes.
 - Never merge pull requests without explicit user approval.
 - Never force-push without explicit user approval.
 
