@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.campus_life"
+    namespace = "ir.sharif.mp.s401105764"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,8 +15,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.campus_life"
+        // Approved numeric-segment compatibility correction; see docs/adr/0001-student-application-id.md.
+        applicationId = "ir.sharif.mp.s401105764"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
