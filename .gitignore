@@ -46,3 +46,50 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Editor state, operating system files, and temporary output
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.swo
+*~
+*.tmp
+*.temp
+*.bak
+/tmp/
+/temp/
+
+# Generated Flutter/Gradle output (keep dependency lockfiles)
+.flutter-plugins
+**/build/
+.gradle/
+.kotlin/
+*.apk
+*.aab
+*.ipa
+
+# Local credentials and signing material; only sanitized examples belong in Git
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.mobileprovision
+*.key
+*.pem
+key.properties
+local.properties
+
+# Scratch output is disposable except for the authoritative local issue tracker.
+/.scratch/*
+!/.scratch/campus-life/
+/.scratch/campus-life/*
+!/.scratch/campus-life/README.md
+!/.scratch/campus-life/issues/
