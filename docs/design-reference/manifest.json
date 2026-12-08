@@ -1,0 +1,1999 @@
+{
+  "archive_sha256": "262F8918FDFA31BFE79FCE553DB1FF6EF3DE28245CD6DF3D51C8256F089F80BC",
+  "renderer": "figcraft-cli 0.20.0",
+  "scale": 1,
+  "frames": [
+    {
+      "id": 1108,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_01_Dashboard_Light",
+      "file": "frames/SCR_01_Dashboard_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "220F43695384B2D8C1F9A9BD4C29E439361675DC6896CFDAB68F0AD1DC45DE21"
+    },
+    {
+      "id": 1173,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_02_CoursesList_Light",
+      "file": "frames/SCR_02_CoursesList_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "F32EEA74552545E2BBB2FB570D6837A0CADB05E6CB0788D9999EC4AFD9487383"
+    },
+    {
+      "id": 1246,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_03_CourseDetails_Light",
+      "file": "frames/SCR_03_CourseDetails_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "27FC706811E15B0D81D432000D2A1C9386BFEAFE501E7EDBB7DE124F7BB4F9A3"
+    },
+    {
+      "id": 1303,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_04_Timetable_Light",
+      "file": "frames/SCR_04_Timetable_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "84E7A59174E3B7814E70D9E3728FCB9A66C1CC4D18BAB238C5E836D8E0C4F6EA"
+    },
+    {
+      "id": 1362,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_05_Calendar_Light",
+      "file": "frames/SCR_05_Calendar_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "0F0602A6BCE19CF8374DC439AB0153A2122DACE6AC217002A66F948D7D010F57"
+    },
+    {
+      "id": 1436,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_06_Profile_Light",
+      "file": "frames/SCR_06_Profile_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "2CBB7020FF63DCA441BFDE6A0A8C5F6138D5B3D51AEB951FA849B5A950AF02BF"
+    },
+    {
+      "id": 1490,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_07_Notifications_Light",
+      "file": "frames/SCR_07_Notifications_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "BA6B4B38097FAFAA8871CCDA3CE1904AA96C5D9A1582632B8561A2BC0E8A7D13"
+    },
+    {
+      "id": 1535,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_08_SemesterManagement_Light",
+      "file": "frames/SCR_08_SemesterManagement_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "B61EC5A9794B744D47CE2F17D4D83649F6AE7CFDE8084DD119D5626038494EEF"
+    },
+    {
+      "id": 1566,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_09_DataManagement_Light",
+      "file": "frames/SCR_09_DataManagement_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "2B20641DADD46751F4872BB699763A02EE61DF72CCF148031E03FF85F7EEAF0E"
+    },
+    {
+      "id": 1597,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_10_GlobalSearch_Light",
+      "file": "frames/SCR_10_GlobalSearch_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "0281CD76A3494143473868394A7E06303083D69F61E37328E681FB52D265CFD6"
+    },
+    {
+      "id": 1642,
+      "page": "Page 06 — Main Screens (RTL Light & LTR)",
+      "name": "SCR_11_Dashboard_LTR_Light",
+      "file": "frames/SCR_11_Dashboard_LTR_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "7397EFFF1BB43389C3D5DAA7112BFA167E31493036DC7E40DE2380C40843E0A6"
+    },
+    {
+      "id": 1701,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_01_Dashboard_Dark",
+      "file": "frames/SCR_01_Dashboard_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "01F55BBEC71727F5BA690B1F238FABB4301F0D9E5CE5E378D81B013789824C28"
+    },
+    {
+      "id": 1766,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_02_CoursesList_Dark",
+      "file": "frames/SCR_02_CoursesList_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "AEAF77955CBECE0D3D7FB286B7CEA3C7A1BABA6CA8FDA2D35675F1C54E74F1EC"
+    },
+    {
+      "id": 1839,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_03_CourseDetails_Dark",
+      "file": "frames/SCR_03_CourseDetails_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "F08053B11628BDF663D5A7AA7E6A88FFBA3FDC788FAAFA4B3C08FAF3D33B3507"
+    },
+    {
+      "id": 1896,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_04_Timetable_Dark",
+      "file": "frames/SCR_04_Timetable_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "64532AE868ED6EF4B40DEADFDFF08E1171840B246F2C2F0A2DBA84FA1224345C"
+    },
+    {
+      "id": 1955,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_05_Calendar_Dark",
+      "file": "frames/SCR_05_Calendar_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "D9730B6450F6AFF06C120C3E7F385773E0669E99BC90E9C89EB39EB4466DD80F"
+    },
+    {
+      "id": 2029,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_06_Profile_Dark",
+      "file": "frames/SCR_06_Profile_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "4681E6F3B6209B45E4CD8274C4B749BE9E840600B5247FE814010E139AFBF2D1"
+    },
+    {
+      "id": 2083,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_07_Notifications_Dark",
+      "file": "frames/SCR_07_Notifications_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "BE8E9B23E4D4F7330E3215E43DAA0B1300C8298B619A79F2A932B6BC07161283"
+    },
+    {
+      "id": 2128,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_08_SemesterManagement_Dark",
+      "file": "frames/SCR_08_SemesterManagement_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "03C14C0C588401A3C50D99E20AC8A5CD6AD7393161AD64D9B411D472796F490E"
+    },
+    {
+      "id": 2159,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_09_DataManagement_Dark",
+      "file": "frames/SCR_09_DataManagement_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "48EB9ECC5C601501B8CAD6DCA81E759A03787955655D707149A37E26AE0FD619"
+    },
+    {
+      "id": 2190,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_10_GlobalSearch_Dark",
+      "file": "frames/SCR_10_GlobalSearch_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "FF455D16E2A7920FB286876231DF34625698ADB83427A2F7022B9F605A8EFC7A"
+    },
+    {
+      "id": 2235,
+      "page": "Page 07 — Dark Mode Suite",
+      "name": "SCR_11_Dashboard_LTR_Dark",
+      "file": "frames/SCR_11_Dashboard_LTR_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "31833DF46044DA225C441148C67FF14C2AA3FB60B74E551107F99F756FFF9913"
+    },
+    {
+      "id": 2294,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_01_Onboarding_Step1_Light",
+      "file": "frames/SCR_Sup_01_Onboarding_Step1_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "1F601DCDFEE4DE9345F5032B9FE2451B41894CD70D2CF07CE56E47D5968EC84B"
+    },
+    {
+      "id": 2310,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_02_Onboarding_Step2_Light",
+      "file": "frames/SCR_Sup_02_Onboarding_Step2_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "FB1A3F0E2B786C607CDBE95F74BB746A344B741048E44E6FDCD4B873B7FA23AA"
+    },
+    {
+      "id": 2337,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_04_ExtendDeadlineSheet_Light",
+      "file": "frames/SCR_Sup_04_ExtendDeadlineSheet_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "AE43F9735F0E1991E74701C973603783747282B5775DC20CA3B221084FABA902"
+    },
+    {
+      "id": 2357,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_05_EndSemesterConfirmModal_Light",
+      "file": "frames/SCR_Sup_05_EndSemesterConfirmModal_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "52E833782EEBE32DF2703F8EB747F0C054B581AC4CC72F2B15A97C58D475C84F"
+    },
+    {
+      "id": 2372,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_01_Onboarding_Step1_Dark",
+      "file": "frames/SCR_Sup_01_Onboarding_Step1_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "DC98086A36F511B1DAE23D4DBC88EDED85410950A984B86898C406319FECACD7"
+    },
+    {
+      "id": 2388,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_02_Onboarding_Step2_Dark",
+      "file": "frames/SCR_Sup_02_Onboarding_Step2_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "FE83D72823DF5BC285903BF9428D7AB6579D3AC31BE311AD3D7969F25344ABD0"
+    },
+    {
+      "id": 2415,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_04_ExtendDeadlineSheet_Dark",
+      "file": "frames/SCR_Sup_04_ExtendDeadlineSheet_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "29C9E4C75A27190381558445724088814E6A02068A7D903E4E7F88F34E5165F8"
+    },
+    {
+      "id": 2435,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_05_EndSemesterConfirmModal_Dark",
+      "file": "frames/SCR_Sup_05_EndSemesterConfirmModal_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "5FC81C721A10DF2CEEB6186D1FD7D889FFCB95A30091E71E88F48404E5B50023"
+    },
+    {
+      "id": 2715,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_00_Splash_Light",
+      "file": "frames/SCR_Sup_00_Splash_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "BF7E78E99951B4ED5077E6124BE20B07886619081E10B52C924E0CFA9FC67A06"
+    },
+    {
+      "id": 2730,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_00_Splash_Dark",
+      "file": "frames/SCR_Sup_00_Splash_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "FD1E1EC225AC26ED98DD33C1391C1EF70A93DB4AE2C14A748948F6DA0992F56E"
+    },
+    {
+      "id": 2745,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_06_LockScreen_Light",
+      "file": "frames/SCR_Sup_06_LockScreen_Light.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "2794E9DD29575B363CE8D28BDE92AB255910FCBC8117C9C0CA2C2236986F4C33"
+    },
+    {
+      "id": 2793,
+      "page": "Page 08 — Supporting Screens & Modals",
+      "name": "SCR_Sup_06_LockScreen_Dark",
+      "file": "frames/SCR_Sup_06_LockScreen_Dark.png",
+      "width": 412,
+      "height": 892,
+      "sha256": "4665710DCFF30073275A1AFA045E75CB9B108AE5AA98BF723BD8100F6760EC85"
+    }
+  ],
+  "prototype_actions": [
+    {
+      "source_id": 1113,
+      "source_name": "BellBox",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1490
+      },
+      "destination_name": "SCR_07_Notifications_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1158,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1161,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1362
+      },
+      "destination_name": "SCR_05_Calendar_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1164,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1173
+      },
+      "destination_name": "SCR_02_CoursesList_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1167,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1303
+      },
+      "destination_name": "SCR_04_Timetable_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1184,
+      "source_name": "SearchBar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1597
+      },
+      "destination_name": "SCR_10_GlobalSearch_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1194,
+      "source_name": "CourseCard_0",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1246
+      },
+      "destination_name": "SCR_03_CourseDetails_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1231,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1234,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1362
+      },
+      "destination_name": "SCR_05_Calendar_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1240,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1303
+      },
+      "destination_name": "SCR_04_Timetable_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1243,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1256,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1173
+      },
+      "destination_name": "SCR_02_CoursesList_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1285,
+      "source_name": "BtnExtend",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2337
+      },
+      "destination_name": "SCR_Sup_04_ExtendDeadlineSheet_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1347,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1350,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1362
+      },
+      "destination_name": "SCR_05_Calendar_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1353,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1173
+      },
+      "destination_name": "SCR_02_CoursesList_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1359,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1421,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1427,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1173
+      },
+      "destination_name": "SCR_02_CoursesList_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1430,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1303
+      },
+      "destination_name": "SCR_04_Timetable_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1433,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1454,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1459,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1535
+      },
+      "destination_name": "SCR_08_SemesterManagement_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1464,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1642
+      },
+      "destination_name": "SCR_11_Dashboard_LTR_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1469,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1566
+      },
+      "destination_name": "SCR_09_DataManagement_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1478,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1362
+      },
+      "destination_name": "SCR_05_Calendar_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1481,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1173
+      },
+      "destination_name": "SCR_02_CoursesList_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1484,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1303
+      },
+      "destination_name": "SCR_04_Timetable_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1487,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1500,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1545,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1554,
+      "source_name": "BtnEndSem",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2357
+      },
+      "destination_name": "SCR_Sup_05_EndSemesterConfirmModal_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1576,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1607,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1650,
+      "source_name": "BellBoxLTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1490
+      },
+      "destination_name": "SCR_07_Notifications_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1666,
+      "source_name": "C1",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1246
+      },
+      "destination_name": "SCR_03_CourseDetails_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1688,
+      "source_name": "Tab_timetable_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1303
+      },
+      "destination_name": "SCR_04_Timetable_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1691,
+      "source_name": "Tab_courses_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1173
+      },
+      "destination_name": "SCR_02_CoursesList_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1694,
+      "source_name": "Tab_calendar_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1362
+      },
+      "destination_name": "SCR_05_Calendar_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1697,
+      "source_name": "Tab_profile_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1706,
+      "source_name": "BellBox",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2083
+      },
+      "destination_name": "SCR_07_Notifications_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1751,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1754,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1955
+      },
+      "destination_name": "SCR_05_Calendar_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1757,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1766
+      },
+      "destination_name": "SCR_02_CoursesList_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1760,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1896
+      },
+      "destination_name": "SCR_04_Timetable_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1777,
+      "source_name": "SearchBar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2190
+      },
+      "destination_name": "SCR_10_GlobalSearch_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1787,
+      "source_name": "CourseCard_0",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1839
+      },
+      "destination_name": "SCR_03_CourseDetails_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1824,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1827,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1955
+      },
+      "destination_name": "SCR_05_Calendar_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1833,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1896
+      },
+      "destination_name": "SCR_04_Timetable_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1836,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1849,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1766
+      },
+      "destination_name": "SCR_02_CoursesList_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1878,
+      "source_name": "BtnExtend",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2415
+      },
+      "destination_name": "SCR_Sup_04_ExtendDeadlineSheet_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1940,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1943,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1955
+      },
+      "destination_name": "SCR_05_Calendar_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1946,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1766
+      },
+      "destination_name": "SCR_02_CoursesList_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 1952,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2014,
+      "source_name": "Tab_profile",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2020,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1766
+      },
+      "destination_name": "SCR_02_CoursesList_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2023,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1896
+      },
+      "destination_name": "SCR_04_Timetable_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2026,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2047,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2052,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2128
+      },
+      "destination_name": "SCR_08_SemesterManagement_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2057,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2235
+      },
+      "destination_name": "SCR_11_Dashboard_LTR_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2062,
+      "source_name": "SetRow",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2159
+      },
+      "destination_name": "SCR_09_DataManagement_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2071,
+      "source_name": "Tab_calendar",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1955
+      },
+      "destination_name": "SCR_05_Calendar_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2074,
+      "source_name": "Tab_courses",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1766
+      },
+      "destination_name": "SCR_02_CoursesList_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2077,
+      "source_name": "Tab_timetable",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1896
+      },
+      "destination_name": "SCR_04_Timetable_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2080,
+      "source_name": "Tab_home",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2093,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2138,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2147,
+      "source_name": "BtnEndSem",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2435
+      },
+      "destination_name": "SCR_Sup_05_EndSemesterConfirmModal_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2169,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2200,
+      "source_name": "BackBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2243,
+      "source_name": "BellBoxLTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2083
+      },
+      "destination_name": "SCR_07_Notifications_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2259,
+      "source_name": "C1",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1839
+      },
+      "destination_name": "SCR_03_CourseDetails_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2281,
+      "source_name": "Tab_timetable_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1896
+      },
+      "destination_name": "SCR_04_Timetable_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2284,
+      "source_name": "Tab_courses_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1766
+      },
+      "destination_name": "SCR_02_CoursesList_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2287,
+      "source_name": "Tab_calendar_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1955
+      },
+      "destination_name": "SCR_05_Calendar_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2290,
+      "source_name": "Tab_profile_LTR",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2306,
+      "source_name": "BtnStart",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2310
+      },
+      "destination_name": "SCR_Sup_02_Onboarding_Step2_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2308,
+      "source_name": "BtnSkip",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2332,
+      "source_name": "ThemeDark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2388
+      },
+      "destination_name": "SCR_Sup_02_Onboarding_Step2_Dark",
+      "transition": {
+        "type": "smartAnimate"
+      }
+    },
+    {
+      "source_id": 2335,
+      "source_name": "BtnFinish",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2345,
+      "source_name": "CloseBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1246
+      },
+      "destination_name": "SCR_03_CourseDetails_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2355,
+      "source_name": "BtnConfirmExtend",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1246
+      },
+      "destination_name": "SCR_03_CourseDetails_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2368,
+      "source_name": "BtnCancel",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1535
+      },
+      "destination_name": "SCR_08_SemesterManagement_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2370,
+      "source_name": "BtnArchive",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1535
+      },
+      "destination_name": "SCR_08_SemesterManagement_Light",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2384,
+      "source_name": "BtnStart",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2388
+      },
+      "destination_name": "SCR_Sup_02_Onboarding_Step2_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2386,
+      "source_name": "BtnSkip",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2407,
+      "source_name": "ThemeLight",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2310
+      },
+      "destination_name": "SCR_Sup_02_Onboarding_Step2_Light",
+      "transition": {
+        "type": "smartAnimate"
+      }
+    },
+    {
+      "source_id": 2413,
+      "source_name": "BtnFinish",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2423,
+      "source_name": "CloseBtn",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1839
+      },
+      "destination_name": "SCR_03_CourseDetails_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2433,
+      "source_name": "BtnConfirmExtend",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1839
+      },
+      "destination_name": "SCR_03_CourseDetails_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2446,
+      "source_name": "BtnCancel",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2128
+      },
+      "destination_name": "SCR_08_SemesterManagement_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2448,
+      "source_name": "BtnArchive",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2128
+      },
+      "destination_name": "SCR_08_SemesterManagement_Dark",
+      "transition": {
+        "type": "instant"
+      }
+    },
+    {
+      "source_id": 2670,
+      "source_name": "PillDark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2029
+      },
+      "destination_name": "SCR_06_Profile_Dark",
+      "transition": {
+        "type": "smartAnimate"
+      }
+    },
+    {
+      "source_id": 2679,
+      "source_name": "PillLightDark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1436
+      },
+      "destination_name": "SCR_06_Profile_Light",
+      "transition": {
+        "type": "smartAnimate"
+      }
+    },
+    {
+      "source_id": 2682,
+      "source_name": "SetRow_PinLogin",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2745
+      },
+      "destination_name": "SCR_Sup_06_LockScreen_Light",
+      "transition": {
+        "type": "slideIn",
+        "direction": "left"
+      }
+    },
+    {
+      "source_id": 2699,
+      "source_name": "SetRow_PinLogin_Dark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2793
+      },
+      "destination_name": "SCR_Sup_06_LockScreen_Dark",
+      "transition": {
+        "type": "slideIn",
+        "direction": "left"
+      }
+    },
+    {
+      "source_id": 2715,
+      "source_name": "SCR_Sup_00_Splash_Light",
+      "trigger": {
+        "type": "afterDelay",
+        "ms": 1500
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2745
+      },
+      "destination_name": "SCR_Sup_06_LockScreen_Light",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2715,
+      "source_name": "SCR_Sup_00_Splash_Light",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2745
+      },
+      "destination_name": "SCR_Sup_06_LockScreen_Light",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2730,
+      "source_name": "SCR_Sup_00_Splash_Dark",
+      "trigger": {
+        "type": "afterDelay",
+        "ms": 1500
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2793
+      },
+      "destination_name": "SCR_Sup_06_LockScreen_Dark",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2730,
+      "source_name": "SCR_Sup_00_Splash_Dark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 2793
+      },
+      "destination_name": "SCR_Sup_06_LockScreen_Dark",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2763,
+      "source_name": "Key1",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2784,
+      "source_name": "KeyBioLight",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2785,
+      "source_name": "KeyBioIconL",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2790,
+      "source_name": "FingerprintUnlockPillLight",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1108
+      },
+      "destination_name": "SCR_01_Dashboard_Light",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2811,
+      "source_name": "Key1Dark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2832,
+      "source_name": "KeyBioDark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2833,
+      "source_name": "KeyBioIconD",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "dissolve"
+      }
+    },
+    {
+      "source_id": 2838,
+      "source_name": "FingerprintUnlockPillDark",
+      "trigger": {
+        "type": "onClick"
+      },
+      "action": {
+        "type": "navigate",
+        "dest": 1701
+      },
+      "destination_name": "SCR_01_Dashboard_Dark",
+      "transition": {
+        "type": "dissolve"
+      }
+    }
+  ]
+}
