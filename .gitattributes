@@ -1,0 +1,3 @@
+# Keep shell launchers usable after checkout on every host.
+android/gradlew text eol=lf
+*.bat text eol=crlf

@@ -1,8 +1,6 @@
-gradle-wrapper.jar
+# Keep Gradle wrapper scripts and JAR for reproducible checkout setup.
 /.gradle
 /captures/
-/gradlew
-/gradlew.bat
 /local.properties
 GeneratedPluginRegistrant.java
 .cxx/
