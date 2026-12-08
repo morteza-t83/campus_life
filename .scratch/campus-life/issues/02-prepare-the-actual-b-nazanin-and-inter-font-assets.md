@@ -31,3 +31,4 @@
 - Inspected the generated 412px host specimen at ignored `.scratch/campus-life/typography-specimen.png`: connected Persian, ZWNJ separation, Persian numeral sequences and dates/times, explicit Inter Latin runs, readable English labels, distinct regular/bold weights, and all five prepared guide roles. No missing-glyph boxes or clipping observed.
 - `git check-ignore` confirms both B Nazanin files are excluded. Inter Regular/Bold and the upstream SIL OFL 1.1 license are tracked; B Nazanin binaries and specimen image are not.
 - Limits: this is font preparation and a focused host specimen, not screen acceptance or device execution. No APK was built or distributed. B Nazanin redistribution rights must be established before APK distribution.
+- Code review of `823f15b...967ca71`: Standards 0 findings; Spec 0 findings, applying the user-authorized local B Nazanin exception.
