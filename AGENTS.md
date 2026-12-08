@@ -27,14 +27,15 @@ The specification is approved; application implementation is on hold until expli
 
 ## Git workflow
 
-- Follow lightweight GitHub Flow and keep `main` stable. Never commit or push directly to `main` during normal development; integrate changes through pull requests.
-- Start each implementation ticket on a dedicated branch from the latest `main`. Fetch and fast-forward `main` before branching. Do not combine unrelated tickets in one branch.
+- Follow lightweight GitHub Flow with `master` as the permanent default and integration branch. Keep `master` stable; never commit or push directly to it. Integrate changes through pull requests targeting `master`.
+- Start each implementation ticket on a dedicated branch from the latest `master`. Fetch and fast-forward `master` before branching. Do not combine unrelated tickets in one branch.
 - Every ticket branch MUST include its exact ticket ID and a short description: `<type>/<ticket-id>-<short-description>`. Use `<type>/<short-description>` for work unrelated to tickets.
 - Use lowercase, kebab-case branch names with an appropriate prefix: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, or `build`. Examples: `feat/06-course-management`, `fix/12-timetable-overlap`, `chore/02-font-setup`, `docs/update-readme`.
 - Always use Conventional Commits (`<type>[optional scope]: <description>`). Keep commits atomic, focused, and descriptive.
-- Validate changes before committing, inspect the staged diff for unnecessary files and secrets, and update the corresponding local ticket within the same branch.
-- Never merge pull requests or force-push without explicit user approval.
-- Only when the repository has no commits may the initial local commit establish `main` as a one-time bootstrap exception, using `chore: initialize project`. Preserve existing history otherwise.
+- After completing a ticket, validate the changes, record validation evidence and update its status in the corresponding local ticket within the same branch, then commit using Conventional Commits. Inspect the staged diff for unnecessary files and secrets before committing any changes.
+- Push the working branch and open a pull request targeting `master`. Include the exact ticket ID for ticket-related work, an implementation summary, and validation results in the pull request. For work unrelated to tickets, state that no ticket applies.
+- Never merge pull requests without explicit user approval.
+- Never force-push without explicit user approval.
 
 ## Validation
 

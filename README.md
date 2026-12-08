@@ -27,7 +27,7 @@ Dependency resolution requires access to the configured package registry. The pl
 
 The Gradle wrapper scripts, wrapper JAR, dependency lockfile, design reference, and local issue tracker are versioned. Flutter regenerates ignored package metadata and platform configuration during setup/builds; configure local SDK paths on each machine rather than copying `android/local.properties`. Keep credentials and signing keys outside Git. Inter and B Nazanin preparation remains pending under the existing tickets.
 
-The existing default branch is `master`; the required workflow in [AGENTS.md](AGENTS.md#git-workflow) targets `main`. Before implementation begins, migrate the default branch to `main` and configure GitHub branch protection. Repository preparation does not change remote settings or merge branches.
+The permanent default and integration branch is `master`. Follow the [Git workflow](AGENTS.md#git-workflow): work on dedicated branches and submit pull requests targeting `master`; never commit or push directly to `master`. Merging pull requests and force-pushing require explicit user approval.
 
 ## Run
 
