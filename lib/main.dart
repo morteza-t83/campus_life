@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'typography.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -13,6 +15,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(
+        fontFamily: 'Inter',
+        fontFamilyFallback: const ['B Nazanin'],
+        textTheme: CampusTypography.forLocale(const Locale('en')),
         // This is the theme of your application.
         //
         // TRY THIS: Try running your application with "flutter run". You'll see

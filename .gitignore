@@ -1,4 +1,7 @@
 # Miscellaneous
+# Locally supplied B Nazanin assets; redistribution terms remain unresolved.
+/assets/fonts/b_nazanin/
+
 *.class
 *.log
 *.pyc
