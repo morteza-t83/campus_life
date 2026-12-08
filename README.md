@@ -8,7 +8,7 @@ Priorities are assignment compliance, fidelity to the supplied design, and simpl
 
 The specification is approved. **Application implementation has not started.** The app and its widget test are still the Flutter counter starter; they provide no CampusLife feature coverage.
 
-Remaining preparation includes rendered Figcraft phone-screen verification, obtaining Inter, and preparing the specified B Nazanin font assets. No phone-screen visual acceptance or native integration verification has been completed.
+Ticket 01 completed [rendered Figcraft phone references](docs/design-reference/README.md) for all 34 frames. Remaining preparation includes obtaining Inter and preparing the specified B Nazanin font assets. Application visual acceptance and native integration verification remain pending.
 
 The planned Android application ID is `ir.sharif.mp.s401105764`, with display name `401105764`; the starter configuration has not been changed. See [ADR 0001](docs/adr/0001-student-application-id.md) for the approved correction to the assignment's numeric package pattern.
 

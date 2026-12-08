@@ -4,6 +4,7 @@
 
 - Before tracker operations, read [the local Markdown tracker conventions](docs/agents/issue-tracker.md).
 - For triage status changes, use [the configured vocabulary](docs/agents/triage-labels.md).
+- Never assign Codex, AI agents, or assistant names as ticket owners. Leave ticket ownership unspecified unless explicitly assigned by the user.
 - Before domain exploration, follow [the domain-document guidance](docs/agents/domain.md).
 
 ## Scope and references

@@ -1,6 +1,6 @@
 # CampusLife implementation tickets
 
-Published locally from the approved, refined breakdown. Implementation remains on hold; no ticket has been claimed.
+Published locally from the approved, refined breakdown. Ticket 01 was explicitly authorized and completed; see its verification record. Other tickets retain their recorded authorization and status.
 
 [Specification](../../docs/SPEC.md) · [Shared acceptance rules and coverage](../../docs/IMPLEMENTATION_TICKET_PROPOSAL.md) · [Tracker conventions](../../docs/agents/issue-tracker.md)
 
