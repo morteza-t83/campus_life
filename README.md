@@ -6,9 +6,9 @@ Priorities are assignment compliance, fidelity to the supplied design, and simpl
 
 ## Current status
 
-The specification is approved. **Application implementation has not started.** The app and its widget test are still the Flutter counter starter; they provide no CampusLife feature coverage.
+The specification is approved. The app remains the Flutter counter starter with prepared typography; it provides no CampusLife feature coverage.
 
-Remaining preparation includes rendered Figcraft phone-screen verification, obtaining Inter, and preparing the specified B Nazanin font assets. No phone-screen visual acceptance or native integration verification has been completed.
+Ticket 01 completed [rendered Figcraft phone references](docs/design-reference/README.md) for all 34 frames. Ticket 02 prepares Inter and locally supplied B Nazanin fonts; see [typography setup and distribution limits](docs/TYPOGRAPHY.md). Application visual acceptance and native integration verification remain pending.
 
 The planned Android application ID is `ir.sharif.mp.s401105764`, with display name `401105764`; the starter configuration has not been changed. See [ADR 0001](docs/adr/0001-student-application-id.md) for the approved correction to the assignment's numeric package pattern.
 
@@ -16,7 +16,7 @@ The planned Android application ID is `ir.sharif.mp.s401105764`, with display na
 
 Install Flutter with a bundled Dart SDK satisfying [pubspec.yaml](pubspec.yaml). Android execution/builds additionally need the Android SDK and a compatible JDK; use the Flutter environment report to identify missing components.
 
-From the repository root:
+Before running Flutter, follow the [local B Nazanin setup](docs/TYPOGRAPHY.md#after-cloning). Those binaries are ignored and must be supplied after every fresh clone; Inter and its license are tracked. Then, from the repository root:
 
 ```sh
 flutter doctor
@@ -25,7 +25,7 @@ flutter pub get
 
 Dependency resolution requires access to the configured package registry. The planned application's core functionality is offline.
 
-The Gradle wrapper scripts, wrapper JAR, dependency lockfile, design reference, and local issue tracker are versioned. Flutter regenerates ignored package metadata and platform configuration during setup/builds; configure local SDK paths on each machine rather than copying `android/local.properties`. Keep credentials and signing keys outside Git. Inter and B Nazanin preparation remains pending under the existing tickets.
+The Gradle wrapper scripts, wrapper JAR, dependency lockfile, design reference, and local issue tracker are versioned. Flutter regenerates ignored package metadata and platform configuration during setup/builds; configure local SDK paths on each machine rather than copying `android/local.properties`. Keep credentials and signing keys outside Git.
 
 The permanent default and integration branch is `master`. Follow the [Git workflow](AGENTS.md#git-workflow): work on dedicated branches and submit pull requests targeting `master`; never commit or push directly to `master`. Merging pull requests and force-pushing require explicit user approval.
 

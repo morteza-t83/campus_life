@@ -1,4 +1,7 @@
 # Miscellaneous
+# Locally supplied B Nazanin assets; redistribution terms remain unresolved.
+/assets/fonts/b_nazanin/
+
 *.class
 *.log
 *.pyc
@@ -93,3 +96,6 @@ local.properties
 /.scratch/campus-life/*
 !/.scratch/campus-life/README.md
 !/.scratch/campus-life/issues/
+
+# Generated design references; regenerate from the tracked FigCraft archive.
+/docs/design-reference/frames/

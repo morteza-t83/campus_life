@@ -1,6 +1,6 @@
 # CampusLife implementation tickets
 
-Published locally from the approved, refined breakdown. Ticket 03 implementation was explicitly authorized; see its execution status and evidence. Other tickets remain on hold until explicitly requested.
+Published locally from the approved, refined breakdown. Tickets 01, 02, and 03 were explicitly authorized and completed; see their verification records. Other tickets retain their recorded authorization and status.
 
 [Specification](../../docs/SPEC.md) · [Shared acceptance rules and coverage](../../docs/IMPLEMENTATION_TICKET_PROPOSAL.md) · [Tracker conventions](../../docs/agents/issue-tracker.md)
 

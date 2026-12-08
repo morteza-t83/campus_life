@@ -6,8 +6,6 @@
 
 **Status:** resolved
 
-**Owner:** Codex
-
 **Authorization:** Implementation is on hold until explicitly requested.
 
 [Shared acceptance and testing rules](../../../docs/IMPLEMENTATION_TICKET_PROPOSAL.md#execution-and-acceptance-rules) apply in full, including host-only tests through local `flutter test`.
@@ -34,3 +32,10 @@
 - APK SHA-256: `659A364CF92D9FA599A27E68926D6C61F61ED91B867774B13CB6B090800D0F92`. Generated APK remains local and is excluded from Git.
 - `git diff --check`: passed; temporary wrapper changes are absent from the final diff.
 - This ticket checks starter APK viability only. It does not establish feature completion, installed device execution, or iOS compatibility testing. The starter release configuration still uses the debug signing key.
+
+### PR #3 merge validation — 2026-12-09
+
+- Merged `origin/master` at `91a5bcb` into the ticket branch, preserving ticket 01 design-reference work and ticket 02 typography work. Combined the conflicting tracker summary to acknowledge all three completed tickets. Removed the agent owner field to follow the incoming ownership rule.
+- Required checks after merging: `dart format --output=none --set-exit-if-changed lib test` passed (four files, zero changes); `flutter analyze` passed; `flutter test` passed (two host tests).
+- Prepared ignored local B Nazanin assets using the documented setup; both hashes match `docs/TYPOGRAPHY.md` and both files remain ignored. No font binaries were added to Git.
+- Confirmed incoming `lib`, `test`, `pubspec.yaml`, `docs`, `.gitignore`, `AGENTS.md`, and root `README.md` match `origin/master`; ticket 03 identity configuration remains present. No APK rebuild or device execution was performed for this merge resolution; earlier APK evidence above predates the merged typography assets.
