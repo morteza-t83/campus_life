@@ -6,8 +6,6 @@
 
 **Status:** resolved
 
-**Owner:** Codex
-
 **Authorization:** Implementation is on hold until explicitly requested.
 
 [Shared acceptance and testing rules](../../../docs/IMPLEMENTATION_TICKET_PROPOSAL.md#execution-and-acceptance-rules) apply in full, including host-only tests through local `flutter test`.
