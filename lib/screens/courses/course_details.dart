@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../forms/course_form.dart';
+import '../../forms/assessment_form.dart';
+import '../../localization/assessment_copy.dart';
 import '../../localization/course_copy.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
+import 'assessment_details.dart';
 
 class CourseDetails extends StatefulWidget {
   const CourseDetails({
@@ -114,7 +117,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _tab == 0
+                    children: _tab == 3
+                        ? _assessmentTab(context)
+                        : _tab == 0
                         ? [
                             Text(
                               copy.courseInfo,
@@ -136,8 +141,16 @@ class _CourseDetailsState extends State<CourseDetails> {
                               '${copy.choose('تاریخ ایجاد', 'Created')}: ${copy.date(course.createdAt.toLocal())}',
                             ),
                             const SizedBox(height: 16),
-                            Text(copy.noActivities),
-                            Text(copy.activityHelp),
+                            if (widget.store
+                                .assessmentsFor(widget.courseId)
+                                .isEmpty) ...[
+                              Text(copy.noActivities),
+                              Text(copy.activityHelp),
+                            ] else
+                              Text(
+                                '${copy.tabs[3]}: '
+                                '${copy.number(widget.store.assessmentsFor(widget.courseId).length)}',
+                              ),
                           ]
                         : [
                             Icon(
@@ -172,5 +185,65 @@ class _CourseDetailsState extends State<CourseDetails> {
         ),
       ),
     );
+  }
+
+  List<Widget> _assessmentTab(BuildContext context) {
+    final copy = AssessmentCopy(widget.copy.persian);
+    final assessments = widget.store.assessmentsFor(widget.courseId);
+    return [
+      Row(
+        children: [
+          Expanded(
+            child: Text(
+              widget.copy.tabs[3],
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+          ),
+          IconButton(
+            key: const ValueKey('add-assessment'),
+            tooltip: copy.add,
+            onPressed: () async {
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => AssessmentForm(
+                    store: widget.store,
+                    courseId: widget.courseId,
+                    copy: copy,
+                  ),
+                ),
+              );
+              if (mounted) setState(() {});
+            },
+            icon: const Icon(Icons.add),
+          ),
+        ],
+      ),
+      if (assessments.isEmpty) Text(copy.empty),
+      for (final assessment in assessments)
+        Card(
+          child: ListTile(
+            key: ValueKey('assessment-${assessment.id}'),
+            title: RecordText(assessment.title),
+            subtitle: Text(
+              '${copy.typeName(assessment.type)} · '
+              '${copy.date(assessment.scheduledAt)} · '
+              '${copy.number(assessment.preparation)}%',
+            ),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () async {
+              await Navigator.of(context).push<void>(
+                MaterialPageRoute(
+                  builder: (_) => AssessmentDetails(
+                    store: widget.store,
+                    assessmentId: assessment.id,
+                    copy: copy,
+                  ),
+                ),
+              );
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+    ];
   }
 }
