@@ -166,6 +166,20 @@ void main() {
             await tapVisible(tester, find.text(store.events.single.title));
             await tapVisible(tester, find.text(copy.edit));
             expect(find.byType(EventForm), findsOneWidget);
+            tester.view.viewInsets = const FakeViewPadding(bottom: 280);
+            await tester.pumpAndSettle();
+            await tapVisible(
+              tester,
+              find.byKey(const ValueKey('event-description')),
+            );
+            await tester.enterText(
+              find.byKey(const ValueKey('event-description')),
+              persian
+                  ? 'توضیحات رویداد دانشگاهی با متن طولانی برای بررسی نمایش و ذخیره اطلاعات'
+                  : 'A long description of this personal Event, retained across editing and reload.',
+            );
+            tester.view.resetViewInsets();
+            await tester.pumpAndSettle();
             await tapVisible(tester, find.text(copy.poster));
             expect(find.byType(Image), findsOneWidget);
             picker.fail = true;

@@ -57,13 +57,18 @@ class SemesterCopy {
     );
   }
 
-  DateTime? parseDate(String input) {
+  String normalizeNumberInput(String input) {
     var normalized = input.trim();
     for (var i = 0; i < 10; i++) {
       normalized = normalized
           .replaceAll('۰۱۲۳۴۵۶۷۸۹'[i], '$i')
           .replaceAll('٠١٢٣٤٥٦٧٨٩'[i], '$i');
     }
+    return normalized;
+  }
+
+  DateTime? parseDate(String input) {
+    final normalized = normalizeNumberInput(input);
     if (!RegExp(r'^\d{4}/\d{1,2}/\d{1,2}$').hasMatch(normalized)) return null;
     final parts = normalized.split('/').map(int.parse).toList();
     try {

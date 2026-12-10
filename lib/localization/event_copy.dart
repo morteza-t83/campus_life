@@ -51,12 +51,7 @@ class EventCopy extends SemesterCopy {
     '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}',
   );
   (int, int)? parseTime(String value) {
-    var text = value.trim();
-    for (var i = 0; i < 10; i++) {
-      text = text
-          .replaceAll('۰۱۲۳۴۵۶۷۸۹'[i], '$i')
-          .replaceAll('٠١٢٣٤٥٦٧٨٩'[i], '$i');
-    }
+    final text = normalizeNumberInput(value);
     if (!RegExp(r'^\d{1,2}:\d{2}$').hasMatch(text)) return null;
     final parts = text.split(':').map(int.parse).toList();
     return parts[0] < 24 && parts[1] < 60 ? (parts[0], parts[1]) : null;
