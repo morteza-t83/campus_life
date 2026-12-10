@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:math';
 
 import '../models/semester.dart';
+import '../models/student_profile.dart';
 
 class SemesterStore {
   SemesterStore._(this._file, this._data, this._semesters);
@@ -41,6 +42,14 @@ class SemesterStore {
       Map.unmodifiable(_data['settings'] as Map<String, dynamic>);
   Semester? get activeSemester =>
       _semesters.where((s) => !s.isArchived).firstOrNull;
+
+  StudentProfile get profile =>
+      StudentProfile.fromJson(_data['profile'] as Map<String, dynamic>? ?? {});
+
+  Future<void> updateProfile(StudentProfile profile) async {
+    if (_saving) throw StateError('A save is already in progress');
+    await _save({..._data, 'profile': profile.toJson()});
+  }
 
   Future<void> updatePreferences({
     String? locale,

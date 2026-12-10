@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../localization/semester_copy.dart';
 import '../forms/semester_form.dart';
+import '../forms/profile_form.dart';
+import '../media/poster_picker.dart';
 import '../storage/semester_store.dart';
 import 'semester_screen.dart';
 
@@ -11,10 +13,12 @@ class AppShell extends StatefulWidget {
     required this.store,
     required this.copy,
     required this.onPreferencesChanged,
+    this.profilePicker,
   });
   final SemesterStore store;
   final SemesterCopy copy;
   final VoidCallback onPreferencesChanged;
+  final PosterPicker? profilePicker;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -150,6 +154,55 @@ class _AppShellState extends State<AppShell> {
   );
 
   List<Widget> _profile() => [
+    _panel([
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: CircleAvatar(
+          radius: 28,
+          child: widget.store.profile.image == null
+              ? const Icon(Icons.person_outline)
+              : ClipOval(
+                  child: Image.memory(
+                    widget.store.profile.image!,
+                    width: 56,
+                    height: 56,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stack) =>
+                        const Icon(Icons.person_outline),
+                  ),
+                ),
+        ),
+        title: Text(
+          widget.store.profile.name.isEmpty
+              ? copy.choose('پروفایل دانشجو', 'Student Profile')
+              : widget.store.profile.name,
+        ),
+        subtitle: Text(
+          [
+            widget.store.profile.fieldOfStudy,
+            widget.store.profile.faculty,
+            widget.store.profile.studentNumber,
+          ].where((value) => value.isNotEmpty).join('\n'),
+        ),
+      ),
+      TextButton.icon(
+        key: const ValueKey('edit-profile'),
+        onPressed: () async {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (context) => ProfileForm(
+                store: widget.store,
+                copy: copy,
+                picker: widget.profilePicker ?? DevicePosterPicker(),
+              ),
+            ),
+          );
+          if (mounted) setState(() {});
+        },
+        icon: const Icon(Icons.edit_outlined),
+        label: Text(copy.choose('ویرایش پروفایل', 'Edit Profile')),
+      ),
+    ]),
     _panel([
       Text(
         copy.choose('تنظیمات ظاهری', 'Appearance'),
