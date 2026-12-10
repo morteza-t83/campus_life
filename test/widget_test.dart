@@ -106,12 +106,12 @@ void main() {
         );
         await tester.tap(find.byTooltip(copy.start));
         await tester.pumpAndSettle();
-      await tester.tap(find.text(copy.persian ? '۱۵' : '24').first);
+        await tester.tap(find.text(copy.persian ? '۱۵' : '24').first);
         await tester.pumpAndSettle();
-      if (!copy.persian) {
-        await tester.tap(find.text('OK'));
-        await tester.pumpAndSettle();
-      }
+        if (!copy.persian) {
+          await tester.tap(find.text('OK'));
+          await tester.pumpAndSettle();
+        }
         final start = tester.widget<TextFormField>(
           find.byType(TextFormField).at(1),
         );
