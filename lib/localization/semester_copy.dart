@@ -57,8 +57,8 @@ class SemesterCopy {
     );
   }
 
-  String normalizeNumberInput(String input) {
-    var normalized = input.trim();
+  String normalizeDigits(String input) {
+    var normalized = input;
     for (var i = 0; i < 10; i++) {
       normalized = normalized
           .replaceAll('۰۱۲۳۴۵۶۷۸۹'[i], '$i')
@@ -68,7 +68,7 @@ class SemesterCopy {
   }
 
   DateTime? parseDate(String input) {
-    final normalized = normalizeNumberInput(input);
+    final normalized = normalizeDigits(input.trim());
     if (!RegExp(r'^\d{4}/\d{1,2}/\d{1,2}$').hasMatch(normalized)) return null;
     final parts = normalized.split('/').map(int.parse).toList();
     try {

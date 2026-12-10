@@ -14,6 +14,45 @@ void main() {
     file = File('${directory.path}/data.json');
   });
   tearDown(() => directory.delete(recursive: true));
+  test('Course and Event saves preserve both records across reload', () async {
+    final store = await SemesterStore.open(file);
+    await store.createSemester(
+      title: 'Autumn',
+      startDate: DateTime.utc(2026, 9),
+      endDate: DateTime.utc(2027, 1),
+    );
+    final course = await store.saveCourse(
+      title: 'Algorithms',
+      code: 'CS1',
+      instructor: 'Instructor',
+      credits: 3,
+      colorHex: '#2563EB',
+    );
+    final event = Event(
+      id: store.newEventId(),
+      title: 'Independent seminar',
+      dateTime: DateTime(2026, 12, 12, 14, 30),
+    );
+    await store.saveEvent(event);
+    await store.saveCourse(
+      id: course.id,
+      title: 'Advanced algorithms',
+      code: 'CS1',
+      instructor: 'Instructor',
+      credits: 4,
+      colorHex: '#2563EB',
+    );
+    final reopened = await SemesterStore.open(file);
+    expect(reopened.events.single.title, 'Independent seminar');
+    expect(reopened.activeCourses.single.title, 'Advanced algorithms');
+    expect(reopened.activeSemester!.totalCredits, 4);
+    await reopened.saveEvent(
+      Event(id: event.id, title: 'Edited seminar', dateTime: event.dateTime),
+    );
+    final updated = await SemesterStore.open(file);
+    expect(updated.events.single.title, 'Edited seminar');
+    expect(updated.course(course.id).credits, 4);
+  });
   test(
     'Events round-trip every category without a Course or Semester',
     () async {

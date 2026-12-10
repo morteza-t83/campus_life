@@ -8,6 +8,8 @@ import '../forms/event_form.dart';
 import '../localization/event_copy.dart';
 import '../media/poster_picker.dart';
 import 'event_screen.dart';
+import 'course_list.dart';
+import '../localization/course_copy.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -320,7 +322,15 @@ class _AppShellState extends State<AppShell> {
           ),
         ]),
         _events(),
-        if (semester != null) Text(copy.noCourses),
+        if (semester != null)
+          Text(
+            widget.store.activeCourses.isEmpty
+                ? copy.noCourses
+                : CourseCopy(copy.persian).summary(
+                    widget.store.activeCourses.length,
+                    semester.totalCredits,
+                  ),
+          ),
         if (semester != null && widget.store.events.isEmpty)
           _empty(
             copy.choose('فعالیتی ثبت نشده', 'No activities yet'),
@@ -340,20 +350,14 @@ class _AppShellState extends State<AppShell> {
         ),
       ],
       2 => [
-        _panel([
-          Text(
-            copy.noCourses,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            copy.choose(
-              'درس‌های نیم‌سال جاری اینجا نمایش داده می‌شوند.',
-              'Courses for the current Semester will appear here.',
-            ),
-          ),
-          TextButton(onPressed: _semester, child: Text(copy.heading)),
-        ]),
+        CourseList(
+          store: widget.store,
+          copy: CourseCopy(copy.persian),
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+          onCreateSemester: _semester,
+        ),
       ],
       3 => [
         _events(),
