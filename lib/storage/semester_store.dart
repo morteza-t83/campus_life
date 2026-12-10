@@ -6,6 +6,7 @@ import '../models/semester.dart';
 import '../models/student_profile.dart';
 import '../models/course.dart';
 import '../models/event.dart';
+import '../models/assignment.dart';
 
 class SemesterStore {
   SemesterStore._(
@@ -60,6 +61,13 @@ class SemesterStore {
         courses.any((c) => !semesters.any((s) => s.id == c.semesterId))) {
       throw const FormatException('Inconsistent Courses');
     }
+    final assignments = (data['assignments'] as List? ?? [])
+        .map((value) => Assignment.fromJson(value as Map<String, dynamic>))
+        .toList();
+    if (assignments.map((a) => a.id).toSet().length != assignments.length ||
+        assignments.any((a) => !courses.any((c) => c.id == a.courseId))) {
+      throw const FormatException('Inconsistent Assignments');
+    }
     final derived = _deriveCredits(semesters, courses);
     return SemesterStore._(
       file,
@@ -88,6 +96,45 @@ class SemesterStore {
   );
 
   Course course(String id) => _courses.firstWhere((c) => c.id == id);
+
+  List<Assignment> assignmentsFor(String courseId) => List.unmodifiable(
+    ((_data['assignments'] as List?) ?? [])
+        .map((value) => Assignment.fromJson(value as Map<String, dynamic>))
+        .where((assignment) => assignment.courseId == courseId),
+  );
+
+  Assignment assignment(String id) =>
+      assignments.firstWhere((assignment) => assignment.id == id);
+
+  List<Assignment> get assignments => List.unmodifiable(
+    ((_data['assignments'] as List?) ?? []).map(
+      (value) => Assignment.fromJson(value as Map<String, dynamic>),
+    ),
+  );
+
+  String newAssignmentId() => _newId();
+
+  Future<void> saveAssignment(Assignment assignment) async {
+    if (_saving) throw StateError('A save is already in progress');
+    final owner = course(assignment.courseId);
+    if (owner.semesterId != activeSemester?.id) {
+      throw StateError('Cannot edit an Assignment outside the active Semester');
+    }
+    final updated = [...assignments];
+    final index = updated.indexWhere((item) => item.id == assignment.id);
+    if (index < 0) {
+      updated.add(assignment);
+    } else {
+      if (updated[index].courseId != assignment.courseId) {
+        throw StateError('Cannot move an Assignment to another Course');
+      }
+      updated[index] = assignment;
+    }
+    await _save({
+      ..._data,
+      'assignments': updated.map((a) => a.toJson()).toList(),
+    });
+  }
 
   Future<Course> saveCourse({
     String? id,
