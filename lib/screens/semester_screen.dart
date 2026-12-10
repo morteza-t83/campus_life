@@ -107,7 +107,9 @@ class _SemesterScreenState extends State<SemesterScreen> {
                       ),
                       const SizedBox(height: 24),
                       Text(
-                        copy.noCourses,
+                        widget.store.activeCourses.isEmpty
+                            ? copy.noCourses
+                            : '${copy.number(widget.store.activeCourses.length)} ${copy.choose('درس', 'Courses')}',
                         style: Theme.of(context).textTheme.bodyLarge,
                       ),
                     ],

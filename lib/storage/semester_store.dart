@@ -3,13 +3,15 @@ import 'dart:io';
 import 'dart:math';
 
 import '../models/semester.dart';
+import '../models/course.dart';
 
 class SemesterStore {
-  SemesterStore._(this._file, this._data, this._semesters);
+  SemesterStore._(this._file, this._data, this._semesters, this._courses);
 
   final File _file;
   Map<String, dynamic> _data;
   List<Semester> _semesters;
+  List<Course> _courses;
   bool _saving = false;
 
   static Future<SemesterStore> open(File file) async {
@@ -33,7 +35,90 @@ class SemesterStore {
         semesters.map((s) => s.id).toSet().length != semesters.length) {
       throw const FormatException('Inconsistent Semesters');
     }
-    return SemesterStore._(file, data, List.unmodifiable(semesters));
+    final courses = (data['courses'] as List? ?? [])
+        .map((value) => Course.fromJson(value as Map<String, dynamic>))
+        .toList();
+    if (courses.map((c) => c.id).toSet().length != courses.length ||
+        courses.any((c) => !semesters.any((s) => s.id == c.semesterId))) {
+      throw const FormatException('Inconsistent Courses');
+    }
+    final derived = _deriveCredits(semesters, courses);
+    return SemesterStore._(
+      file,
+      data,
+      List.unmodifiable(derived),
+      List.unmodifiable(courses),
+    );
+  }
+
+  static List<Semester> _deriveCredits(
+    List<Semester> semesters,
+    List<Course> courses,
+  ) => semesters.map((semester) {
+    final owned = courses.where((c) => c.semesterId == semester.id);
+    // Legacy archived terms can retain supplied credits without Course records.
+    if (owned.isEmpty && semester.isArchived) return semester;
+    return Semester.fromJson({
+      ...semester.toJson(),
+      'totalCredits': owned.fold<int>(0, (sum, c) => sum + c.credits),
+    });
+  }).toList();
+
+  List<Course> get activeCourses => List.unmodifiable(
+    _courses.where((c) => c.semesterId == activeSemester?.id),
+  );
+
+  Course course(String id) => _courses.firstWhere((c) => c.id == id);
+
+  Future<Course> saveCourse({
+    String? id,
+    required String title,
+    required String code,
+    required String instructor,
+    required int credits,
+    required String colorHex,
+    String defaultRoom = '',
+  }) async {
+    if (_saving || activeSemester == null) {
+      throw StateError('An active Semester and idle store are required');
+    }
+    final original = id == null ? null : course(id);
+    if (original != null && original.semesterId != activeSemester!.id) {
+      throw StateError('Cannot edit a Course outside the active Semester');
+    }
+    final updatedCourse = Course(
+      id: original?.id ?? _newId(),
+      semesterId: original?.semesterId ?? activeSemester!.id,
+      title: title,
+      code: code,
+      instructor: instructor,
+      credits: credits,
+      colorHex: colorHex,
+      defaultRoom: defaultRoom,
+      createdAt: original?.createdAt ?? DateTime.now().toUtc(),
+    );
+    final courses = [
+      for (final existing in _courses)
+        if (existing.id == id) updatedCourse else existing,
+      if (id == null) updatedCourse,
+    ];
+    final semesters = _deriveCredits(_semesters, courses);
+    await _save({
+      ..._data,
+      'courses': courses.map((c) => c.toJson()).toList(),
+      'semesters': semesters.map((s) => s.toJson()).toList(),
+    });
+    _courses = List.unmodifiable(courses);
+    _semesters = List.unmodifiable(semesters);
+    return updatedCourse;
+  }
+
+  static String _newId() {
+    final random = Random.secure();
+    return List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
   }
 
   List<Semester> get semesters => _semesters;
@@ -86,12 +171,8 @@ class SemesterStore {
     if (_saving || activeSemester != null) {
       throw StateError('Only one active Semester is allowed');
     }
-    final random = Random.secure();
     final semester = Semester(
-      id: List.generate(
-        16,
-        (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-      ).join(),
+      id: _newId(),
       title: title,
       startDate: startDate,
       endDate: endDate,

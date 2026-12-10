@@ -1,6 +1,25 @@
 import 'package:flutter/material.dart';
 
 abstract final class CampusTypography {
+  static TextSpan recordText(String text, {TextStyle? style}) {
+    final spans = <TextSpan>[];
+    var cursor = 0;
+    for (final match in RegExp(r'[A-Za-z][A-Za-z0-9 ._/-]*').allMatches(text)) {
+      if (match.start > cursor) {
+        spans.add(TextSpan(text: text.substring(cursor, match.start)));
+      }
+      spans.add(
+        TextSpan(
+          text: match[0],
+          style: const TextStyle(fontFamily: 'Inter'),
+        ),
+      );
+      cursor = match.end;
+    }
+    if (cursor < text.length) spans.add(TextSpan(text: text.substring(cursor)));
+    return TextSpan(style: style, children: spans);
+  }
+
   static TextTheme forLocale(Locale locale) {
     final persian = locale.languageCode == 'fa';
     final family = persian ? 'B Nazanin' : 'Inter';
