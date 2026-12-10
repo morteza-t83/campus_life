@@ -104,9 +104,9 @@ class _AppShellState extends State<AppShell> {
     Text(body),
     const SizedBox(height: 12),
     TextButton(
-      onPressed: () => setState(
-        () => _destination = widget.store.activeSemester == null ? 0 : 2,
-      ),
+      onPressed: widget.store.activeSemester == null
+          ? _semester
+          : () => setState(() => _destination = 2),
       child: Text(
         widget.store.activeSemester == null
             ? copy.add
@@ -125,12 +125,20 @@ class _AppShellState extends State<AppShell> {
     child: DropdownButtonFormField<T>(
       key: ValueKey('$label-$value'),
       initialValue: value,
+      style: Theme.of(context).textTheme.bodyLarge,
       decoration: InputDecoration(labelText: label),
       isExpanded: true,
       items: options.entries
           .map(
-            (entry) =>
-                DropdownMenuItem(value: entry.key, child: Text(entry.value)),
+            (entry) => DropdownMenuItem(
+              value: entry.key,
+              child: Text(
+                entry.value,
+                style: entry.key == 'en'
+                    ? const TextStyle(fontFamily: 'Inter')
+                    : null,
+              ),
+            ),
           )
           .toList(),
       onChanged: _saving
@@ -148,20 +156,54 @@ class _AppShellState extends State<AppShell> {
         style: Theme.of(context).textTheme.headlineMedium,
       ),
       const SizedBox(height: 20),
-      _choice('Language / زبان', copy.persian ? 'fa' : 'en', {
+      _choice(copy.choose('زبان', 'Language'), copy.persian ? 'fa' : 'en', {
         'fa': 'فارسی',
         'en': 'English',
       }, (value) => _preferences(locale: value)),
-      _choice(
+      Text(
         copy.choose('پوسته', 'Theme'),
-        widget.store.settings['theme'] as String? ?? 'system',
-        {
-          'light': copy.choose('روشن', 'Light'),
-          'dark': copy.choose('تاریک', 'Dark'),
-          'system': copy.choose('سیستم', 'System'),
-        },
-        (value) => _preferences(theme: value),
+        style: Theme.of(context).textTheme.bodyMedium,
       ),
+      const SizedBox(height: 8),
+      Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.primaryContainer,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          children: [
+            for (final entry in {
+              'light': copy.choose('روشن', 'Light'),
+              'dark': copy.choose('تاریک', 'Dark'),
+              'system': copy.choose('سیستم', 'System'),
+            }.entries)
+              Expanded(
+                child: TextButton(
+                  key: ValueKey('theme-${entry.key}'),
+                  onPressed: _saving
+                      ? null
+                      : () => _preferences(theme: entry.key),
+                  style: TextButton.styleFrom(
+                    minimumSize: const Size(0, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    backgroundColor:
+                        (widget.store.settings['theme'] ?? 'system') ==
+                            entry.key
+                        ? Theme.of(context).colorScheme.surface
+                        : Colors.transparent,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    textStyle: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  child: Text(entry.value),
+                ),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 20),
       _choice(
         copy.choose('شروع هفته', 'Week starts on'),
         widget.store.settings['weekStart'] as int? ?? DateTime.saturday,
@@ -186,6 +228,8 @@ class _AppShellState extends State<AppShell> {
     _panel([
       ListTile(
         contentPadding: EdgeInsets.zero,
+        titleTextStyle: Theme.of(context).textTheme.bodyLarge,
+        subtitleTextStyle: Theme.of(context).textTheme.bodyMedium,
         leading: const Icon(Icons.menu_book_outlined),
         title: Text(copy.heading),
         subtitle: Text(widget.store.activeSemester?.title ?? copy.emptyTitle),
@@ -286,16 +330,64 @@ class _AppShellState extends State<AppShell> {
             ),
           ),
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _destination,
-          onDestinationSelected: (index) =>
-              setState(() => _destination = index),
-          labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
-          destinations: List.generate(
-            5,
-            (index) => NavigationDestination(
-              icon: Icon(_icons[index]),
-              label: _labels[index],
+        bottomNavigationBar: Material(
+          color: Theme.of(context).colorScheme.surface,
+          child: SafeArea(
+            top: false,
+            child: Container(
+              decoration: BoxDecoration(
+                border: Border(
+                  top: BorderSide(
+                    color: Theme.of(context).colorScheme.outlineVariant,
+                  ),
+                ),
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              child: Row(
+                children: List.generate(5, (index) {
+                  final selected = _destination == index;
+                  final colors = Theme.of(context).colorScheme;
+                  final color = selected
+                      ? colors.primary
+                      : colors.onSurfaceVariant;
+                  return Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 2),
+                      child: Semantics(
+                        selected: selected,
+                        button: true,
+                        child: InkWell(
+                          key: ValueKey('destination-$index'),
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: () => setState(() => _destination = index),
+                          child: Ink(
+                            height: 58,
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? colors.primaryContainer
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(_icons[index], color: color),
+                                const SizedBox(height: 4),
+                                Text(
+                                  _labels[index],
+                                  maxLines: 1,
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: color),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
         ),

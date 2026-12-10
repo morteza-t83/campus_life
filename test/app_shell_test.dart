@@ -78,116 +78,129 @@ void main() {
   );
 
   for (final width in [320.0, 360.0, 393.0, 412.0]) {
-    testWidgets(
-      'navigation and live preferences survive reload at ${width}dp',
-      (tester) async {
-        tester.view.physicalSize = Size(width, 892);
-        tester.view.devicePixelRatio = 1;
-        addTearDown(tester.view.resetPhysicalSize);
-        addTearDown(tester.view.resetDevicePixelRatio);
-        final store = (await tester.runAsync(() => SemesterStore.open(file)))!;
-        final boundary = GlobalKey();
-        await tester.pumpWidget(
-          RepaintBoundary(
-            key: boundary,
-            child: CampusLifeApp(openStore: () async => store),
+    testWidgets('navigation and live preferences survive reload at ${width}dp', (
+      tester,
+    ) async {
+      tester.view.physicalSize = Size(width, 892);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final store = (await tester.runAsync(() => SemesterStore.open(file)))!;
+      final boundary = GlobalKey();
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: CampusLifeApp(openStore: () async => store),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final label in ['برنامه', 'درس‌ها', 'تقویم', 'پروفایل']) {
+        await tester.tap(
+          find.byKey(
+            ValueKey(
+              'destination-${['برنامه', 'درس‌ها', 'تقویم', 'پروفایل'].indexOf(label) + 1}',
+            ),
           ),
         );
         await tester.pumpAndSettle();
-        for (final label in ['برنامه', 'درس‌ها', 'تقویم', 'پروفایل']) {
-          await tester.tap(find.widgetWithText(NavigationDestination, label));
+        expect(tester.takeException(), isNull);
+        if (label == 'برنامه' || label == 'تقویم') {
+          await tester.tap(
+            find.widgetWithText(TextButton, 'ایجاد نیم‌سال جدید'),
+          );
           await tester.pumpAndSettle();
-          expect(tester.takeException(), isNull);
+          expect(find.byType(Form), findsOneWidget);
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
-          expect(find.text('اولین نیم‌سال شما'), findsOneWidget);
+          expect(find.byType(Form), findsNothing);
         }
-        await tester.tap(find.widgetWithText(NavigationDestination, 'پروفایل'));
+        await tester.binding.handlePopRoute();
         await tester.pumpAndSettle();
-        await tester.tap(find.byType(DropdownButtonFormField<String>).first);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('English').last);
-        for (
-          var attempt = 0;
-          attempt < 30 && store.settings['locale'] != 'en';
-          attempt++
-        ) {
-          await tester.pump(const Duration(milliseconds: 50));
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
-          );
-        }
-        expect(store.settings['locale'], 'en');
-        await tester.pumpAndSettle();
-        expect(find.text('Appearance'), findsOneWidget);
-        expect(
-          Directionality.of(tester.element(find.text('Appearance'))),
-          TextDirection.ltr,
+        expect(find.text('اولین نیم‌سال شما'), findsOneWidget);
+      }
+      await tester.tap(find.byKey(const ValueKey('destination-4')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(DropdownButtonFormField<String>).first);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<Text>(find.text('English').last).style?.fontFamily,
+        'Inter',
+      );
+      await tester.tap(find.text('English').last);
+      for (
+        var attempt = 0;
+        attempt < 30 && store.settings['locale'] != 'en';
+        attempt++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
-        await tester.tap(find.byType(DropdownButtonFormField<String>).last);
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Dark').last);
-        for (
-          var attempt = 0;
-          attempt < 30 && store.settings['theme'] != 'dark';
-          attempt++
-        ) {
-          await tester.pump(const Duration(milliseconds: 50));
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
-          );
-        }
-        expect(store.settings['theme'], 'dark');
-        await tester.pumpAndSettle();
-        expect(
-          Theme.of(tester.element(find.text('Appearance'))).brightness,
-          Brightness.dark,
+      }
+      expect(store.settings['locale'], 'en');
+      await tester.pumpAndSettle();
+      expect(find.text('Appearance'), findsOneWidget);
+      expect(
+        Directionality.of(tester.element(find.text('Appearance'))),
+        TextDirection.ltr,
+      );
+      await tester.tap(find.byKey(const ValueKey('theme-dark')));
+      for (
+        var attempt = 0;
+        attempt < 30 && store.settings['theme'] != 'dark';
+        attempt++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
-        await tester.tap(find.byType(DropdownButtonFormField<int>));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Monday').last);
-        for (
-          var attempt = 0;
-          attempt < 30 && store.settings['weekStart'] != 1;
-          attempt++
-        ) {
-          await tester.pump(const Duration(milliseconds: 50));
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 20)),
-          );
-        }
-        expect(store.settings['weekStart'], 1);
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        if (width == 412) {
-          await tester.runAsync(() async {
-            final image =
-                await (boundary.currentContext!.findRenderObject()
-                        as RenderRepaintBoundary)
-                    .toImage();
-            final bytes = await image.toByteData(
-              format: ui.ImageByteFormat.png,
-            );
-            await Directory('.scratch/campus-life').create(recursive: true);
-            await File('.scratch/campus-life/05-profile.png')
-                .writeAsBytes(bytes!.buffer.asUint8List());
-            image.dispose();
-          });
-        }
-        await tester.pumpWidget(const SizedBox());
-        final reopened = (await tester.runAsync(
-          () => SemesterStore.open(file),
-        ))!;
-        expect(reopened.settings['weekStart'], 1);
-        await tester.pumpWidget(CampusLifeApp(openStore: () async => reopened));
-        await tester.pumpAndSettle();
-        expect(find.text('Your first Semester'), findsOneWidget);
-        expect(
-          Theme.of(tester.element(find.text('Your first Semester'))).brightness,
-          Brightness.dark,
+      }
+      expect(store.settings['theme'], 'dark');
+      await tester.pumpAndSettle();
+      expect(
+        Theme.of(tester.element(find.text('Appearance'))).brightness,
+        Brightness.dark,
+      );
+      await tester.tap(find.byType(DropdownButtonFormField<int>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Monday').last);
+      for (
+        var attempt = 0;
+        attempt < 30 && store.settings['weekStart'] != 1;
+        attempt++
+      ) {
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
         );
-        expect(find.byKey(const ValueKey('current-date')), findsOneWidget);
-      },
-    );
+      }
+      expect(store.settings['weekStart'], 1);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      if (width == 412) {
+        await tester.runAsync(() async {
+          final image =
+              await (boundary.currentContext!.findRenderObject()
+                      as RenderRepaintBoundary)
+                  .toImage();
+          final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+          await Directory('.scratch/campus-life').create(recursive: true);
+          await File('.scratch/campus-life/05-profile.png')
+              .writeAsBytes(bytes!.buffer.asUint8List());
+          image.dispose();
+        });
+      }
+      await tester.pumpWidget(const SizedBox());
+      final reopened = (await tester.runAsync(() => SemesterStore.open(file)))!;
+      expect(reopened.settings['weekStart'], 1);
+      await tester.pumpWidget(CampusLifeApp(openStore: () async => reopened));
+      await tester.pumpAndSettle();
+      expect(find.text('Your first Semester'), findsOneWidget);
+      expect(
+        Theme.of(tester.element(find.text('Your first Semester'))).brightness,
+        Brightness.dark,
+      );
+      expect(find.byKey(const ValueKey('current-date')), findsOneWidget);
+    });
   }
 }

@@ -43,25 +43,6 @@ ThemeData campusTheme(Locale locale, Brightness brightness) {
       titleTextStyle: CampusTypography.forLocale(locale).headlineMedium
           ?.copyWith(color: scheme.onSurface),
     ),
-    navigationBarTheme: NavigationBarThemeData(
-      height: 70,
-      backgroundColor: surface,
-      indicatorColor: scheme.primaryContainer,
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => CampusTypography.forLocale(locale).bodySmall?.copyWith(
-          color: states.contains(WidgetState.selected)
-              ? primary
-              : scheme.onSurfaceVariant,
-        ),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) => IconThemeData(
-          color: states.contains(WidgetState.selected)
-              ? primary
-              : scheme.onSurfaceVariant,
-        ),
-      ),
-    ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: surface,
