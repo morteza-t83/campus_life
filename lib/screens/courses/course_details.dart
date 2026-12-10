@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../forms/course_form.dart';
-import '../localization/course_copy.dart';
-import '../storage/semester_store.dart';
-import '../widgets/record_text.dart';
+import '../../forms/course_form.dart';
+import '../../localization/course_copy.dart';
+import '../../storage/semester_store.dart';
+import '../../widgets/record_text.dart';
 
 class CourseDetails extends StatefulWidget {
   const CourseDetails({

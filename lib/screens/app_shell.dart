@@ -9,7 +9,7 @@ import 'semester_screen.dart';
 import '../forms/event_form.dart';
 import '../localization/event_copy.dart';
 import 'event_screen.dart';
-import 'course_list.dart';
+import 'courses/course_list.dart';
 import '../localization/course_copy.dart';
 
 class AppShell extends StatefulWidget {
