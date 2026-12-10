@@ -5,7 +5,7 @@ import 'typography.dart';
 ThemeData campusTheme(Locale locale, Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final primary = dark ? const Color(0xff8ab4f8) : const Color(0xff2563eb);
-  final surface = dark ? const Color(0xff181f2b) : Colors.white;
+  final surface = dark ? const Color(0xff171e2a) : Colors.white;
   final border = dark ? const Color(0xff334155) : const Color(0xffe2e8f0);
   final scheme =
       ColorScheme.fromSeed(seedColor: primary, brightness: brightness).copyWith(
@@ -28,7 +28,7 @@ ThemeData campusTheme(Locale locale, Brightness brightness) {
   return ThemeData(
     colorScheme: scheme,
     scaffoldBackgroundColor: dark
-        ? const Color(0xff0f141c)
+        ? const Color(0xff10141d)
         : const Color(0xfff8fafc),
     fontFamily: locale.languageCode == 'fa' ? 'B Nazanin' : 'Inter',
     fontFamilyFallback: [locale.languageCode == 'fa' ? 'Inter' : 'B Nazanin'],

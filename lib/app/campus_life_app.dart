@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../localization/semester_copy.dart';
-import '../screens/semester_screen.dart';
+import '../screens/app_shell.dart';
 import '../storage/semester_store.dart';
 import '../theme/campus_theme.dart';
 
@@ -52,7 +52,11 @@ class _CampusLifeAppState extends State<CampusLifeApp> {
         darkTheme: campusTheme(locale, Brightness.dark),
         themeMode: mode,
         home: snapshot.hasData
-            ? SemesterScreen(store: snapshot.data!, copy: copy)
+            ? AppShell(
+                store: snapshot.data!,
+                copy: copy,
+                onPreferencesChanged: () => setState(() {}),
+              )
             : Scaffold(
                 body: SafeArea(
                   child: Center(
