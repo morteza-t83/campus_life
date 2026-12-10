@@ -42,6 +42,42 @@ class SemesterStore {
   Semester? get activeSemester =>
       _semesters.where((s) => !s.isArchived).firstOrNull;
 
+  Future<void> updatePreferences({
+    String? locale,
+    String? theme,
+    int? weekStart,
+  }) async {
+    if (locale != null && !['fa', 'en'].contains(locale) ||
+        theme != null && !['light', 'dark', 'system'].contains(theme) ||
+        weekStart != null && (weekStart < 1 || weekStart > 7)) {
+      throw ArgumentError('Invalid appearance preference');
+    }
+    if (_saving) throw StateError('A save is already in progress');
+    final data = {
+      ..._data,
+      'settings': {
+        ...settings,
+        'locale': ?locale,
+        'theme': ?theme,
+        'weekStart': ?weekStart,
+      },
+    };
+    await _save(data);
+  }
+
+  Future<void> _save(Map<String, dynamic> data) async {
+    _saving = true;
+    try {
+      await _file.parent.create(recursive: true);
+      final pending = File('${_file.path}.pending');
+      await pending.writeAsString(jsonEncode(data), flush: true);
+      await pending.rename(_file.path);
+      _data = data;
+    } finally {
+      _saving = false;
+    }
+  }
+
   Future<Semester> createSemester({
     required String title,
     required DateTime startDate,
@@ -66,17 +102,8 @@ class SemesterStore {
       ..._data,
       'semesters': updated.map((s) => s.toJson()).toList(),
     };
-    _saving = true;
-    try {
-      await _file.parent.create(recursive: true);
-      final pending = File('${_file.path}.pending');
-      await pending.writeAsString(jsonEncode(data), flush: true);
-      await pending.rename(_file.path);
-      _data = data;
-      _semesters = List.unmodifiable(updated);
-      return semester;
-    } finally {
-      _saving = false;
-    }
+    await _save(data);
+    _semesters = List.unmodifiable(updated);
+    return semester;
   }
 }
