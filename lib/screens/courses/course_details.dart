@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../../forms/course_form.dart';
 import '../../forms/assessment_form.dart';
 import '../../localization/assessment_copy.dart';
+import 'assessment_details.dart';
+import '../../forms/assignment_form.dart';
+import '../../localization/assignment_copy.dart';
+import 'assignment_details.dart';
 import '../../localization/course_copy.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
-import 'assessment_details.dart';
 
 class CourseDetails extends StatefulWidget {
   const CourseDetails({
@@ -30,6 +33,8 @@ class _CourseDetailsState extends State<CourseDetails> {
   Widget build(BuildContext context) {
     final course = widget.store.course(widget.courseId);
     final copy = widget.copy;
+    final assignmentCopy = AssignmentCopy(copy.persian);
+    final assignments = widget.store.assignmentsFor(course.id);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
@@ -141,12 +146,16 @@ class _CourseDetailsState extends State<CourseDetails> {
                               '${copy.choose('تاریخ ایجاد', 'Created')}: ${copy.date(course.createdAt.toLocal())}',
                             ),
                             const SizedBox(height: 16),
-                            if (widget.store
-                                .assessmentsFor(widget.courseId)
-                                .isEmpty) ...[
-                              Text(copy.noActivities),
+                            Text(
+                              assignmentCopy.assignmentSummary(
+                                assignments.where((a) => !a.isCompleted).length,
+                                assignments.length,
+                              ),
+                            ),
+                            if (assignments.isEmpty &&
+                                widget.store.assessmentsFor(course.id).isEmpty)
                               Text(copy.activityHelp),
-                            ] else ...[
+                            if (widget.store.assessmentsFor(course.id).isNotEmpty) ...[
                               Text(
                                 copy.tabs[3],
                                 style: Theme.of(context).textTheme.titleMedium,
@@ -166,6 +175,49 @@ class _CourseDetailsState extends State<CourseDetails> {
                                   contentPadding: EdgeInsets.zero,
                                 ),
                             ],
+                          ]
+                        : _tab == 1
+                        ? [
+                            FilledButton.icon(
+                              key: const ValueKey('add-assignment'),
+                              onPressed: () async {
+                                await Navigator.push<void>(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AssignmentForm(
+                                      store: widget.store,
+                                      courseId: course.id,
+                                      copy: assignmentCopy,
+                                    ),
+                                  ),
+                                );
+                                if (mounted) setState(() {});
+                              },
+                              icon: const Icon(Icons.add),
+                              label: Text(assignmentCopy.addAssignment),
+                            ),
+                            if (assignments.isEmpty) Text(copy.noActivities),
+                            for (final assignment in assignments)
+                              ListTile(
+                                key: ValueKey('assignment-${assignment.id}'),
+                                title: RecordText(assignment.title),
+                                subtitle: Text(
+                                  '${assignmentCopy.status(assignment.statusAt(DateTime.now()).name)} · ${assignmentCopy.number((assignment.progress * 100).round())}%',
+                                ),
+                                onTap: () async {
+                                  await Navigator.push<void>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => AssignmentDetails(
+                                        store: widget.store,
+                                        assignmentId: assignment.id,
+                                        copy: assignmentCopy,
+                                      ),
+                                    ),
+                                  );
+                                  if (mounted) setState(() {});
+                                },
+                              ),
                           ]
                         : [
                             Icon(

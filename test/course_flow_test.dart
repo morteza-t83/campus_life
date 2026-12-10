@@ -468,24 +468,33 @@ void main() {
           await tester.tap(find.text(title));
           await tester.pumpAndSettle();
           expect(find.text('Room 21'), findsOneWidget);
-          for (var tab = 1; tab < 3; tab++) {
+          for (var tab = 1; tab < 4; tab++) {
             final target = find.byKey(ValueKey('course-tab-$tab'));
             await tester.ensureVisible(target);
             await tester.tap(target);
             await tester.pumpAndSettle();
-            expect(
-              find.text(
-                persian
-                    ? 'ثبت این فعالیت هنوز در دسترس نیست.'
-                    : 'Creating this activity is not available yet.',
-              ),
-              findsOneWidget,
-            );
+            if (tab == 1) {
+              expect(
+                find.byKey(const ValueKey('add-assignment')),
+                findsOneWidget,
+              );
+            } else if (tab == 3) {
+              expect(
+                find.byKey(const ValueKey('add-assessment')),
+                findsOneWidget,
+              );
+            } else {
+              expect(
+                find.text(
+                  persian
+                      ? 'ثبت این فعالیت هنوز در دسترس نیست.'
+                      : 'Creating this activity is not available yet.',
+                ),
+                findsOneWidget,
+              );
+            }
             expect(tester.takeException(), isNull);
           }
-          await tester.tap(find.byKey(const ValueKey('course-tab-3')));
-          await tester.pumpAndSettle();
-          expect(find.byKey(const ValueKey('add-assessment')), findsOneWidget);
           final overview = find.byKey(const ValueKey('course-tab-0'));
           await tester.ensureVisible(overview);
           await tester.tap(overview);
