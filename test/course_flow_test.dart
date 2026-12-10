@@ -210,7 +210,8 @@ void main() {
       expect(find.text('2 Courses · 9 credits'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('destination-4')));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Semester'));
+      await tester.scrollUntilVisible(find.text('Semester'), 200);
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Semester'));
       await tester.pumpAndSettle();
       expect(find.text('9 credits'), findsOneWidget);

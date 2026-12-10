@@ -120,6 +120,10 @@ void main() {
       }
       await tester.tap(find.byKey(const ValueKey('destination-4')));
       await tester.pumpAndSettle();
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('profile-avatar'))).dx,
+        lessThan(tester.getCenter(find.text('پروفایل دانشجو')).dx),
+      );
       await tester.tap(find.byType(DropdownButtonFormField<String>).first);
       await tester.pumpAndSettle();
       expect(
@@ -140,6 +144,10 @@ void main() {
       expect(store.settings['locale'], 'en');
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsOneWidget);
+      expect(
+        tester.getCenter(find.byKey(const ValueKey('profile-avatar'))).dx,
+        lessThan(tester.getCenter(find.text('Student Profile')).dx),
+      );
       expect(
         Directionality.of(tester.element(find.text('Appearance'))),
         TextDirection.ltr,
