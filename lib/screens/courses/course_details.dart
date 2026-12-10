@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../forms/course_form.dart';
+import '../../forms/project_form.dart';
 import '../../localization/course_copy.dart';
+import '../../localization/project_copy.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
+import 'project_details.dart';
 
 class CourseDetails extends StatefulWidget {
   const CourseDetails({
@@ -22,6 +25,35 @@ class CourseDetails extends StatefulWidget {
 
 class _CourseDetailsState extends State<CourseDetails> {
   int _tab = 0;
+  ProjectCopy get projectCopy => ProjectCopy(widget.copy.persian);
+
+  Future<void> _addProject() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ProjectForm(
+          store: widget.store,
+          copy: projectCopy,
+          courseId: widget.courseId,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+    if (id != null) await _openProject(id);
+  }
+
+  Future<void> _openProject(String id) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProjectDetails(
+          store: widget.store,
+          copy: projectCopy,
+          projectId: id,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -136,8 +168,48 @@ class _CourseDetailsState extends State<CourseDetails> {
                               '${copy.choose('تاریخ ایجاد', 'Created')}: ${copy.date(course.createdAt.toLocal())}',
                             ),
                             const SizedBox(height: 16),
-                            Text(copy.noActivities),
+                            Text(
+                              widget.store.projectsForCourse(course.id).isEmpty
+                                  ? copy.noActivities
+                                  : projectCopy.projectCount(
+                                      widget.store
+                                          .projectsForCourse(course.id)
+                                          .length,
+                                    ),
+                            ),
                             Text(copy.activityHelp),
+                          ]
+                        : _tab == 2
+                        ? [
+                            Text(
+                              projectCopy.projects,
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: 12),
+                            if (widget.store
+                                .projectsForCourse(course.id)
+                                .isEmpty)
+                              Text(projectCopy.noProjects),
+                            for (final project
+                                in widget.store.projectsForCourse(course.id))
+                              Card(
+                                child: ListTile(
+                                  key: ValueKey('project-${project.id}'),
+                                  title: RecordText(project.title),
+                                  subtitle: Text(
+                                    '${projectCopy.progress(project.checkedCount, project.taskCount)} · ${projectCopy.number(project.phases.length)} ${projectCopy.phases}',
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => _openProject(project.id),
+                                ),
+                              ),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              key: const ValueKey('add-project'),
+                              onPressed: _addProject,
+                              icon: const Icon(Icons.add),
+                              label: Text(projectCopy.addProject),
+                            ),
                           ]
                         : [
                             Icon(

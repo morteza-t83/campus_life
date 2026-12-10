@@ -6,6 +6,7 @@ import '../models/semester.dart';
 import '../models/student_profile.dart';
 import '../models/course.dart';
 import '../models/event.dart';
+import '../models/project.dart';
 
 class SemesterStore {
   SemesterStore._(
@@ -13,6 +14,7 @@ class SemesterStore {
     this._data,
     this._semesters,
     this._courses,
+    this._projects,
     this._profile,
   );
 
@@ -21,6 +23,7 @@ class SemesterStore {
   List<Semester> _semesters;
   StudentProfile _profile;
   List<Course> _courses;
+  List<Project> _projects;
   bool _saving = false;
 
   static Future<SemesterStore> open(File file) async {
@@ -60,12 +63,20 @@ class SemesterStore {
         courses.any((c) => !semesters.any((s) => s.id == c.semesterId))) {
       throw const FormatException('Inconsistent Courses');
     }
+    final projects = (data['projects'] as List? ?? [])
+        .map((value) => Project.fromJson(value as Map<String, dynamic>))
+        .toList();
+    if (projects.map((p) => p.id).toSet().length != projects.length ||
+        projects.any((p) => !courses.any((c) => c.id == p.courseId))) {
+      throw const FormatException('Inconsistent Projects');
+    }
     final derived = _deriveCredits(semesters, courses);
     return SemesterStore._(
       file,
       data,
       List.unmodifiable(derived),
       List.unmodifiable(courses),
+      List.unmodifiable(projects),
       profile,
     );
   }
@@ -88,6 +99,40 @@ class SemesterStore {
   );
 
   Course course(String id) => _courses.firstWhere((c) => c.id == id);
+
+  List<Project> projectsForCourse(String courseId) => List.unmodifiable(
+    _projects.where((project) => project.courseId == courseId),
+  );
+
+  Project project(String id) =>
+      _projects.firstWhere((project) => project.id == id);
+
+  String newProjectId() => _newId();
+
+  Future<void> saveProject(Project project) async {
+    if (_saving) throw StateError('A save is already in progress');
+    final owner = course(project.courseId);
+    if (owner.semesterId != activeSemester?.id) {
+      throw StateError('Cannot edit a Project outside the active Semester');
+    }
+    final index = _projects.indexWhere((item) => item.id == project.id);
+    if (index >= 0 &&
+        (_projects[index].courseId != project.courseId ||
+            _projects[index].createdAt != project.createdAt)) {
+      throw StateError('Project ownership and creation time cannot change');
+    }
+    final projects = [..._projects];
+    if (index < 0) {
+      projects.add(project);
+    } else {
+      projects[index] = project;
+    }
+    await _save({
+      ..._data,
+      'projects': projects.map((p) => p.toJson()).toList(),
+    });
+    _projects = List.unmodifiable(projects);
+  }
 
   Future<Course> saveCourse({
     String? id,

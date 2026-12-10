@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../forms/course_form.dart';
 import '../../localization/course_copy.dart';
+import '../../localization/project_copy.dart';
 import '../../storage/semester_store.dart';
 import 'course_details.dart';
 import '../../widgets/record_text.dart';
@@ -151,7 +152,15 @@ class _CourseListState extends State<CourseList> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                copy.noActivities,
+                                widget.store
+                                        .projectsForCourse(course.id)
+                                        .isEmpty
+                                    ? copy.noActivities
+                                    : ProjectCopy(copy.persian).projectCount(
+                                        widget.store
+                                            .projectsForCourse(course.id)
+                                            .length,
+                                      ),
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.onSurfaceVariant),
                               ),
