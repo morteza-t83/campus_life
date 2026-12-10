@@ -131,52 +131,59 @@ void main() {
         ),
       ),
     );
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('assignment-item-one')));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
+    Future<void> tapAndWait(
+      String key, {
+      required bool completed,
+      required double progress,
+    }) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.runAsync(() async {
+        await tester.tap(target);
+        await Future<void>.delayed(Duration.zero);
+      });
+      for (var attempt = 0; attempt < 250; attempt++) {
+        await tester.pump(const Duration(milliseconds: 20));
+        final current = store.assignment(assignment.id);
+        final toggle = tester.widget<FilledButton>(
+          find.byKey(const ValueKey('toggle-assignment-completion')),
+        );
+        if (current.isCompleted == completed &&
+            current.progress == progress &&
+            toggle.onPressed != null) {
+          await tester.pumpAndSettle();
+          return;
+        }
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+      }
+      fail('Assignment save did not finish: $key');
+    }
+
+    await tapAndWait('assignment-item-one', completed: false, progress: 1);
     expect(find.byKey(const ValueKey('defer-assignment')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('defer-assignment')));
     await tester.pumpAndSettle();
     expect(store.assignment(assignment.id).progress, 1);
     expect(store.assignment(assignment.id).isCompleted, false);
-    await tester.ensureVisible(
-      find.byKey(const ValueKey('toggle-assignment-completion')),
+    await tapAndWait(
+      'toggle-assignment-completion',
+      completed: true,
+      progress: 1,
     );
-    await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(
-        find.byKey(const ValueKey('toggle-assignment-completion')),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
     expect(store.assignment(assignment.id).isCompleted, true);
-    await tester.runAsync(() async {
-      await tester.tap(
-        find.byKey(const ValueKey('toggle-assignment-completion')),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
+    await tapAndWait(
+      'toggle-assignment-completion',
+      completed: false,
+      progress: 1,
+    );
     expect(store.assignment(assignment.id).isCompleted, false);
     expect(store.assignment(assignment.id).progress, 1);
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('assignment-item-one')));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('assignment-item-one')));
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-    });
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('confirm-assignment')));
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 100)),
-    );
-    await tester.pumpAndSettle();
+    await tapAndWait('assignment-item-one', completed: false, progress: 0);
+    await tapAndWait('assignment-item-one', completed: false, progress: 1);
+    await tapAndWait('confirm-assignment', completed: true, progress: 1);
     expect(store.assignment(assignment.id).isCompleted, true);
   });
 }
