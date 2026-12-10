@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-import '../forms/course_form.dart';
-import '../localization/course_copy.dart';
-import '../storage/semester_store.dart';
+import '../../forms/course_form.dart';
+import '../../localization/course_copy.dart';
+import '../../storage/semester_store.dart';
 import 'course_details.dart';
-import '../widgets/record_text.dart';
-import '../theme/course_colors.dart';
+import '../../widgets/record_text.dart';
+import '../../theme/course_colors.dart';
 
 class CourseList extends StatefulWidget {
   const CourseList({
