@@ -46,7 +46,7 @@ The production entry point resolves the application support directory through `p
 
 Dates are stored in Gregorian form, with term boundaries at UTC midnight as date-only values. IDs and creation timestamps remain stable on reload. Existing settings, archived Semesters, supplied GPA/credit values, and other document sections are retained. New Semesters start with zero credits and no GPA; no sample data is seeded. Archive actions and GPA calculation are not part of this ticket.
 
-The host tests use the same store and serialization against temporary files. Native directory discovery is isolated at `openDeviceStore`; no device or emulator is required.
+The host tests use the same store and serialization against temporary files. Native directory discovery is isolated at [`openDeviceStore`](lib/storage/device_store.dart); no device or emulator is required.
 
 ## Tests and checks
 

@@ -1,6 +1,6 @@
 import 'package:shamsi_date/shamsi_date.dart';
 
-import 'semester_store.dart';
+import '../models/semester.dart';
 
 class SemesterCopy {
   const SemesterCopy(this.persian);

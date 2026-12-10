@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
-import 'semester_localization.dart';
-import 'semester_store.dart';
+import '../localization/semester_copy.dart';
+import '../storage/semester_store.dart';
 
 class SemesterForm extends StatefulWidget {
   const SemesterForm({super.key, required this.store, required this.copy});

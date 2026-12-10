@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
-import 'package:campus_life/semester_app.dart';
-import 'package:campus_life/semester_localization.dart';
-import 'package:campus_life/semester_store.dart';
+import 'package:campus_life/app/campus_life_app.dart';
+import 'package:campus_life/localization/semester_copy.dart';
+import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

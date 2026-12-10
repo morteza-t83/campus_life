@@ -1,8 +1,8 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:campus_life/semester_localization.dart';
-import 'package:campus_life/semester_store.dart';
+import 'package:campus_life/localization/semester_copy.dart';
+import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

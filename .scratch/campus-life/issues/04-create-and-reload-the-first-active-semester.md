@@ -22,6 +22,8 @@
 - Implemented only this ticket. The new form extends the approved Semester-management component language; archival, primary navigation, appearance controls, and other tickets remain deferred. Existing persisted locale/theme values are honored without adding settings controls.
 - Minimal storage: one application-owned `SemesterStore`, versioned local JSON, flushed temporary writes followed by rename, and `path_provider` only at the production directory boundary. No sample data is seeded; no framework or speculative full schema was added.
 
+- 2026-12-10: Applied the user-requested comment and directory conventions to ticket 04. Added both rules to `AGENTS.md`; separated app composition, forms, localization, models, screens, storage, and theme responsibilities. Kept only `main.dart` at the `lib/` root. Removed descriptive comments and retained only the non-obvious asynchronous retry explanation.
+
 ## Verification
 
 - `dart format --output=none --set-exit-if-changed lib test`: passed, nine files unchanged, using the Flutter-bundled Dart executable.
@@ -32,3 +34,4 @@
 - Checked both themes and languages at 320/360/393/412dp with long titles and a simulated keyboard. Inspected local host screenshots with actual B Nazanin, Inter, and Material icon fonts, including light/dark form and active-term views. Compared colors, borders, spacing, and card structure with the ticket 01 Semester-management references. The first-run form has no supplied exact frame; it extends those components. No visual correction to the source design was required.
 - `git diff --check`: passed. `git check-ignore` confirms locally supplied B Nazanin binaries and generated screenshots remain excluded. No APK was built; host tests do not establish device execution or iOS compatibility. Existing font distribution limitations remain unchanged.
 - Code review of `146c787...14518bf`: Standards — 0 actionable findings; Spec — 0 actionable findings. Both axes reviewed independently using the `code-review` skill. No additional application changes were needed.
+- Follow-up validation after the directory/comment refactor: `dart format --output=none --set-exit-if-changed lib test` passed (13 files unchanged), `flutter analyze` passed with no issues, and `flutter test` passed all 28 host tests. Imports and the typography documentation path were updated; stale-path and Git whitespace checks passed.

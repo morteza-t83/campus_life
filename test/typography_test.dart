@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:campus_life/typography.dart';
+import 'package:campus_life/theme/typography.dart';
 
 void main() {
   testWidgets('Bundled fonts render Persian, numerals and mixed scripts', (

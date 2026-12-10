@@ -46,7 +46,7 @@ SHA-256 of the prepared assets:
 
 `pubspec.yaml` registers actual 400 Regular and 700 Bold files for both families. `CampusTypography.forLocale` uses B Nazanin first for Persian (`fa`) and Inter first for English, with the other family as fallback. Fallback only applies to missing glyphs; explicit English labels or Latin runs in Persian text should select Inter using a `TextSpan`, as shown by the specimen. This preserves Latin typography even if B Nazanin contains a Latin glyph.
 
-The approved typography guide in `CampusLife_inspect.figcraft` overrides conflicting named styles. The prepared roles in `lib/typography.dart` are:
+The approved typography guide in `CampusLife_inspect.figcraft` overrides conflicting named styles. The prepared roles in `lib/theme/typography.dart` are:
 
 | Guide role | Flutter role | Size / line height | Weight |
 | --- | --- | --- | --- |
