@@ -76,6 +76,53 @@ void main() {
     });
   }
 
+  for (final locale in ['fa', 'en']) {
+    testWidgets(
+      '$locale Semester date fields allow typing and calendar selection',
+      (tester) async {
+        await open(tester, locale: locale);
+        final copy = SemesterCopy(locale == 'fa');
+        await tester.tap(find.text(copy.add));
+        await tester.pumpAndSettle();
+        for (final index in [1, 2]) {
+          final field = tester.widget<EditableText>(
+            find.descendant(
+              of: find.byType(TextFormField).at(index),
+              matching: find.byType(EditableText),
+            ),
+          );
+          expect(field.keyboardType, TextInputType.text);
+        }
+        for (final label in [copy.start, copy.end]) {
+          await tester.tap(find.byTooltip(label));
+          await tester.pumpAndSettle();
+          expect(find.byType(Dialog), findsOneWidget);
+          await tester.tap(find.text(copy.cancel).last);
+          await tester.pumpAndSettle();
+        }
+        await tester.enterText(
+          find.byType(TextFormField).at(1),
+          copy.persian ? '۱۴۰۵/۰۷/۰۱' : '2026/09/23',
+        );
+        await tester.tap(find.byTooltip(copy.start));
+        await tester.pumpAndSettle();
+      await tester.tap(find.text(copy.persian ? '۱۵' : '24').first);
+        await tester.pumpAndSettle();
+      if (!copy.persian) {
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+      }
+        final start = tester.widget<TextFormField>(
+          find.byType(TextFormField).at(1),
+        );
+        expect(
+          start.controller!.text,
+          copy.persian ? '۱۴۰۵/۰۷/۱۵' : '2026/09/24',
+        );
+      },
+    );
+  }
+
   testWidgets(
     'first-run creation, validation and restart recover the saved Semester',
     (tester) async {
