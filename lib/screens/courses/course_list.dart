@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../forms/course_form.dart';
+import '../../localization/assignment_copy.dart';
 import '../../localization/course_copy.dart';
 import '../../storage/semester_store.dart';
 import 'course_details.dart';
@@ -28,6 +29,15 @@ class _CourseListState extends State<CourseList> {
   String _query = '';
   SemesterStore get store => widget.store;
   CourseCopy get copy => widget.copy;
+
+  String _assignmentSummary(String courseId) {
+    final assignments = store.assignmentsFor(courseId);
+    if (assignments.isEmpty) return copy.noActivities;
+    return AssignmentCopy(copy.persian).assignmentSummary(
+      assignments.where((assignment) => !assignment.isCompleted).length,
+      assignments.length,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,7 +161,7 @@ class _CourseListState extends State<CourseList> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                copy.noActivities,
+                                _assignmentSummary(course.id),
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.onSurfaceVariant),
                               ),

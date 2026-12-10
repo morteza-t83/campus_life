@@ -473,14 +473,21 @@ void main() {
             await tester.ensureVisible(target);
             await tester.tap(target);
             await tester.pumpAndSettle();
-            expect(
-              find.text(
-                persian
-                    ? 'ثبت این فعالیت هنوز در دسترس نیست.'
-                    : 'Creating this activity is not available yet.',
-              ),
-              findsOneWidget,
-            );
+            if (tab == 1) {
+              expect(
+                find.byKey(const ValueKey('add-assignment')),
+                findsOneWidget,
+              );
+            } else {
+              expect(
+                find.text(
+                  persian
+                      ? 'ثبت این فعالیت هنوز در دسترس نیست.'
+                      : 'Creating this activity is not available yet.',
+                ),
+                findsOneWidget,
+              );
+            }
             expect(tester.takeException(), isNull);
           }
           await tester.tap(
