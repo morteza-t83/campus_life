@@ -8,7 +8,13 @@ import '../storage/semester_store.dart';
 import '../theme/campus_theme.dart';
 
 class CampusLifeApp extends StatefulWidget {
-  const CampusLifeApp({super.key, required this.openStore, this.profilePicker});
+  const CampusLifeApp({
+    super.key,
+    required this.openStore,
+    this.profilePicker,
+    this.posterPicker,
+  });
+  final PosterPicker? posterPicker;
   final Future<SemesterStore> Function() openStore;
   final PosterPicker? profilePicker;
 
@@ -57,6 +63,7 @@ class _CampusLifeAppState extends State<CampusLifeApp> {
             ? AppShell(
                 store: snapshot.data!,
                 profilePicker: widget.profilePicker,
+                posterPicker: widget.posterPicker,
                 copy: copy,
                 onPreferencesChanged: () => setState(() {}),
               )

@@ -6,6 +6,11 @@ import '../forms/profile_form.dart';
 import '../media/poster_picker.dart';
 import '../storage/semester_store.dart';
 import 'semester_screen.dart';
+import '../forms/event_form.dart';
+import '../localization/event_copy.dart';
+import 'event_screen.dart';
+import 'course_list.dart';
+import '../localization/course_copy.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -14,7 +19,9 @@ class AppShell extends StatefulWidget {
     required this.copy,
     required this.onPreferencesChanged,
     this.profilePicker,
+    this.posterPicker,
   });
+  final PosterPicker? posterPicker;
   final SemesterStore store;
   final SemesterCopy copy;
   final VoidCallback onPreferencesChanged;
@@ -78,6 +85,53 @@ class _AppShellState extends State<AppShell> {
     );
     if (mounted) setState(() {});
   }
+
+  PosterPicker get picker => widget.posterPicker ?? DevicePosterPicker();
+  EventCopy get eventCopy => EventCopy(copy.persian);
+  Future<void> _event([String? id]) async {
+    id ??= await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) =>
+            EventForm(store: widget.store, copy: eventCopy, picker: picker),
+      ),
+    );
+    if (!mounted) return;
+    if (id != null) {
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute(
+          builder: (_) => EventScreen(
+            store: widget.store,
+            copy: eventCopy,
+            picker: picker,
+            eventId: id!,
+          ),
+        ),
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
+  Widget _events() => _panel([
+    Text(eventCopy.events, style: Theme.of(context).textTheme.headlineMedium),
+    const SizedBox(height: 12),
+    if (widget.store.events.isEmpty)
+      Text(copy.choose('رویدادی ثبت نشده', 'No Events yet')),
+    for (final event in widget.store.events)
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.event_outlined),
+        title: Text(event.title),
+        subtitle: Text(
+          '${eventCopy.date(event.dateTime)} · ${eventCopy.clock(event.dateTime)}',
+        ),
+        onTap: () => _event(event.id),
+      ),
+    FilledButton.icon(
+      onPressed: () => _event(),
+      icon: const Icon(Icons.add),
+      label: Text(eventCopy.addEvent),
+    ),
+  ]);
 
   Widget _panel(List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 16),
@@ -323,8 +377,17 @@ class _AppShellState extends State<AppShell> {
             label: Text(semester == null ? copy.add : copy.heading),
           ),
         ]),
-        if (semester != null) Text(copy.noCourses),
+        _events(),
         if (semester != null)
+          Text(
+            widget.store.activeCourses.isEmpty
+                ? copy.noCourses
+                : CourseCopy(copy.persian).summary(
+                    widget.store.activeCourses.length,
+                    semester.totalCredits,
+                  ),
+          ),
+        if (semester != null && widget.store.events.isEmpty)
           _empty(
             copy.choose('فعالیتی ثبت نشده', 'No activities yet'),
             copy.choose(
@@ -343,29 +406,25 @@ class _AppShellState extends State<AppShell> {
         ),
       ],
       2 => [
-        _panel([
-          Text(
-            copy.noCourses,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            copy.choose(
-              'درس‌های نیم‌سال جاری اینجا نمایش داده می‌شوند.',
-              'Courses for the current Semester will appear here.',
-            ),
-          ),
-          TextButton(onPressed: _semester, child: Text(copy.heading)),
-        ]),
+        CourseList(
+          store: widget.store,
+          copy: CourseCopy(copy.persian),
+          onChanged: () {
+            if (mounted) setState(() {});
+          },
+          onCreateSemester: _semester,
+        ),
       ],
       3 => [
-        _empty(
-          copy.choose('رویدادی ثبت نشده', 'No calendar activities yet'),
-          copy.choose(
-            'موعدهای تحصیلی و رویدادهای شما اینجا نمایش داده می‌شوند.',
-            'Your academic deadlines and Events will appear here.',
+        _events(),
+        if (widget.store.events.isEmpty)
+          _empty(
+            copy.choose('رویدادی ثبت نشده', 'No calendar activities yet'),
+            copy.choose(
+              'موعدهای تحصیلی و رویدادهای شما اینجا نمایش داده می‌شوند.',
+              'Your academic deadlines and Events will appear here.',
+            ),
           ),
-        ),
       ],
       _ => _profile(),
     };
