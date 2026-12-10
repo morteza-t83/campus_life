@@ -4,6 +4,7 @@ import 'dart:math';
 
 import '../models/semester.dart';
 import '../models/course.dart';
+import '../models/event.dart';
 
 class SemesterStore {
   SemesterStore._(this._file, this._data, this._semesters, this._courses);
@@ -34,6 +35,12 @@ class SemesterStore {
     if (semesters.where((s) => !s.isArchived).length > 1 ||
         semesters.map((s) => s.id).toSet().length != semesters.length) {
       throw const FormatException('Inconsistent Semesters');
+    }
+    final events = ((data['events'] as List?) ?? [])
+        .map((value) => Event.fromJson(value as Map<String, dynamic>))
+        .toList();
+    if (events.map((event) => event.id).toSet().length != events.length) {
+      throw const FormatException('Duplicate Events');
     }
     final courses = (data['courses'] as List? ?? [])
         .map((value) => Course.fromJson(value as Map<String, dynamic>))
@@ -120,6 +127,26 @@ class SemesterStore {
       (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
     ).join();
   }
+
+  List<Event> get events => List.unmodifiable(
+    ((_data['events'] as List?) ?? []).map(
+      (value) => Event.fromJson(value as Map<String, dynamic>),
+    ),
+  );
+
+  Future<void> saveEvent(Event event) async {
+    if (_saving) throw StateError('A save is already in progress');
+    final updated = [...events];
+    final index = updated.indexWhere((item) => item.id == event.id);
+    if (index < 0) {
+      updated.add(event);
+    } else {
+      updated[index] = event;
+    }
+    await _save({..._data, 'events': updated.map((e) => e.toJson()).toList()});
+  }
+
+  String newEventId() => _newId();
 
   List<Semester> get semesters => _semesters;
   Map<String, dynamic> get settings =>
