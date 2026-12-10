@@ -56,7 +56,7 @@ The approved typography guide in `CampusLife_inspect.figcraft` overrides conflic
 | Body medium | bodyMedium | 12 / 18 | 400 |
 | Caption | bodySmall | 10 / 14 | 400 |
 
-Sizes are logical pixels and Flutter `TextStyle.height` is line-height divided by size. The starter's English theme uses these roles; the Persian mapping is ready for later locale wiring. No product screen or language preference flow is implemented here. Other guide roles, including the 15/22 Medium title, are not configured by this ticket: the supplied B Nazanin files do not include a genuine Medium weight, so do not claim one is bundled.
+Sizes are logical pixels and Flutter `TextStyle.height` is line-height divided by size. The ticket 04 Semester flow uses these roles for its Persian and English themes. Language preference controls remain deferred to ticket 05; ticket 02 itself implemented font preparation only. Other guide roles, including the 15/22 Medium title, are not configured by this ticket: the supplied B Nazanin files do not include a genuine Medium weight, so do not claim one is bundled.
 
 ## Host specimen
 

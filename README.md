@@ -6,11 +6,11 @@ Priorities are assignment compliance, fidelity to the supplied design, and simpl
 
 ## Current status
 
-The specification is approved. The app remains the Flutter counter starter with prepared typography; it provides no CampusLife feature coverage.
+Ticket 04 replaces the counter starter with an offline first-run Semester form and a persisted active-term view. It validates title and dates, prevents a second active Semester, and recovers the same record after restart. Other application tickets remain on hold until explicitly authorized.
 
 Ticket 01 completed [rendered Figcraft phone references](docs/design-reference/README.md) for all 34 frames. Ticket 02 prepares Inter and locally supplied B Nazanin fonts; see [typography setup and distribution limits](docs/TYPOGRAPHY.md). Application visual acceptance and native integration verification remain pending.
 
-The planned Android application ID is `ir.sharif.mp.s401105764`, with display name `401105764`; the starter configuration has not been changed. See [ADR 0001](docs/adr/0001-student-application-id.md) for the approved correction to the assignment's numeric package pattern.
+Ticket 03 configured Android application ID `ir.sharif.mp.s401105764` and display name `401105764`. See [ADR 0001](docs/adr/0001-student-application-id.md) for the approved correction to the assignment's numeric package pattern.
 
 ## Setup
 
@@ -23,7 +23,7 @@ flutter doctor
 flutter pub get
 ```
 
-Dependency resolution requires access to the configured package registry. The planned application's core functionality is offline.
+Dependency resolution requires access to the configured package registry. The implemented Semester flow is offline.
 
 The Gradle wrapper scripts, wrapper JAR, dependency lockfile, design reference, and local issue tracker are versioned. Flutter regenerates ignored package metadata and platform configuration during setup/builds; configure local SDK paths on each machine rather than copying `android/local.properties`. Keep credentials and signing keys outside Git.
 
@@ -38,7 +38,15 @@ flutter devices
 flutter run -d <android-target-id>
 ```
 
-This currently launches the starter counter. Interactive execution is separate from automated testing; no running device or emulator is required for the test suite.
+This opens the Semester flow. Persian/RTL/Jalali is the default; stored English and light/dark/system preferences are respected. Appearance controls and primary navigation belong to ticket 05. Enter dates as year/month/day using the displayed calendar; Persian, Arabic and Latin digits are accepted. Interactive execution is separate from automated testing; no running device or emulator is required for the test suite.
+
+## Local data
+
+The production entry point resolves the application support directory through `path_provider`. `SemesterStore` reads and writes `campus-life.json` there, using a versioned JSON document and a flushed temporary file renamed into place. It publishes the new active Semester only after saving succeeds. A load failure offers retry without replacing existing data; a save failure retains form input for retry.
+
+Dates are stored in Gregorian form, with term boundaries at UTC midnight as date-only values. IDs and creation timestamps remain stable on reload. Existing settings, archived Semesters, supplied GPA/credit values, and other document sections are retained. New Semesters start with zero credits and no GPA; no sample data is seeded. Archive actions and GPA calculation are not part of this ticket.
+
+The host tests use the same store and serialization against temporary files. Native directory discovery is isolated at `openDeviceStore`; no device or emulator is required.
 
 ## Tests and checks
 
