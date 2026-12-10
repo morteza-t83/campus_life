@@ -47,13 +47,4 @@ class EventCopy extends SemesterCopy {
       : minutes == 0
       ? choose('هنگام رویداد', 'At event time')
       : '${number(minutes)} ${choose('دقیقه قبل', 'minutes before')}';
-  String clock(DateTime value) => number(
-    '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}',
-  );
-  (int, int)? parseTime(String value) {
-    final text = normalizeDigits(value.trim());
-    if (!RegExp(r'^\d{1,2}:\d{2}$').hasMatch(text)) return null;
-    final parts = text.split(':').map(int.parse).toList();
-    return parts[0] < 24 && parts[1] < 60 ? (parts[0], parts[1]) : null;
-  }
 }

@@ -110,6 +110,15 @@ void main() {
       await save(tester);
       expect(find.text('Hall B'), findsOneWidget);
       expect(store.assessment('original').preparation, 100);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      final overview = find.byKey(const ValueKey('course-tab-0'));
+      await tester.ensureVisible(overview);
+      await tester.tap(overview);
+      await tester.pumpAndSettle();
+      expect(find.text('Optics'), findsOneWidget);
+      expect(find.textContaining('Hall B'), findsOneWidget);
+      expect(find.textContaining('100%'), findsOneWidget);
     },
   );
 

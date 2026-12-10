@@ -1,7 +1,7 @@
 import '../models/assessment.dart';
-import 'event_copy.dart';
+import 'semester_copy.dart';
 
-class AssessmentCopy extends EventCopy {
+class AssessmentCopy extends SemesterCopy {
   const AssessmentCopy(super.persian);
   @override
   String get add => choose('افزودن آزمون', 'Add Assessment');
@@ -11,6 +11,9 @@ class AssessmentCopy extends EventCopy {
   String get requiredField =>
       choose('این قسمت را وارد کنید.', 'Enter this field.');
   String get type => choose('نوع آزمون', 'Assessment type');
+  String get time => choose('زمان (ساعت:دقیقه)', 'Time (HH:mm)');
+  String get location => choose('مکان', 'Location');
+  String get save => choose('ذخیره', 'Save');
   String typeName(AssessmentType value) => choose(
     ['میان‌ترم', 'پایان‌ترم', 'آزمونک'][value.index],
     ['Midterm', 'Final', 'Quiz'][value.index],

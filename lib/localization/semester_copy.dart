@@ -67,6 +67,17 @@ class SemesterCopy {
     return normalized;
   }
 
+  String clock(DateTime value) => number(
+    '${value.hour.toString().padLeft(2, '0')}:${value.minute.toString().padLeft(2, '0')}',
+  );
+
+  (int, int)? parseTime(String value) {
+    final text = normalizeDigits(value.trim());
+    if (!RegExp(r'^\d{1,2}:\d{2}$').hasMatch(text)) return null;
+    final parts = text.split(':').map(int.parse).toList();
+    return parts[0] < 24 && parts[1] < 60 ? (parts[0], parts[1]) : null;
+  }
+
   DateTime? parseDate(String input) {
     final normalized = normalizeDigits(input.trim());
     if (!RegExp(r'^\d{4}/\d{1,2}/\d{1,2}$').hasMatch(normalized)) return null;

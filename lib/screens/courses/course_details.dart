@@ -146,11 +146,26 @@ class _CourseDetailsState extends State<CourseDetails> {
                                 .isEmpty) ...[
                               Text(copy.noActivities),
                               Text(copy.activityHelp),
-                            ] else
+                            ] else ...[
                               Text(
-                                '${copy.tabs[3]}: '
-                                '${copy.number(widget.store.assessmentsFor(widget.courseId).length)}',
+                                copy.tabs[3],
+                                style: Theme.of(context).textTheme.titleMedium,
                               ),
+                              for (final assessment
+                                  in widget.store.assessmentsFor(
+                                    widget.courseId,
+                                  ))
+                                ListTile(
+                                  title: RecordText(assessment.title),
+                                  subtitle: Text(
+                                    '${copy.date(assessment.scheduledAt)} · '
+                                    '${AssessmentCopy(copy.persian).clock(assessment.scheduledAt)} · '
+                                    '${copy.number(assessment.preparation)}% · '
+                                    '${assessment.location}',
+                                  ),
+                                  contentPadding: EdgeInsets.zero,
+                                ),
+                            ],
                           ]
                         : [
                             Icon(
