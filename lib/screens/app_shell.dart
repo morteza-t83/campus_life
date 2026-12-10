@@ -153,25 +153,29 @@ class _AppShellState extends State<AppShell> {
     ),
   );
 
+  Widget _profileAvatar() => CircleAvatar(
+    key: const ValueKey('profile-avatar'),
+    radius: 28,
+    child: widget.store.profile.image == null
+        ? const Icon(Icons.person_outline)
+        : ClipOval(
+            child: Image.memory(
+              widget.store.profile.image!,
+              width: 56,
+              height: 56,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stack) =>
+                  const Icon(Icons.person_outline),
+            ),
+          ),
+  );
+
   List<Widget> _profile() => [
     _panel([
       ListTile(
         contentPadding: EdgeInsets.zero,
-        leading: CircleAvatar(
-          radius: 28,
-          child: widget.store.profile.image == null
-              ? const Icon(Icons.person_outline)
-              : ClipOval(
-                  child: Image.memory(
-                    widget.store.profile.image!,
-                    width: 56,
-                    height: 56,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stack) =>
-                        const Icon(Icons.person_outline),
-                  ),
-                ),
-        ),
+        leading: copy.persian ? null : _profileAvatar(),
+        trailing: copy.persian ? _profileAvatar() : null,
         title: Text(
           widget.store.profile.name.isEmpty
               ? copy.choose('پروفایل دانشجو', 'Student Profile')

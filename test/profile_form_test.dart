@@ -31,6 +31,7 @@ void main() {
             tester.view.devicePixelRatio = 1;
             addTearDown(tester.view.resetPhysicalSize);
             addTearDown(tester.view.resetDevicePixelRatio);
+            addTearDown(tester.view.resetViewInsets);
             final directory = (await tester.runAsync(
               () => Directory.systemTemp.createTemp('profile-ui-'),
             ))!;
@@ -48,18 +49,31 @@ void main() {
                     Locale(persian ? 'fa' : 'en'),
                     dark ? Brightness.dark : Brightness.light,
                   ),
-                  home: Directionality(
-                    textDirection: persian
-                        ? TextDirection.rtl
-                        : TextDirection.ltr,
-                    child: ProfileForm(
-                      store: store,
-                      copy: copy,
-                      picker: picker,
+                  home: Builder(
+                    builder: (context) => Scaffold(
+                      body: TextButton(
+                        onPressed: () => Navigator.of(context).push<void>(
+                          MaterialPageRoute(
+                            builder: (context) => Directionality(
+                              textDirection: persian
+                                  ? TextDirection.rtl
+                                  : TextDirection.ltr,
+                              child: ProfileForm(
+                                store: store,
+                                copy: copy,
+                                picker: picker,
+                              ),
+                            ),
+                          ),
+                        ),
+                        child: const Text('Open Profile'),
+                      ),
                     ),
                   ),
                 ),
               );
+              await tester.pumpAndSettle();
+              await tester.tap(find.text('Open Profile'));
               await tester.pumpAndSettle();
             }
 
@@ -70,16 +84,18 @@ void main() {
             );
             await tester.enterText(
               find.byKey(const ValueKey('profile-field')),
-              'Computer science',
+              'Computer science and engineering with a long academic field name',
             );
             await tester.enterText(
               find.byKey(const ValueKey('profile-faculty')),
-              'Engineering',
+              'Faculty of engineering and applied sciences with a long name',
             );
             await tester.enterText(
               find.byKey(const ValueKey('profile-number')),
               '12345',
             );
+            tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+            await tester.pumpAndSettle();
             picker.bytes = base64Decode(
               'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==',
             );
@@ -98,6 +114,7 @@ void main() {
             await tester.ensureVisible(
               find.byKey(const ValueKey('profile-save')),
             );
+            await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('profile-save')));
             for (
               var attempt = 0;
@@ -115,6 +132,7 @@ void main() {
             ))!;
             expect(reopened.profile.name, 'Sara');
             expect(reopened.profile.image, isNotNull);
+            expect(find.byType(ProfileForm), findsNothing);
             await tester.pumpWidget(const SizedBox());
             await open();
             await tester.enterText(
@@ -124,8 +142,10 @@ void main() {
             await tester.ensureVisible(
               find.byKey(const ValueKey('profile-cancel')),
             );
+            await tester.pumpAndSettle();
             await tester.tap(find.byKey(const ValueKey('profile-cancel')));
             await tester.pumpAndSettle();
+            expect(find.byType(ProfileForm), findsNothing);
             expect(
               (await tester.runAsync(() => SemesterStore.open(file)))!
                   .profile

@@ -6,11 +6,12 @@ import '../models/semester.dart';
 import '../models/student_profile.dart';
 
 class SemesterStore {
-  SemesterStore._(this._file, this._data, this._semesters);
+  SemesterStore._(this._file, this._data, this._semesters, this._profile);
 
   final File _file;
   Map<String, dynamic> _data;
   List<Semester> _semesters;
+  StudentProfile _profile;
   bool _saving = false;
 
   static Future<SemesterStore> open(File file) async {
@@ -34,7 +35,10 @@ class SemesterStore {
         semesters.map((s) => s.id).toSet().length != semesters.length) {
       throw const FormatException('Inconsistent Semesters');
     }
-    return SemesterStore._(file, data, List.unmodifiable(semesters));
+    final profile = StudentProfile.fromJson(
+      data['profile'] as Map<String, dynamic>? ?? {},
+    );
+    return SemesterStore._(file, data, List.unmodifiable(semesters), profile);
   }
 
   List<Semester> get semesters => _semesters;
@@ -43,12 +47,12 @@ class SemesterStore {
   Semester? get activeSemester =>
       _semesters.where((s) => !s.isArchived).firstOrNull;
 
-  StudentProfile get profile =>
-      StudentProfile.fromJson(_data['profile'] as Map<String, dynamic>? ?? {});
+  StudentProfile get profile => _profile;
 
   Future<void> updateProfile(StudentProfile profile) async {
     if (_saving) throw StateError('A save is already in progress');
     await _save({..._data, 'profile': profile.toJson()});
+    _profile = profile;
   }
 
   Future<void> updatePreferences({
