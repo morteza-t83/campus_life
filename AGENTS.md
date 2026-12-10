@@ -20,6 +20,8 @@ The specification is approved; application implementation is on hold until expli
 
 - Prioritize core UI flows, visual fidelity, readable code, and Android delivery. Add bonus scope only when requested after required work is secure.
 - Use standard Dart formatting and the existing analyzer rules. Keep widgets and application/domain logic focused; reuse shared components and canonical state instead of duplicating behavior across screens.
+- Prefer self-documenting code through meaningful names, focused responsibilities, and readable structure. Use comments only when necessary to explain non-obvious constraints or decisions; avoid comments that restate the code.
+- Organize Dart files into meaningful directories under `lib/` by responsibility, such as `forms/`, `localization/`, `models/`, `screens/`, `storage/`, and `theme/`. Keep only application entry points directly under `lib/`; add directories as real responsibilities emerge, without empty scaffolding or speculative layers.
 - Choose the simplest adequate persistence/state approach. Riverpod and Drift are suggestions, not requirements; avoid speculative layers and framework changes.
 - Keep platform calls behind narrow, replaceable boundaries so domain rules, persistence, and application flows are testable on the host. Test fakes must not replace the required real production integrations.
 - Before screen implementation, complete Figcraft phone-frame rendering and font preparation, including Inter. Follow the typography guide; record genuine design corrections instead of silently substituting visuals or fonts.

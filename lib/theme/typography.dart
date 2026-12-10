@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Approved typography-guide roles. Sizes are logical pixels; height is a ratio.
 abstract final class CampusTypography {
   static TextTheme forLocale(Locale locale) {
     final persian = locale.languageCode == 'fa';

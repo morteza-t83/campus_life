@@ -46,7 +46,7 @@ SHA-256 of the prepared assets:
 
 `pubspec.yaml` registers actual 400 Regular and 700 Bold files for both families. `CampusTypography.forLocale` uses B Nazanin first for Persian (`fa`) and Inter first for English, with the other family as fallback. Fallback only applies to missing glyphs; explicit English labels or Latin runs in Persian text should select Inter using a `TextSpan`, as shown by the specimen. This preserves Latin typography even if B Nazanin contains a Latin glyph.
 
-The approved typography guide in `CampusLife_inspect.figcraft` overrides conflicting named styles. The prepared roles in `lib/typography.dart` are:
+The approved typography guide in `CampusLife_inspect.figcraft` overrides conflicting named styles. The prepared roles in `lib/theme/typography.dart` are:
 
 | Guide role | Flutter role | Size / line height | Weight |
 | --- | --- | --- | --- |
@@ -56,7 +56,7 @@ The approved typography guide in `CampusLife_inspect.figcraft` overrides conflic
 | Body medium | bodyMedium | 12 / 18 | 400 |
 | Caption | bodySmall | 10 / 14 | 400 |
 
-Sizes are logical pixels and Flutter `TextStyle.height` is line-height divided by size. The starter's English theme uses these roles; the Persian mapping is ready for later locale wiring. No product screen or language preference flow is implemented here. Other guide roles, including the 15/22 Medium title, are not configured by this ticket: the supplied B Nazanin files do not include a genuine Medium weight, so do not claim one is bundled.
+Sizes are logical pixels and Flutter `TextStyle.height` is line-height divided by size. The ticket 04 Semester flow uses these roles for its Persian and English themes. Language preference controls remain deferred to ticket 05; ticket 02 itself implemented font preparation only. Other guide roles, including the 15/22 Medium title, are not configured by this ticket: the supplied B Nazanin files do not include a genuine Medium weight, so do not claim one is bundled.
 
 ## Host specimen
 
