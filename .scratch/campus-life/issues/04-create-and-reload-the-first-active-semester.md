@@ -23,6 +23,7 @@
 - Minimal storage: one application-owned `SemesterStore`, versioned local JSON, flushed temporary writes followed by rename, and `path_provider` only at the production directory boundary. No sample data is seeded; no framework or speculative full schema was added.
 
 - 2026-12-10: Applied the user-requested comment and directory conventions to ticket 04. Added both rules to `AGENTS.md`; separated app composition, forms, localization, models, screens, storage, and theme responsibilities. Kept only `main.dart` at the `lib/` root. Removed descriptive comments and retained only the non-obvious asynchronous retry explanation.
+- 2026-12-10: Follow-up fix claimed for both Semester date fields. Manual entry now uses a keyboard that accepts `/`; both calendar icons open a picker in the active calendar system. Returned to resolved after validation below.
 
 ## Verification
 
@@ -36,3 +37,4 @@
 - Code review of `146c787...14518bf`: Standards — 0 actionable findings; Spec — 0 actionable findings. Both axes reviewed independently using the `code-review` skill. No additional application changes were needed.
 - Follow-up validation after the directory/comment refactor: `dart format --output=none --set-exit-if-changed lib test` passed (13 files unchanged), `flutter analyze` passed with no issues, and `flutter test` passed all 28 host tests. Imports and the typography documentation path were updated; stale-path and Git whitespace checks passed.
 - Follow-up code review of `146c787...538c721`: Standards — 0 actionable findings; Spec — 0 actionable findings. Both requested conventions are enforced in `AGENTS.md` and applied without changing ticket 04 behavior.
+- Date-input follow-up: focused widget tests verified both icons, manual keyboard configuration, and selected dates in Persian/Jalali and English/Gregorian. Final `flutter analyze` passed with no issues; final `flutter test` passed all 98 host tests. `git diff --check` passed. No device or emulator was used.

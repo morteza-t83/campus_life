@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../forms/course_form.dart';
+import '../../localization/assignment_copy.dart';
 import '../../localization/course_copy.dart';
 import '../../localization/project_copy.dart';
 import '../../storage/semester_store.dart';
@@ -29,6 +30,21 @@ class _CourseListState extends State<CourseList> {
   String _query = '';
   SemesterStore get store => widget.store;
   CourseCopy get copy => widget.copy;
+
+  String _activitySummary(String courseId) {
+    final assignments = store.assignmentsFor(courseId);
+    final projects = store.projectsForCourse(courseId);
+    if (assignments.isEmpty && projects.isEmpty) return copy.noActivities;
+    return [
+      if (assignments.isNotEmpty)
+        AssignmentCopy(copy.persian).assignmentSummary(
+          assignments.where((assignment) => !assignment.isCompleted).length,
+          assignments.length,
+        ),
+      if (projects.isNotEmpty)
+        ProjectCopy(copy.persian).projectCount(projects.length),
+    ].join(' · ');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -152,15 +168,7 @@ class _CourseListState extends State<CourseList> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                widget.store
-                                        .projectsForCourse(course.id)
-                                        .isEmpty
-                                    ? copy.noActivities
-                                    : ProjectCopy(copy.persian).projectCount(
-                                        widget.store
-                                            .projectsForCourse(course.id)
-                                            .length,
-                                      ),
+                                _activitySummary(course.id),
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.onSurfaceVariant),
                               ),

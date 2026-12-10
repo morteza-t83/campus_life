@@ -473,7 +473,12 @@ void main() {
             await tester.ensureVisible(target);
             await tester.tap(target);
             await tester.pumpAndSettle();
-            if (tab == 2) {
+            if (tab == 1) {
+              expect(
+                find.byKey(const ValueKey('add-assignment')),
+                findsOneWidget,
+              );
+            } else if (tab == 2) {
               expect(
                 find.text(
                   persian ? 'هنوز پروژه‌ای ثبت نشده' : 'No Projects yet',

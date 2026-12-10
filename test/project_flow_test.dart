@@ -2,8 +2,10 @@ import 'dart:io';
 
 import 'package:campus_life/localization/course_copy.dart';
 import 'package:campus_life/localization/project_copy.dart';
+import 'package:campus_life/models/assignment.dart';
 import 'package:campus_life/models/project.dart';
 import 'package:campus_life/screens/courses/course_details.dart';
+import 'package:campus_life/screens/courses/course_list.dart';
 import 'package:campus_life/screens/courses/project_details.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:campus_life/theme/campus_theme.dart';
@@ -129,6 +131,63 @@ void main() {
       store.projectsForCourse(courseId).single.phases.single.tasks.single.title,
       'Read papers',
     );
+  });
+
+  testWidgets('Course summaries retain Assignments and Projects after merge', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      await store.saveAssignment(
+        Assignment(
+          id: 'assignment',
+          courseId: courseId,
+          title: 'Homework',
+          description: '',
+          createdAt: DateTime.utc(2026, 10),
+          deadline: DateTime.utc(2026, 12, 20),
+          questionCount: 1,
+          items: [const AssignmentItem(id: 'item', title: 'Question')],
+        ),
+      );
+      await store.saveProject(
+        Project(
+          id: 'project',
+          courseId: courseId,
+          title: 'Term project',
+          createdAt: DateTime.utc(2026, 10),
+          phases: const [],
+        ),
+      );
+    });
+    store = (await tester.runAsync(() => SemesterStore.open(file)))!;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: CourseList(
+            store: store,
+            copy: const CourseCopy(false),
+            onChanged: () {},
+            onCreateSemester: () {},
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.textContaining('1 open of 1 Assignments · 1 Projects'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Data Structures'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('1 open of 1 Assignments · 1 Projects'),
+      findsOneWidget,
+    );
+    await tester.tap(find.byKey(const ValueKey('course-tab-1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Homework'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('course-tab-2')));
+    await tester.pumpAndSettle();
+    expect(find.text('Term project'), findsOneWidget);
   });
 
   testWidgets('last phase task offers confirmation; deferral keeps 100% open', (

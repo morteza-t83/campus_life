@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../localization/semester_copy.dart';
 import '../storage/semester_store.dart';
+import 'semester_date_picker.dart';
 
 class SemesterForm extends StatefulWidget {
   const SemesterForm({super.key, required this.store, required this.copy});
@@ -51,6 +52,18 @@ class _SemesterFormState extends State<SemesterForm> {
     }
   }
 
+  Future<void> _pickDate(TextEditingController controller) async {
+    final selected = await pickSemesterDate(
+      context,
+      widget.copy,
+      widget.copy.parseDate(controller.text),
+    );
+    if (selected != null && mounted) {
+      controller.text = widget.copy.date(selected);
+      _form.currentState?.validate();
+    }
+  }
+
   Widget _dateField(
     TextEditingController controller,
     String label, {
@@ -62,13 +75,17 @@ class _SemesterFormState extends State<SemesterForm> {
       autovalidateMode: AutovalidateMode.onUserInteraction,
       enabled: !_saving,
       textDirection: TextDirection.ltr,
-      keyboardType: TextInputType.datetime,
+      keyboardType: TextInputType.text,
       textInputAction: end ? TextInputAction.done : TextInputAction.next,
       decoration: InputDecoration(
         labelText: label,
         hintText: copy.dateHint,
         helperText: copy.dateHelp,
-        suffixIcon: const Icon(Icons.calendar_today_outlined, size: 20),
+        suffixIcon: IconButton(
+          tooltip: label,
+          onPressed: _saving ? null : () => _pickDate(controller),
+          icon: const Icon(Icons.calendar_today_outlined, size: 20),
+        ),
       ),
       validator: (value) {
         final date = copy.parseDate(value ?? '');
