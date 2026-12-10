@@ -180,7 +180,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('edit-course')));
       await tester.pumpAndSettle();
       await fillCourse(tester, title: 'Advanced Algorithms');
-      await tester.enterText(find.byKey(const ValueKey('course-credits')), '6');
+      await tester.enterText(find.byKey(const ValueKey('course-credits')), '٦');
       await tester.ensureVisible(find.byKey(const ValueKey('color-#0D9488')));
       await tester.tap(find.byKey(const ValueKey('color-#0D9488')));
       await save(tester);
@@ -191,6 +191,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(originalKey), findsOneWidget);
       expect(find.text('1 Courses · 6 credits'), findsOneWidget);
+      final pill = tester.widget<Container>(
+        find
+            .ancestor(
+              of: find.text('6 credits'),
+              matching: find.byType(Container),
+            )
+            .first,
+      );
+      expect(
+        (pill.decoration! as BoxDecoration).color,
+        const Color(0xfff0fdfa),
+      );
       await tester.tap(find.byKey(const ValueKey('add-course')));
       await tester.pumpAndSettle();
       await fillCourse(tester, title: 'Operating Systems');
@@ -276,6 +288,52 @@ void main() {
     );
     expect(code.style?.fontFamily, 'Inter');
   });
+
+  testWidgets(
+    'Persian Course inputs render Latin runs in Inter while composing',
+    (tester) async {
+      final store = (await tester.runAsync(() async {
+        final store = await SemesterStore.open(file);
+        await store.updatePreferences(locale: 'fa');
+        return store;
+      }))!;
+      await tester.pumpWidget(CampusLifeApp(openStore: () async => store));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('destination-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('add-course')));
+      await tester.pumpAndSettle();
+      for (final field in [
+        'course-title',
+        'course-instructor',
+        'course-room',
+      ]) {
+        final finder = find.byKey(ValueKey(field));
+        await tester.enterText(finder, 'دکتر Smith');
+        tester.testTextInput.updateEditingValue(
+          const TextEditingValue(
+            text: 'دکتر Smith',
+            selection: TextSelection.collapsed(offset: 10),
+            composing: TextRange(start: 5, end: 10),
+          ),
+        );
+        await tester.pump();
+        final editable = tester.state<EditableTextState>(
+          find.descendant(of: finder, matching: find.byType(EditableText)),
+        );
+        final span = editable.renderEditable.text!;
+        final latin = <TextSpan>[];
+        span.visitChildren((current) {
+          if (current is TextSpan && current.text == 'Smith') {
+            latin.add(current);
+          }
+          return true;
+        });
+        expect(latin.any((part) => part.style?.fontFamily == 'Inter'), isTrue);
+        expect(span.toPlainText(), 'دکتر Smith');
+      }
+    },
+  );
 
   testWidgets(
     'failed save preserves committed Course and supports retry or cancel',
@@ -367,6 +425,12 @@ void main() {
             find.byKey(const ValueKey('course-credits')),
             persian ? '۳' : '3',
           );
+          final accent = find.byKey(
+            ValueKey('color-${persian ? '#0D9488' : '#7C3AED'}'),
+          );
+          await tester.ensureVisible(accent);
+          await tester.pumpAndSettle();
+          await tester.tap(accent);
           await tester.ensureVisible(find.byKey(const ValueKey('save-course')));
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
@@ -377,6 +441,22 @@ void main() {
           tester.view.resetViewInsets();
           await tester.pumpAndSettle();
           expect(find.text(title), findsOneWidget);
+          final creditLabel = persian ? '۳ واحد' : '3 credits';
+          final creditPill = tester.widget<Container>(
+            find
+                .ancestor(
+                  of: find.text(creditLabel),
+                  matching: find.byType(Container),
+                )
+                .first,
+          );
+          final expectedFill = persian
+              ? (theme == 'dark' ? 0xff134e4a : 0xfff0fdfa)
+              : (theme == 'dark' ? 0xff4c1d95 : 0xfff5f3ff);
+          expect(
+            (creditPill.decoration! as BoxDecoration).color,
+            Color(expectedFill),
+          );
           expect(
             Directionality.of(tester.element(find.text(title))),
             persian ? TextDirection.rtl : TextDirection.ltr,

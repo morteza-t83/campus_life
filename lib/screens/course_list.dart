@@ -5,6 +5,7 @@ import '../localization/course_copy.dart';
 import '../storage/semester_store.dart';
 import 'course_details.dart';
 import '../widgets/record_text.dart';
+import '../theme/course_colors.dart';
 
 class CourseList extends StatefulWidget {
   const CourseList({
@@ -125,10 +126,10 @@ class _CourseListState extends State<CourseList> {
                           bottom: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: Color(
-                            int.parse(course.colorHex.substring(1), radix: 16) |
-                                0xff000000,
-                          ),
+                          color: courseColors(
+                            course.colorHex,
+                            Theme.of(context).brightness,
+                          ).accent,
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -166,13 +167,21 @@ class _CourseListState extends State<CourseList> {
                             vertical: 6,
                           ),
                           decoration: BoxDecoration(
-                            color: colors.primaryContainer,
+                            color: courseColors(
+                              course.colorHex,
+                              Theme.of(context).brightness,
+                            ).fill,
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             '${copy.number(course.credits)} ${copy.credits}',
                             style: Theme.of(context).textTheme.bodyMedium
-                                ?.copyWith(color: colors.primary),
+                                ?.copyWith(
+                                  color: courseColors(
+                                    course.colorHex,
+                                    Theme.of(context).brightness,
+                                  ).accent,
+                                ),
                           ),
                         ),
                       ),

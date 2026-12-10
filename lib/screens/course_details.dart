@@ -79,6 +79,9 @@ class _CourseDetailsState extends State<CourseDetails> {
                               child: TextButton(
                                 key: ValueKey('course-tab-$index'),
                                 style: TextButton.styleFrom(
+                                  textStyle: Theme.of(context)
+                                      .textTheme
+                                      .bodyMedium,
                                   backgroundColor: _tab == index
                                       ? colors.primaryContainer
                                       : Colors.transparent,
@@ -93,7 +96,7 @@ class _CourseDetailsState extends State<CourseDetails> {
                                   ),
                                 ),
                                 onPressed: () => setState(() => _tab = index),
-                                child: Text(copy.tabs[index]),
+                                child: Text(copy.tabs[index], maxLines: 1),
                               ),
                             ),
                         ],

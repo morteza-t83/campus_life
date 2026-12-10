@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../localization/course_copy.dart';
 import '../models/course.dart';
 import '../storage/semester_store.dart';
+import 'record_text_controller.dart';
 
 class CourseForm extends StatefulWidget {
   const CourseForm({
@@ -21,12 +22,12 @@ class CourseForm extends StatefulWidget {
 
 class _CourseFormState extends State<CourseForm> {
   final _form = GlobalKey<FormState>();
-  late final _title = TextEditingController(text: widget.course?.title);
-  late final _code = TextEditingController(text: widget.course?.code);
-  late final _instructor = TextEditingController(
+  late final _title = RecordTextController(text: widget.course?.title);
+  late final _code = RecordTextController(text: widget.course?.code);
+  late final _instructor = RecordTextController(
     text: widget.course?.instructor,
   );
-  late final _room = TextEditingController(text: widget.course?.defaultRoom);
+  late final _room = RecordTextController(text: widget.course?.defaultRoom);
   late final _credits = TextEditingController(
     text: widget.copy.number(widget.course?.credits ?? 3),
   );
@@ -43,13 +44,7 @@ class _CourseFormState extends State<CourseForm> {
   }
 
   int? get _creditValue {
-    var value = _credits.text.trim();
-    for (var i = 0; i < 10; i++) {
-      value = value
-          .replaceAll('۰۱۲۳۴۵۶۷۸۹'[i], '$i')
-          .replaceAll('٠١٢٣٤٥٦٧٨٩'[i], '$i');
-    }
-    return int.tryParse(value);
+    return int.tryParse(widget.copy.normalizeDigits(_credits.text.trim()));
   }
 
   Future<void> _save() async {
