@@ -478,6 +478,14 @@ void main() {
                 find.byKey(const ValueKey('add-assignment')),
                 findsOneWidget,
               );
+            } else if (tab == 2) {
+              expect(
+                find.text(
+                  persian ? 'هنوز پروژه‌ای ثبت نشده' : 'No Projects yet',
+                ),
+                findsOneWidget,
+              );
+              expect(find.byKey(const ValueKey('add-project')), findsOneWidget);
             } else {
               expect(
                 find.text(

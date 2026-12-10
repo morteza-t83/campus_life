@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../../forms/course_form.dart';
+import '../../forms/project_form.dart';
 import '../../forms/assignment_form.dart';
 import '../../localization/assignment_copy.dart';
 import 'assignment_details.dart';
 import '../../localization/course_copy.dart';
+import '../../localization/project_copy.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
+import 'project_details.dart';
 
 class CourseDetails extends StatefulWidget {
   const CourseDetails({
@@ -25,6 +28,35 @@ class CourseDetails extends StatefulWidget {
 
 class _CourseDetailsState extends State<CourseDetails> {
   int _tab = 0;
+  ProjectCopy get projectCopy => ProjectCopy(widget.copy.persian);
+
+  Future<void> _addProject() async {
+    final id = await Navigator.of(context).push<String>(
+      MaterialPageRoute(
+        builder: (_) => ProjectForm(
+          store: widget.store,
+          copy: projectCopy,
+          courseId: widget.courseId,
+        ),
+      ),
+    );
+    if (!mounted) return;
+    setState(() {});
+    if (id != null) await _openProject(id);
+  }
+
+  Future<void> _openProject(String id) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ProjectDetails(
+          store: widget.store,
+          copy: projectCopy,
+          projectId: id,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -32,6 +64,7 @@ class _CourseDetailsState extends State<CourseDetails> {
     final copy = widget.copy;
     final assignmentCopy = AssignmentCopy(copy.persian);
     final assignments = widget.store.assignmentsFor(course.id);
+    final projects = widget.store.projectsForCourse(course.id);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
@@ -142,12 +175,24 @@ class _CourseDetailsState extends State<CourseDetails> {
                             ),
                             const SizedBox(height: 16),
                             Text(
-                              assignmentCopy.assignmentSummary(
-                                assignments.where((a) => !a.isCompleted).length,
-                                assignments.length,
-                              ),
+                              assignments.isEmpty && projects.isEmpty
+                                  ? copy.noActivities
+                                  : [
+                                      if (assignments.isNotEmpty)
+                                        assignmentCopy.assignmentSummary(
+                                          assignments
+                                              .where((a) => !a.isCompleted)
+                                              .length,
+                                          assignments.length,
+                                        ),
+                                      if (projects.isNotEmpty)
+                                        projectCopy.projectCount(
+                                          projects.length,
+                                        ),
+                                    ].join(' · '),
                             ),
-                            if (assignments.isEmpty) Text(copy.activityHelp),
+                            if (assignments.isEmpty && projects.isEmpty)
+                              Text(copy.activityHelp),
                           ]
                         : _tab == 1
                         ? [
@@ -171,26 +216,61 @@ class _CourseDetailsState extends State<CourseDetails> {
                             ),
                             if (assignments.isEmpty) Text(copy.noActivities),
                             for (final assignment in assignments)
-                              ListTile(
-                                key: ValueKey('assignment-${assignment.id}'),
-                                title: RecordText(assignment.title),
-                                subtitle: Text(
-                                  '${assignmentCopy.status(assignment.statusAt(DateTime.now()).name)} · ${assignmentCopy.number((assignment.progress * 100).round())}%',
-                                ),
-                                onTap: () async {
-                                  await Navigator.push<void>(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AssignmentDetails(
-                                        store: widget.store,
-                                        assignmentId: assignment.id,
-                                        copy: assignmentCopy,
+                              Material(
+                                color: Colors.transparent,
+                                child: ListTile(
+                                  key: ValueKey('assignment-${assignment.id}'),
+                                  title: RecordText(assignment.title),
+                                  subtitle: Text(
+                                    '${assignmentCopy.status(assignment.statusAt(DateTime.now()).name)} · ${assignmentCopy.number((assignment.progress * 100).round())}%',
+                                  ),
+                                  onTap: () async {
+                                    await Navigator.push<void>(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => AssignmentDetails(
+                                          store: widget.store,
+                                          assignmentId: assignment.id,
+                                          copy: assignmentCopy,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                  if (mounted) setState(() {});
-                                },
+                                    );
+                                    if (mounted) setState(() {});
+                                  },
+                                ),
                               ),
+                          ]
+                        : _tab == 2
+                        ? [
+                            Text(
+                              projectCopy.projects,
+                              style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: 12),
+                            if (widget.store
+                                .projectsForCourse(course.id)
+                                .isEmpty)
+                              Text(projectCopy.noProjects),
+                            for (final project
+                                in widget.store.projectsForCourse(course.id))
+                              Card(
+                                child: ListTile(
+                                  key: ValueKey('project-${project.id}'),
+                                  title: RecordText(project.title),
+                                  subtitle: Text(
+                                    '${projectCopy.progress(project.checkedCount, project.taskCount)} · ${projectCopy.number(project.phases.length)} ${projectCopy.phases}',
+                                  ),
+                                  trailing: const Icon(Icons.chevron_right),
+                                  onTap: () => _openProject(project.id),
+                                ),
+                              ),
+                            const SizedBox(height: 12),
+                            FilledButton.icon(
+                              key: const ValueKey('add-project'),
+                              onPressed: _addProject,
+                              icon: const Icon(Icons.add),
+                              label: Text(projectCopy.addProject),
+                            ),
                           ]
                         : [
                             Icon(

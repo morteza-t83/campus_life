@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../forms/course_form.dart';
 import '../../localization/assignment_copy.dart';
 import '../../localization/course_copy.dart';
+import '../../localization/project_copy.dart';
 import '../../storage/semester_store.dart';
 import 'course_details.dart';
 import '../../widgets/record_text.dart';
@@ -30,13 +31,19 @@ class _CourseListState extends State<CourseList> {
   SemesterStore get store => widget.store;
   CourseCopy get copy => widget.copy;
 
-  String _assignmentSummary(String courseId) {
+  String _activitySummary(String courseId) {
     final assignments = store.assignmentsFor(courseId);
-    if (assignments.isEmpty) return copy.noActivities;
-    return AssignmentCopy(copy.persian).assignmentSummary(
-      assignments.where((assignment) => !assignment.isCompleted).length,
-      assignments.length,
-    );
+    final projects = store.projectsForCourse(courseId);
+    if (assignments.isEmpty && projects.isEmpty) return copy.noActivities;
+    return [
+      if (assignments.isNotEmpty)
+        AssignmentCopy(copy.persian).assignmentSummary(
+          assignments.where((assignment) => !assignment.isCompleted).length,
+          assignments.length,
+        ),
+      if (projects.isNotEmpty)
+        ProjectCopy(copy.persian).projectCount(projects.length),
+    ].join(' · ');
   }
 
   @override
@@ -161,7 +168,7 @@ class _CourseListState extends State<CourseList> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                _assignmentSummary(course.id),
+                                _activitySummary(course.id),
                                 style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(color: colors.onSurfaceVariant),
                               ),
