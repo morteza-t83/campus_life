@@ -105,9 +105,13 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         if (label == 'برنامه' || label == 'تقویم') {
-          await tester.tap(
-            find.widgetWithText(TextButton, 'ایجاد نیم‌سال جدید'),
+          final createSemester = find.widgetWithText(
+            TextButton,
+            'ایجاد نیم‌سال جدید',
           );
+          await tester.ensureVisible(createSemester);
+          await tester.pumpAndSettle();
+          await tester.tap(createSemester);
           await tester.pumpAndSettle();
           expect(find.byType(Form), findsOneWidget);
           await tester.binding.handlePopRoute();
