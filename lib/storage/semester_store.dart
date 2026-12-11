@@ -7,6 +7,7 @@ import '../models/student_profile.dart';
 import '../models/course.dart';
 import '../models/event.dart';
 import '../models/assessment.dart';
+import '../models/timetable_session.dart';
 import '../models/project.dart';
 import '../models/assignment.dart';
 
@@ -65,6 +66,13 @@ class SemesterStore {
         courses.any((c) => !semesters.any((s) => s.id == c.semesterId))) {
       throw const FormatException('Inconsistent Courses');
     }
+    final sessions = _readTimetableSessions(data);
+    final courseIds = courses.map((course) => course.id).toSet();
+    if (sessions.map((session) => session.id).toSet().length !=
+            sessions.length ||
+        sessions.any((session) => !courseIds.contains(session.courseId))) {
+      throw const FormatException('Inconsistent Timetable Sessions');
+    }
     final assessments = ((data['assessments'] as List?) ?? [])
         .map((value) => Assessment.fromJson(value as Map<String, dynamic>))
         .toList();
@@ -115,6 +123,36 @@ class SemesterStore {
   );
 
   Course course(String id) => _courses.firstWhere((c) => c.id == id);
+
+  static List<TimetableSession> _readTimetableSessions(
+    Map<String, dynamic> data,
+  ) => List.unmodifiable(
+    ((data['timetableSessions'] as List?) ?? []).map(
+      (value) => TimetableSession.fromJson(value as Map<String, dynamic>),
+    ),
+  );
+
+  List<TimetableSession> get timetableSessions => _readTimetableSessions(_data);
+
+  Future<void> saveTimetableSession(TimetableSession session) async {
+    final owners = activeCourses.map((course) => course.id).toSet();
+    final updated = [...timetableSessions];
+    final index = updated.indexWhere((item) => item.id == session.id);
+    if (_saving ||
+        !owners.contains(session.courseId) ||
+        (index >= 0 && !owners.contains(updated[index].courseId))) {
+      throw StateError('Cannot save Timetable Session');
+    }
+    if (index < 0) {
+      updated.add(session);
+    } else {
+      updated[index] = session;
+    }
+    await _save({
+      ..._data,
+      'timetableSessions': updated.map((item) => item.toJson()).toList(),
+    });
+  }
 
   List<Assessment> assessmentsFor(String courseId) => List.unmodifiable(
     assessments.where((a) => a.courseId == courseId).toList()
