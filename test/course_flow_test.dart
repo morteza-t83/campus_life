@@ -468,7 +468,7 @@ void main() {
           await tester.tap(find.text(title));
           await tester.pumpAndSettle();
           expect(find.text('Room 21'), findsOneWidget);
-          for (var tab = 1; tab < 4; tab++) {
+          for (var tab = 1; tab < 3; tab++) {
             final target = find.byKey(ValueKey('course-tab-$tab'));
             await tester.ensureVisible(target);
             await tester.tap(target);
@@ -498,9 +498,12 @@ void main() {
             }
             expect(tester.takeException(), isNull);
           }
-          await tester.tap(
-            find.text(persian ? 'اطلاعات درس' : 'Course information'),
-          );
+          await tester.tap(find.byKey(const ValueKey('course-tab-3')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('add-assessment')), findsOneWidget);
+          final overview = find.byKey(const ValueKey('course-tab-0'));
+          await tester.ensureVisible(overview);
+          await tester.tap(overview);
           await tester.pumpAndSettle();
           expect(find.text('Room 21'), findsOneWidget);
           if (width == 412) {

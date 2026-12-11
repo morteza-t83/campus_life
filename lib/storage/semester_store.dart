@@ -6,6 +6,7 @@ import '../models/semester.dart';
 import '../models/student_profile.dart';
 import '../models/course.dart';
 import '../models/event.dart';
+import '../models/assessment.dart';
 import '../models/project.dart';
 import '../models/assignment.dart';
 
@@ -64,6 +65,13 @@ class SemesterStore {
         courses.any((c) => !semesters.any((s) => s.id == c.semesterId))) {
       throw const FormatException('Inconsistent Courses');
     }
+    final assessments = ((data['assessments'] as List?) ?? [])
+        .map((value) => Assessment.fromJson(value as Map<String, dynamic>))
+        .toList();
+    if (assessments.map((a) => a.id).toSet().length != assessments.length ||
+        assessments.any((a) => !courses.any((c) => c.id == a.courseId))) {
+      throw const FormatException('Inconsistent Assessments');
+    }
     final projects = (data['projects'] as List? ?? [])
         .map((value) => Project.fromJson(value as Map<String, dynamic>))
         .toList();
@@ -107,6 +115,43 @@ class SemesterStore {
   );
 
   Course course(String id) => _courses.firstWhere((c) => c.id == id);
+
+  List<Assessment> assessmentsFor(String courseId) => List.unmodifiable(
+    assessments.where((a) => a.courseId == courseId).toList()
+      ..sort((a, b) => a.scheduledAt.compareTo(b.scheduledAt)),
+  );
+
+  List<Assessment> get assessments => List.unmodifiable(
+    ((_data['assessments'] as List?) ?? []).map(
+      (value) => Assessment.fromJson(value as Map<String, dynamic>),
+    ),
+  );
+
+  Assessment assessment(String id) => assessments.firstWhere((a) => a.id == id);
+
+  String newAssessmentId() => _newId();
+
+  Future<void> saveAssessment(Assessment assessment) async {
+    if (_saving) throw StateError('A save is already in progress');
+    final owner = course(assessment.courseId);
+    if (owner.semesterId != activeSemester?.id) {
+      throw StateError('Cannot edit an Assessment outside the active Semester');
+    }
+    final updated = [...assessments];
+    final index = updated.indexWhere((item) => item.id == assessment.id);
+    if (index < 0) {
+      updated.add(assessment);
+    } else {
+      if (updated[index].courseId != assessment.courseId) {
+        throw StateError('Cannot move an Assessment to another Course');
+      }
+      updated[index] = assessment;
+    }
+    await _save({
+      ..._data,
+      'assessments': updated.map((a) => a.toJson()).toList(),
+    });
+  }
 
   List<Project> projectsForCourse(String courseId) => List.unmodifiable(
     _projects.where((project) => project.courseId == courseId),
