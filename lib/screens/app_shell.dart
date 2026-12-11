@@ -11,6 +11,7 @@ import '../localization/event_copy.dart';
 import 'event_screen.dart';
 import 'courses/course_list.dart';
 import '../localization/course_copy.dart';
+import 'timetable_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -397,13 +398,17 @@ class _AppShellState extends State<AppShell> {
           ),
       ],
       1 => [
-        _empty(
-          copy.choose('برنامه شما خالی است', 'Your timetable is empty'),
-          copy.choose(
-            'جلسه‌های هفتگی درس‌های این نیم‌سال اینجا نمایش داده می‌شوند.',
-            'Weekly Timetable Sessions for this Semester will appear here.',
+        if (semester == null)
+          _empty(
+            copy.choose('برنامه شما خالی است', 'Your timetable is empty'),
+            copy.emptyBody,
+          )
+        else
+          TimetableScreen(
+            store: widget.store,
+            copy: copy,
+            onOpenCourses: () => setState(() => _destination = 2),
           ),
-        ),
       ],
       2 => [
         CourseList(
