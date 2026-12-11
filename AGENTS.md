@@ -11,6 +11,8 @@
 
 The specification is approved; application implementation is on hold until explicitly requested. Keep documentation-only tasks limited to documentation.
 
+Read relevant documentation sections and source files, expanding only for dependencies or unresolved questions; avoid routine repository-wide inspections. Preserve assignment requirements, acceptance criteria, visual fidelity, and required validation.
+
 - Before planning or changing behavior, read [SPEC.md](docs/SPEC.md): approved scope, priorities, dependencies, acceptance criteria, and testing policy. Follow its P0–P3 order; lower-priority confirmed requirements remain required.
 - For domain names and state semantics, use [GLOSSARY.md](GLOSSARY.md). For resolved ambiguities, consult [REQUIREMENTS_REVIEW.md](docs/REQUIREMENTS_REVIEW.md).
 - Before changing a recorded decision, read the relevant [ADRs](docs/adr/). [ADR 0001](docs/adr/0001-student-application-id.md) defines the approved application identity exception.
@@ -19,14 +21,15 @@ The specification is approved; application implementation is on hold until expli
 ## Development conventions
 
 - Prioritize core UI flows, visual fidelity, readable code, and Android delivery. Add bonus scope only when requested after required work is secure.
-- Use standard Dart formatting and the existing analyzer rules. Keep widgets and application/domain logic focused; reuse shared components and canonical state instead of duplicating behavior across screens.
-- Prefer self-documenting code through meaningful names, focused responsibilities, and readable structure. Use comments only when necessary to explain non-obvious constraints or decisions; avoid comments that restate the code.
-- Organize Dart files under `lib/` by responsibility, such as `forms/`, `localization/`, `models/`, `screens/`, `storage/`, and `theme/`. Within a layer, group related files in a feature subdirectory when that improves navigation, such as `screens/courses/` for the Course list and details. Apply this lightweight layer-first structure to future tickets; keep small layers flat and add directories only as real responsibilities emerge. Keep only application entry points directly under `lib/`; avoid empty scaffolding, unnecessary nesting, and speculative architectural layers.
-- Choose the simplest adequate persistence/state approach. Riverpod and Drift are suggestions, not requirements; avoid speculative layers and framework changes.
+- Use standard Dart formatting and existing analyzer rules. Reuse widgets, styles, design tokens, and canonical state; keep widgets and application/domain logic focused.
+- Use meaningful names and focused responsibilities; comment only on non-obvious constraints or decisions.
+- Organize `lib/` by responsibility (`forms/`, `localization/`, `models/`, `screens/`, `storage/`, `theme/`). Keep small layers flat; add feature subdirectories such as `screens/courses/` when useful. Only application entry points belong directly under `lib/`; create directories as responsibilities emerge.
+- Choose the simplest adequate persistence/state approach; Riverpod and Drift are optional. Keep changes scoped to the ticket; avoid unrelated refactoring, unnecessary abstractions, and speculative framework changes.
 - Keep platform calls behind narrow, replaceable boundaries so domain rules, persistence, and application flows are testable on the host. Test fakes must not replace the required real production integrations.
-- Before screen implementation, complete Figcraft phone-frame rendering and font preparation, including Inter. Follow the typography guide; record genuine design corrections instead of silently substituting visuals or fonts.
+- Before screen implementation, complete Figcraft phone-frame rendering and font preparation, including Inter. Inspect only frames and nodes relevant to the ticket; reuse exported references when their design source is unchanged. Render or repeat visual comparisons only for changed visuals, stale references, or unresolved discrepancies, while covering required visual acceptance checks. Follow the typography guide; record design corrections instead of silently substituting visuals or fonts.
 - Preserve Persian/English, RTL/LTR, date, theme, and responsive behavior when changing UI. Follow the specification for details rather than restating feature rules here.
 - Write communication and documentation in English. Keep product text localized as specified. Update the relevant documentation when an approved requirement or material decision changes.
+- Keep command output and progress reports concise; inspect detailed logs when needed to diagnose failures or uncertainty. Complete required skill workflows; repeat reviews only for new changes or unresolved findings.
 
 ## Git workflow
 
@@ -44,7 +47,7 @@ The specification is approved; application implementation is on hold until expli
 
 ## Validation
 
-Run from the repository root for relevant Dart/application changes:
+For Dart/application changes, run relevant and affected tests during implementation. Run the full `flutter test` suite once before creating a PR and again after resolving merge conflicts. Preserve required coverage; rerun affected checks for subsequent changes or failures. Required checks run from the repository root:
 
 ```sh
 dart format --output=none --set-exit-if-changed lib test
