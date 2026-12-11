@@ -13,8 +13,10 @@ class CampusLifeApp extends StatefulWidget {
     required this.openStore,
     this.profilePicker,
     this.posterPicker,
+    this.now = DateTime.now,
   });
   final PosterPicker? posterPicker;
+  final DateTime Function() now;
   final Future<SemesterStore> Function() openStore;
   final PosterPicker? profilePicker;
 
@@ -65,6 +67,7 @@ class _CampusLifeAppState extends State<CampusLifeApp> {
                 profilePicker: widget.profilePicker,
                 posterPicker: widget.posterPicker,
                 copy: copy,
+                now: widget.now,
                 onPreferencesChanged: () => setState(() {}),
               )
             : Scaffold(

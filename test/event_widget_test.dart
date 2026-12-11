@@ -92,7 +92,11 @@ void main() {
   ) async {
     await tester.runAsync(() => store.updatePreferences(locale: 'en'));
     await tester.pumpWidget(
-      CampusLifeApp(openStore: () async => store, posterPicker: FakePicker()),
+      CampusLifeApp(
+        openStore: () async => store,
+        posterPicker: FakePicker(),
+        now: () => DateTime(2026, 12, 12),
+      ),
     );
     await tester.pumpAndSettle();
     await tapVisible(tester, find.text('Add Event'));
@@ -112,17 +116,31 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('destination-3')));
     await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Week'));
     await tapVisible(tester, find.text('Independent plan'));
     await tapVisible(tester, find.text('Edit Event'));
     await tester.enterText(
       find.byKey(const ValueKey('event-title')),
       'Updated plan',
     );
+    await tester.enterText(
+      find.byKey(const ValueKey('event-date')),
+      '2026/12/13',
+    );
     await tapVisible(tester, find.byKey(const ValueKey('save-event')));
     await settleSave(tester);
     expect(find.text('Updated plan'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Updated plan'), findsNothing);
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('calendar-day-2026-12-13T00:00:00.000Z')),
+    );
+    await tapVisible(tester, find.text('Updated plan'));
     final reopened = (await tester.runAsync(() => SemesterStore.open(file)))!;
     expect(reopened.events.single.title, 'Updated plan');
+    expect(reopened.events.single.dateTime, DateTime(2026, 12, 13, 14, 30));
     expect(reopened.semesters, isEmpty);
     expect(tester.takeException(), isNull);
   });

@@ -49,7 +49,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final courses = {
       for (final course in store.activeCourses) course.id: course,
     };
-    final weekStart = store.settings['weekStart'] as int? ?? DateTime.saturday;
+    final weekStart = store.weekStart;
     final now = DateTime.now();
     final currentMinute = now.hour * 60 + now.minute;
     final sessions =

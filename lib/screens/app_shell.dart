@@ -12,6 +12,7 @@ import 'event_screen.dart';
 import 'courses/course_list.dart';
 import '../localization/course_copy.dart';
 import 'timetable_screen.dart';
+import 'calendar_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -21,8 +22,10 @@ class AppShell extends StatefulWidget {
     required this.onPreferencesChanged,
     this.profilePicker,
     this.posterPicker,
+    this.now = DateTime.now,
   });
   final PosterPicker? posterPicker;
+  final DateTime Function() now;
   final SemesterStore store;
   final SemesterCopy copy;
   final VoidCallback onPreferencesChanged;
@@ -318,7 +321,7 @@ class _AppShellState extends State<AppShell> {
       const SizedBox(height: 20),
       _choice(
         copy.choose('شروع هفته', 'Week starts on'),
-        widget.store.settings['weekStart'] as int? ?? DateTime.saturday,
+        widget.store.weekStart,
         {
           DateTime.saturday: copy.choose('شنبه', 'Saturday'),
           DateTime.sunday: copy.choose('یکشنبه', 'Sunday'),
@@ -357,7 +360,7 @@ class _AppShellState extends State<AppShell> {
     final children = switch (_destination) {
       0 => <Widget>[
         Text(
-          copy.date(DateTime.now()),
+          copy.date(widget.now()),
           key: const ValueKey('current-date'),
           style: Theme.of(context).textTheme.bodyMedium,
         ),
@@ -421,15 +424,14 @@ class _AppShellState extends State<AppShell> {
         ),
       ],
       3 => [
-        _events(),
-        if (widget.store.events.isEmpty)
-          _empty(
-            copy.choose('رویدادی ثبت نشده', 'No calendar activities yet'),
-            copy.choose(
-              'موعدهای تحصیلی و رویدادهای شما اینجا نمایش داده می‌شوند.',
-              'Your academic deadlines and Events will appear here.',
-            ),
-          ),
+        CalendarScreen(
+          store: widget.store,
+          copy: copy,
+          onOpenEvent: _event,
+          onAddEvent: _event,
+          onCreateSemester: _semester,
+          now: widget.now,
+        ),
       ],
       _ => _profile(),
     };
@@ -439,7 +441,13 @@ class _AppShellState extends State<AppShell> {
         if (!didPop) setState(() => _destination = 0);
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(_labels[_destination])),
+        appBar: AppBar(
+          title: Text(
+            _destination == 3
+                ? copy.choose('تقویم دانشگاهی', 'Academic Calendar')
+                : _labels[_destination],
+          ),
+        ),
         body: SafeArea(
           child: Center(
             child: ConstrainedBox(

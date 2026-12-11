@@ -338,6 +338,7 @@ class SemesterStore {
   List<Semester> get semesters => _semesters;
   Map<String, dynamic> get settings =>
       Map.unmodifiable(_data['settings'] as Map<String, dynamic>);
+  int get weekStart => settings['weekStart'] as int? ?? DateTime.saturday;
   Semester? get activeSemester =>
       _semesters.where((s) => !s.isArchived).firstOrNull;
 
