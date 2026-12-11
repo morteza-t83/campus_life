@@ -85,7 +85,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final store = (await tester.runAsync(() => SemesterStore.open(file)))!;
+      final store = (await tester.runAsync(() async {
+        final store = await SemesterStore.open(file);
+        await store.completeOnboarding();
+        return store;
+      }))!;
       final boundary = GlobalKey();
       await tester.pumpWidget(
         RepaintBoundary(

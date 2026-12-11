@@ -268,9 +268,9 @@ class _AppShellState extends State<AppShell> {
         child: Row(
           children: [
             for (final entry in {
-              'light': copy.choose('روشن', 'Light'),
-              'dark': copy.choose('تاریک', 'Dark'),
-              'system': copy.choose('سیستم', 'System'),
+              'light': copy.lightTheme,
+              'dark': copy.darkTheme,
+              'system': copy.systemTheme,
             }.entries)
               Expanded(
                 child: TextButton(

@@ -40,6 +40,7 @@ class SemesterStore {
       data = {
         'version': 1,
         'settings': {'locale': 'fa', 'theme': 'system'},
+        'onboardingCompleted': false,
         'semesters': <dynamic>[],
       };
     }
@@ -339,6 +340,17 @@ class SemesterStore {
   Map<String, dynamic> get settings =>
       Map.unmodifiable(_data['settings'] as Map<String, dynamic>);
   int get weekStart => settings['weekStart'] as int? ?? DateTime.saturday;
+  // Stores from before onboarding was introduced are already in use.
+  bool get needsOnboarding => _data['onboardingCompleted'] == false;
+
+  Future<void> completeOnboarding({String? locale, String? theme}) {
+    return _updatePreferences(
+      locale: locale,
+      theme: theme,
+      onboardingCompleted: true,
+    );
+  }
+
   Semester? get activeSemester =>
       _semesters.where((s) => !s.isArchived).firstOrNull;
 
@@ -354,6 +366,13 @@ class SemesterStore {
     String? locale,
     String? theme,
     int? weekStart,
+  }) => _updatePreferences(locale: locale, theme: theme, weekStart: weekStart);
+
+  Future<void> _updatePreferences({
+    String? locale,
+    String? theme,
+    int? weekStart,
+    bool? onboardingCompleted,
   }) async {
     if (locale != null && !['fa', 'en'].contains(locale) ||
         theme != null && !['light', 'dark', 'system'].contains(theme) ||
@@ -363,6 +382,7 @@ class SemesterStore {
     if (_saving) throw StateError('A save is already in progress');
     final data = {
       ..._data,
+      'onboardingCompleted': ?onboardingCompleted,
       'settings': {
         ...settings,
         'locale': ?locale,
