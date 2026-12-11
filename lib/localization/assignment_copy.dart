@@ -11,6 +11,34 @@ class AssignmentCopy extends CourseCopy {
   String get titleLabel => choose('عنوان تمرین', 'Assignment title');
   String get descriptionLabel => choose('توضیحات', 'Description');
   String get deadlineLabel => choose('مهلت', 'Deadline');
+  String get extendDeadline => choose('تمدید مهلت تحویل', 'Extend deadline');
+  String get originalDeadline => choose('مهلت اولیه', 'Original deadline');
+  String get newDeadline => choose('مهلت جدید', 'New deadline');
+  String get extensionReason =>
+      choose('توضیحات (اختیاری)', 'Reason (optional)');
+  String get extensionHistory => choose('تاریخچه تمدید', 'Extension history');
+  String get saveExtension => choose('ثبت تمدید', 'Save extension');
+  String get laterDeadline => choose(
+    'مهلت جدید باید بعد از مهلت فعلی باشد',
+    'Enter a deadline after the current deadline',
+  );
+  String extensionDuration(Duration duration) {
+    final days = number(duration.inDays);
+    final hours = number(duration.inHours.remainder(24));
+    final minutes = number(duration.inMinutes.remainder(60));
+    return choose(
+      '$days روز، $hours ساعت، $minutes دقیقه',
+      '$days d, $hours h, $minutes min',
+    );
+  }
+
+  String deadlineDateTime(DateTime deadline) {
+    final local = deadline.toLocal();
+    final hour = local.hour.toString().padLeft(2, '0');
+    final minute = local.minute.toString().padLeft(2, '0');
+    return '${date(local)} ${number('$hour:$minute')}';
+  }
+
   String get questionsLabel => choose('تعداد سوالات', 'Question count');
   String get checklistLabel => choose('فهرست کارها', 'Checklist');
   String get itemLabel => choose('کار جدید', 'New item');
@@ -25,6 +53,7 @@ class AssignmentCopy extends CourseCopy {
   String status(String name) => switch (name) {
     'completed' => choose('تکمیل شده', 'Completed'),
     'overdue' => choose('دیرکرد', 'Overdue'),
+    'extended' => choose('تمدید شده', 'Extended'),
     'inProgress' => choose('در حال انجام', 'In Progress'),
     _ => choose('شروع نشده', 'Not Started'),
   };

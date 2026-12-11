@@ -254,7 +254,8 @@ class _CourseDetailsState extends State<CourseDetails> {
                                   key: ValueKey('assignment-${assignment.id}'),
                                   title: RecordText(assignment.title),
                                   subtitle: Text(
-                                    '${assignmentCopy.status(assignment.statusAt(DateTime.now()).name)} · ${assignmentCopy.number((assignment.progress * 100).round())}%',
+                                    '${assignmentCopy.status(assignment.statusAt(DateTime.now()).name)} · ${assignmentCopy.number((assignment.progress * 100).round())}%'
+                                    '\n${assignmentCopy.deadlineDateTime(assignment.effectiveDeadline)}',
                                   ),
                                   onTap: () async {
                                     await Navigator.push<void>(
