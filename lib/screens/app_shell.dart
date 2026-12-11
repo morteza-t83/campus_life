@@ -14,6 +14,7 @@ import '../localization/course_copy.dart';
 import 'timetable_screen.dart';
 import 'calendar_screen.dart';
 import 'dashboard.dart';
+import 'global_search_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -113,6 +114,16 @@ class _AppShellState extends State<AppShell> {
         ),
       );
     }
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _search() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) =>
+            GlobalSearchScreen(store: widget.store, copy: copy, picker: picker),
+      ),
+    );
     if (mounted) setState(() {});
   }
 
@@ -420,6 +431,15 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         appBar: AppBar(
+          actions: [
+            if (_destination == 2)
+              IconButton(
+                key: const ValueKey('open-global-search'),
+                tooltip: copy.choose('جستجوی سراسری', 'Global Search'),
+                onPressed: _search,
+                icon: const Icon(Icons.search),
+              ),
+          ],
           title: Text(
             _destination == 3
                 ? copy.choose('تقویم دانشگاهی', 'Academic Calendar')
