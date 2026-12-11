@@ -1,3 +1,5 @@
+import 'package:flutter/material.dart';
+
 import 'semester_copy.dart';
 
 String timetableDay(SemesterCopy copy, int day, {bool short = false}) {
@@ -25,3 +27,6 @@ String timetableDay(SemesterCopy copy, int day, {bool short = false}) {
     short ? english[day - 1].substring(0, 3) : english[day - 1],
   );
 }
+
+String timetableClock(BuildContext context, int minute) =>
+    TimeOfDay(hour: minute ~/ 60, minute: minute % 60).format(context);

@@ -13,18 +13,20 @@ class TimetableScreen extends StatefulWidget {
     required this.store,
     required this.copy,
     required this.onOpenCourses,
+    this.now = DateTime.now,
   });
 
   final SemesterStore store;
   final SemesterCopy copy;
   final VoidCallback onOpenCourses;
+  final DateTime Function() now;
 
   @override
   State<TimetableScreen> createState() => _TimetableScreenState();
 }
 
 class _TimetableScreenState extends State<TimetableScreen> {
-  int _day = DateTime.now().weekday;
+  late int _day = widget.now().weekday;
 
   Future<void> _edit([TimetableSession? session]) async {
     final day = await Navigator.of(context).push<int>(
@@ -50,7 +52,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
       for (final course in store.activeCourses) course.id: course,
     };
     final weekStart = store.weekStart;
-    final now = DateTime.now();
+    final now = widget.now();
     final currentMinute = now.hour * 60 + now.minute;
     final sessions =
         store.timetableSessions
@@ -132,7 +134,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
                         Directionality(
                           textDirection: TextDirection.ltr,
                           child: Text(
-                            '${_clock(context, session.startMinute)} – ${_clock(context, session.endMinute)}',
+                            '${timetableClock(context, session.startMinute)} – ${timetableClock(context, session.endMinute)}',
                             style: theme.textTheme.bodySmall?.copyWith(
                               color: accent,
                             ),
@@ -202,9 +204,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
     );
   }
 
-  String _clock(BuildContext context, int minute) =>
-      TimeOfDay(hour: minute ~/ 60, minute: minute % 60).format(context);
-
   Widget _currentTime(int minute) {
     final theme = Theme.of(context);
     final color = theme.colorScheme.error;
@@ -213,7 +212,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
       child: Row(
         children: [
           Text(
-            '${widget.copy.choose('زمان جاری', 'Now')} ${_clock(context, minute)}',
+            '${widget.copy.choose('زمان جاری', 'Now')} ${timetableClock(context, minute)}',
             style: theme.textTheme.labelSmall?.copyWith(color: color),
           ),
           const SizedBox(width: 8),

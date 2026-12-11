@@ -142,6 +142,16 @@ void main() {
     expect(reopened.events.single.title, 'Updated plan');
     expect(reopened.events.single.dateTime, DateTime(2026, 12, 13, 14, 30));
     expect(reopened.semesters, isEmpty);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpWidget(
+      CampusLifeApp(
+        openStore: () async => reopened,
+        now: () => DateTime(2026, 12, 12),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.text('Updated plan'));
+    expect(find.text('Edit Event'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
   for (final width in [320.0, 360.0, 393.0, 412.0]) {
@@ -177,6 +187,7 @@ void main() {
                 child: CampusLifeApp(
                   openStore: () async => store,
                   posterPicker: picker,
+                  now: () => DateTime(2026, 12, 12),
                 ),
               ),
             );

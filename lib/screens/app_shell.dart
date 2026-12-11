@@ -13,6 +13,7 @@ import 'courses/course_list.dart';
 import '../localization/course_copy.dart';
 import 'timetable_screen.dart';
 import 'calendar_screen.dart';
+import 'dashboard.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({
@@ -114,28 +115,6 @@ class _AppShellState extends State<AppShell> {
     }
     if (mounted) setState(() {});
   }
-
-  Widget _events() => _panel([
-    Text(eventCopy.events, style: Theme.of(context).textTheme.headlineMedium),
-    const SizedBox(height: 12),
-    if (widget.store.events.isEmpty)
-      Text(copy.choose('رویدادی ثبت نشده', 'No Events yet')),
-    for (final event in widget.store.events)
-      ListTile(
-        contentPadding: EdgeInsets.zero,
-        leading: const Icon(Icons.event_outlined),
-        title: Text(event.title),
-        subtitle: Text(
-          '${eventCopy.date(event.dateTime)} · ${eventCopy.clock(event.dateTime)}',
-        ),
-        onTap: () => _event(event.id),
-      ),
-    FilledButton.icon(
-      onPressed: () => _event(),
-      icon: const Icon(Icons.add),
-      label: Text(eventCopy.addEvent),
-    ),
-  ]);
 
   Widget _panel(List<Widget> children) => Container(
     margin: const EdgeInsets.only(bottom: 16),
@@ -365,40 +344,38 @@ class _AppShellState extends State<AppShell> {
           style: Theme.of(context).textTheme.bodyMedium,
         ),
         const SizedBox(height: 16),
-        _panel([
-          Text(copy.current, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 8),
-          Text(
-            semester?.title ?? copy.emptyTitle,
-            style: Theme.of(context).textTheme.headlineMedium,
-          ),
-          const SizedBox(height: 8),
-          Text(semester == null ? copy.emptyBody : copy.range(semester)),
-          const SizedBox(height: 16),
-          FilledButton.icon(
-            onPressed: _semester,
-            icon: const Icon(Icons.menu_book_outlined),
-            label: Text(semester == null ? copy.add : copy.heading),
-          ),
-        ]),
-        _events(),
-        if (semester != null)
-          Text(
-            widget.store.activeCourses.isEmpty
-                ? copy.noCourses
-                : CourseCopy(copy.persian).summary(
-                    widget.store.activeCourses.length,
-                    semester.totalCredits,
-                  ),
-          ),
-        if (semester != null && widget.store.events.isEmpty)
-          _empty(
-            copy.choose('فعالیتی ثبت نشده', 'No activities yet'),
-            copy.choose(
-              'درس‌های این نیم‌سال و برنامه خود را از نوار پایین ببینید.',
-              'Explore your Semester’s Courses and schedule using the tabs below.',
+        if (semester == null)
+          _panel([
+            Text(copy.current, style: Theme.of(context).textTheme.bodyMedium),
+            Text(
+              copy.emptyTitle,
+              style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(copy.emptyBody),
+            const SizedBox(height: 12),
+            FilledButton(onPressed: _semester, child: Text(copy.add)),
+          ])
+        else
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(semester.title),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [Text(copy.current), Text(copy.range(semester))],
+            ),
+            trailing: TextButton(
+              onPressed: _semester,
+              child: Text(copy.heading),
             ),
           ),
+        Dashboard(
+          store: widget.store,
+          copy: copy,
+          now: widget.now(),
+          onEvent: _event,
+          onTimetable: () => setState(() => _destination = 1),
+        ),
       ],
       1 => [
         if (semester == null)
@@ -410,6 +387,7 @@ class _AppShellState extends State<AppShell> {
           TimetableScreen(
             store: widget.store,
             copy: copy,
+            now: widget.now,
             onOpenCourses: () => setState(() => _destination = 2),
           ),
       ],
