@@ -37,7 +37,7 @@ void main() {
       startDate: DateTime.utc(2026, 9),
       endDate: DateTime.utc(2027, 1),
     );
-    await store.updatePreferences(locale: 'en', theme: 'light');
+    await store.completeOnboarding(locale: 'en', theme: 'light');
   });
   tearDown(() => directory.delete(recursive: true));
 
@@ -272,7 +272,7 @@ void main() {
   ) async {
     final store = (await tester.runAsync(() async {
       final store = await SemesterStore.open(file);
-      await store.updatePreferences(locale: 'fa');
+      await store.completeOnboarding(locale: 'fa');
       return store;
     }))!;
     await tester.pumpWidget(CampusLifeApp(openStore: () async => store));
@@ -295,7 +295,7 @@ void main() {
     (tester) async {
       final store = (await tester.runAsync(() async {
         final store = await SemesterStore.open(file);
-        await store.updatePreferences(locale: 'fa');
+        await store.completeOnboarding(locale: 'fa');
         return store;
       }))!;
       await tester.pumpWidget(CampusLifeApp(openStore: () async => store));
@@ -401,7 +401,7 @@ void main() {
           addTearDown(tester.view.resetViewInsets);
           final store = (await tester.runAsync(() async {
             final store = await SemesterStore.open(file);
-            await store.updatePreferences(locale: locale, theme: theme);
+            await store.completeOnboarding(locale: locale, theme: theme);
             return store;
           }))!;
           final boundary = GlobalKey();

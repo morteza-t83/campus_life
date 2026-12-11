@@ -56,6 +56,7 @@ void main() {
     directory = await Directory.systemTemp.createTemp('campus-life-calendar-');
     file = File('${directory.path}/data.json');
     store = await SemesterStore.open(file);
+    await store.completeOnboarding();
   });
   tearDown(() => directory.delete(recursive: true));
 

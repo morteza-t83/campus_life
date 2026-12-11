@@ -5,5 +5,10 @@ import 'storage/device_store.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(CampusLifeApp(openStore: openDeviceStore));
+  runApp(
+    CampusLifeApp(
+      openStore: openDeviceStore,
+      minimumSplashDuration: const Duration(milliseconds: 450),
+    ),
+  );
 }

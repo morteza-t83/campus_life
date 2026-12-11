@@ -41,6 +41,9 @@ class SemesterCopy {
     'Could not open local data. Please try again.',
   );
   String get retry => choose('تلاش دوباره', 'Retry');
+  String get lightTheme => choose('روشن', 'Light');
+  String get darkTheme => choose('تاریک', 'Dark');
+  String get systemTheme => choose('سیستم', 'System');
   String get current => choose('ترم جاری', 'Current term');
   String get noCourses => choose(
     'هنوز درسی در این نیم‌سال ندارید.',

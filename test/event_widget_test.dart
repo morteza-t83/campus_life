@@ -59,6 +59,7 @@ void main() {
     directory = await Directory.systemTemp.createTemp('events-ui-11-');
     file = File('${directory.path}/data.json');
     store = await SemesterStore.open(file);
+    await store.completeOnboarding();
   });
   tearDown(() => directory.delete(recursive: true));
   setUpAll(() async {
