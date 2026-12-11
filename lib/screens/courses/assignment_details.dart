@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../forms/assignment_form.dart';
+import '../../forms/deadline_extension_sheet.dart';
 import '../../localization/assignment_copy.dart';
 import '../../models/assignment.dart';
 import '../../storage/semester_store.dart';
@@ -117,8 +118,47 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
                 const SizedBox(height: 16),
                 RecordText(assignment.description),
                 Text(
-                  '${copy.deadlineLabel}: ${copy.date(assignment.deadline.toLocal())}',
+                  '${copy.deadlineLabel} · ${copy.deadlineDateTime(assignment.effectiveDeadline)}',
                 ),
+                OutlinedButton.icon(
+                  key: const ValueKey('extend-deadline'),
+                  onPressed: _saving
+                      ? null
+                      : () async {
+                          await showModalBottomSheet<void>(
+                            context: context,
+                            isScrollControlled: true,
+                            showDragHandle: true,
+                            enableDrag: false,
+                            isDismissible: false,
+                            builder: (_) => DeadlineExtensionSheet(
+                              assignment: assignment,
+                              copy: copy,
+                              save: widget.store.saveAssignment,
+                            ),
+                          );
+                          if (mounted) setState(() {});
+                        },
+                  icon: const Icon(Icons.calendar_today_outlined),
+                  label: Text(copy.extendDeadline),
+                ),
+                if (assignment.extensions.isNotEmpty) ...[
+                  Text(
+                    copy.extensionHistory,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  Text(
+                    '${copy.originalDeadline} · ${copy.deadlineDateTime(assignment.deadline)}',
+                  ),
+                  for (final (index, extension)
+                      in assignment.extensions.indexed) ...[
+                    Text(
+                      '${copy.deadlineDateTime(extension.deadline)} · '
+                      '${copy.extensionDuration(assignment.extensionDurationAt(index))}',
+                    ),
+                    if (extension.reason case final reason?) RecordText(reason),
+                  ],
+                ],
                 Text(
                   '${copy.questionsLabel}: ${copy.number(assignment.questionCount)}',
                 ),

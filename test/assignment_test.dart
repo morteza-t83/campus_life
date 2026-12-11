@@ -2,7 +2,8 @@ import 'dart:io';
 
 import 'package:campus_life/models/assignment.dart';
 import 'package:campus_life/localization/assignment_copy.dart';
-import 'package:campus_life/screens/courses/assignment_details.dart';
+import 'package:campus_life/localization/course_copy.dart';
+import 'package:campus_life/screens/courses/course_details.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -78,6 +79,31 @@ void main() {
       final reloaded = await SemesterStore.open(file);
       expect(reloaded.assignmentsFor(course.id).single.progress, 1);
       expect(reloaded.assignmentsFor(course.id).single.isCompleted, false);
+      final first = assignment.deadline.add(const Duration(days: 2));
+      final second = first.add(const Duration(days: 1));
+      await reloaded.saveAssignment(
+        reloaded
+            .assignment(assignment.id)
+            .extendDeadline(first, reason: 'Agreed with instructor')
+            .extendDeadline(second),
+      );
+      final extended = (await SemesterStore.open(file))
+          .assignment(assignment.id);
+      expect(extended.deadline, assignment.deadline);
+      expect(extended.effectiveDeadline, second);
+      expect(extended.extensions.map((entry) => entry.deadline), [
+        first,
+        second,
+      ]);
+      expect(extended.extensions.map((entry) => entry.reason), [
+        'Agreed with instructor',
+        null,
+      ]);
+      expect(extended.statusAt(second), AssignmentStatus.extended);
+      expect(
+        extended.statusAt(second.add(const Duration(microseconds: 1))),
+        AssignmentStatus.overdue,
+      );
       await reloaded.saveAssignment(
         reloaded.assignment(assignment.id).copyWith(isCompleted: true),
       );
@@ -124,13 +150,18 @@ void main() {
     }))!;
     await tester.pumpWidget(
       MaterialApp(
-        home: AssignmentDetails(
+        home: CourseDetails(
           store: store,
-          assignmentId: assignment.id,
-          copy: const AssignmentCopy(false),
+          courseId: assignment.courseId,
+          copy: const CourseCopy(false),
         ),
       ),
     );
+    await tester.tap(find.text('Assignments'));
+    await tester.pumpAndSettle();
+    final summary = find.byKey(ValueKey('assignment-${assignment.id}'));
+    await tester.tap(summary);
+    await tester.pumpAndSettle();
     Future<void> tapAndPersist(Finder target, bool Function() persisted) async {
       await tester.runAsync(() async {
         await tester.tap(target);
@@ -179,5 +210,54 @@ void main() {
       () => store.assignment(assignment.id).isCompleted,
     );
     expect(store.assignment(assignment.id).isCompleted, true);
+    final extend = find.byKey(const ValueKey('extend-deadline'));
+    await tester.ensureVisible(extend);
+    await tester.tap(extend);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('extension-reason')),
+      'Cancelled reason',
+    );
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(store.assignment(assignment.id).extensions, isEmpty);
+    await tester.tap(extend);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('extension-date')),
+      '2026/12/22',
+    );
+    final reason = find.byKey(const ValueKey('extension-reason'));
+    expect(
+      tester.widget<TextFormField>(reason).controller?.text ?? '',
+      isEmpty,
+    );
+    await tester.enterText(reason, 'Agreed with instructor');
+    final save = find.byKey(const ValueKey('save-extension'));
+    await tester.ensureVisible(save);
+    await tapAndPersist(
+      save,
+      () => store.assignment(assignment.id).extensions.isNotEmpty,
+    );
+    expect(find.text('Extension history'), findsOneWidget);
+    expect(
+      store.assignment(assignment.id).extensions.single.reason,
+      'Agreed with instructor',
+    );
+    expect(
+      store.assignment(assignment.id).statusAt(DateTime(2026, 12, 23)),
+      AssignmentStatus.completed,
+    );
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final updated = tester.widget<ListTile>(summary).subtitle! as Text;
+    expect(updated.data, contains('Completed'));
+    expect(
+      updated.data,
+      contains(
+        const AssignmentCopy(false)
+            .deadlineDateTime(DateTime(2026, 12, 22, 23, 59)),
+      ),
+    );
   });
 }

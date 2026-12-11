@@ -50,6 +50,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
   late final List<AssignmentItem> _items = [...?widget.assignment?.items];
   bool _saving = false;
   String? _error;
+  bool get _hasExtensions => widget.assignment?.extensions.isNotEmpty ?? false;
 
   @override
   void dispose() {
@@ -87,7 +88,10 @@ class _AssignmentFormState extends State<AssignmentForm> {
             definitionDate.month,
             definitionDate.day,
           ),
-          deadline: DateTime(date.year, date.month, date.day, time[0], time[1]),
+          deadline:
+              (_hasExtensions ? widget.assignment?.deadline : null) ??
+              DateTime(date.year, date.month, date.day, time[0], time[1]),
+          extensions: widget.assignment?.extensions ?? const [],
           questionCount: int.parse(
             widget.copy.normalizeDigits(_questions.text),
           ),
@@ -179,6 +183,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
                   TextFormField(
                     key: const ValueKey('assignment-deadline'),
                     controller: _deadlineDate,
+                    readOnly: _hasExtensions,
                     textDirection: TextDirection.ltr,
                     keyboardType: TextInputType.datetime,
                     decoration: InputDecoration(
@@ -193,6 +198,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
                   TextFormField(
                     key: const ValueKey('assignment-deadline-time'),
                     controller: _deadlineTime,
+                    readOnly: _hasExtensions,
                     textDirection: TextDirection.ltr,
                     keyboardType: TextInputType.datetime,
                     decoration: InputDecoration(

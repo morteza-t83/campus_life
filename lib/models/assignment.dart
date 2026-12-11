@@ -1,4 +1,22 @@
-enum AssignmentStatus { notStarted, inProgress, overdue, completed }
+enum AssignmentStatus { notStarted, inProgress, extended, overdue, completed }
+
+class DeadlineExtension {
+  const DeadlineExtension(this.deadline, {this.reason});
+
+  final DateTime deadline;
+  final String? reason;
+
+  Map<String, Object?> toJson() => {
+    'deadline': deadline.toUtc().toIso8601String(),
+    'reason': reason,
+  };
+
+  factory DeadlineExtension.fromJson(Map<String, dynamic> json) =>
+      DeadlineExtension(
+        DateTime.parse(json['deadline'] as String),
+        reason: json['reason'] as String?,
+      );
+}
 
 class AssignmentItem {
   const AssignmentItem({
@@ -38,8 +56,10 @@ class Assignment {
     required this.questionCount,
     required List<AssignmentItem> items,
     this.isCompleted = false,
+    List<DeadlineExtension> extensions = const [],
   }) : title = title.trim(),
-       items = List.unmodifiable(items) {
+       items = List.unmodifiable(items),
+       extensions = List.unmodifiable(extensions) {
     if (id.isEmpty ||
         courseId.isEmpty ||
         this.title.isEmpty ||
@@ -59,29 +79,63 @@ class Assignment {
   final int questionCount;
   final List<AssignmentItem> items;
   final bool isCompleted;
+  final List<DeadlineExtension> extensions;
+
+  DateTime get effectiveDeadline =>
+      extensions.isEmpty ? deadline : extensions.last.deadline;
+
+  Duration extensionDurationAt(int index) {
+    final previous = index == 0 ? deadline : extensions[index - 1].deadline;
+    return extensions[index].deadline.difference(previous);
+  }
+
+  Assignment extendDeadline(DateTime value, {String? reason}) {
+    if (!value.isAfter(effectiveDeadline)) {
+      throw ArgumentError.value(
+        value,
+        'value',
+        'Must follow the current deadline',
+      );
+    }
+    final explanation = reason?.trim();
+    return copyWith(
+      extensions: [
+        ...extensions,
+        DeadlineExtension(
+          value,
+          reason: explanation == '' ? null : explanation,
+        ),
+      ],
+    );
+  }
 
   double get progress =>
       items.isEmpty ? 0 : items.where((i) => i.checked).length / items.length;
 
   AssignmentStatus statusAt(DateTime now) {
     if (isCompleted) return AssignmentStatus.completed;
-    if (now.isAfter(deadline)) return AssignmentStatus.overdue;
+    if (now.isAfter(effectiveDeadline)) return AssignmentStatus.overdue;
+    if (extensions.isNotEmpty) return AssignmentStatus.extended;
     if (items.any((item) => item.checked)) return AssignmentStatus.inProgress;
     return AssignmentStatus.notStarted;
   }
 
-  Assignment copyWith({List<AssignmentItem>? items, bool? isCompleted}) =>
-      Assignment(
-        id: id,
-        courseId: courseId,
-        title: title,
-        description: description,
-        createdAt: createdAt,
-        deadline: deadline,
-        questionCount: questionCount,
-        items: items ?? this.items,
-        isCompleted: isCompleted ?? this.isCompleted,
-      );
+  Assignment copyWith({
+    List<AssignmentItem>? items,
+    bool? isCompleted,
+    List<DeadlineExtension>? extensions,
+  }) => Assignment(
+    id: id,
+    courseId: courseId,
+    title: title,
+    description: description,
+    createdAt: createdAt,
+    deadline: deadline,
+    questionCount: questionCount,
+    items: items ?? this.items,
+    isCompleted: isCompleted ?? this.isCompleted,
+    extensions: extensions ?? this.extensions,
+  );
 
   Map<String, Object> toJson() => {
     'id': id,
@@ -93,6 +147,7 @@ class Assignment {
     'questionCount': questionCount,
     'items': items.map((item) => item.toJson()).toList(),
     'isCompleted': isCompleted,
+    'extensions': extensions.map((extension) => extension.toJson()).toList(),
   };
 
   factory Assignment.fromJson(Map<String, dynamic> json) => Assignment(
@@ -107,5 +162,10 @@ class Assignment {
         .map((item) => AssignmentItem.fromJson(item as Map<String, dynamic>))
         .toList(),
     isCompleted: json['isCompleted'] as bool,
+    extensions: (json['extensions'] as List? ?? const [])
+        .map(
+          (entry) => DeadlineExtension.fromJson(entry as Map<String, dynamic>),
+        )
+        .toList(),
   );
 }
