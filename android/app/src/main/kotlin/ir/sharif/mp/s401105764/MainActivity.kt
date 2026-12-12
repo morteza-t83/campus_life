@@ -8,12 +8,12 @@ import android.net.Uri
 import android.os.Build
 import android.provider.DocumentsContract
 import android.provider.Settings
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity() {
+class MainActivity : FlutterFragmentActivity() {
     private var pendingBackup: Pair<ByteArray, MethodChannel.Result>? = null
     private var selections: EventChannel.EventSink? = null
     private var pendingSelection: String? = null
@@ -74,7 +74,7 @@ class MainActivity : FlutterActivity() {
         acceptSelection(intent)
     }
 
-    @Deprecated("Uses the activity result API provided by FlutterActivity")
+    @Deprecated("Uses the activity result API provided by FlutterFragmentActivity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode != CREATE_BACKUP) return
