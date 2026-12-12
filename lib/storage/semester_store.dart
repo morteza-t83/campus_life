@@ -2,8 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import '../models/semester.dart';
 import '../models/student_profile.dart';
@@ -16,6 +14,7 @@ import '../models/assignment.dart';
 import '../models/reminder_timing.dart';
 import '../models/activity.dart';
 import 'activity_sources.dart';
+import 'backup_validation.dart';
 
 const _backupVersion = 1;
 const _backupApplication = 'ir.sharif.mp.s401105764';
@@ -37,9 +36,18 @@ const _portableSettings = [
 ];
 
 class ValidatedBackup {
-  ValidatedBackup._(this._snapshot);
+  ValidatedBackup._(SemesterStore snapshot)
+    : _data = snapshot._data,
+      _semesters = snapshot._semesters,
+      _courses = snapshot._courses,
+      _projects = snapshot._projects,
+      _profile = snapshot._profile;
 
-  final SemesterStore _snapshot;
+  final Map<String, dynamic> _data;
+  final List<Semester> _semesters;
+  final List<Course> _courses;
+  final List<Project> _projects;
+  final StudentProfile _profile;
 }
 
 class SemesterStore {
@@ -451,7 +459,12 @@ class SemesterStore {
       'profile': StudentProfile.fromJson(
         data['profile'] as Map<String, dynamic>? ?? {},
       ).toJson(),
-      for (final key in _backupCollections) key: data[key] ?? [],
+      for (final key in _backupCollections)
+        key: switch (key) {
+          'events' => events.map((item) => item.toJson()).toList(),
+          'assessments' => assessments.map((item) => item.toJson()).toList(),
+          _ => data[key] ?? [],
+        },
     });
   }
 
@@ -463,7 +476,7 @@ class SemesterStore {
           backup['application'] != _backupApplication) {
         throw const FormatException('Unsupported backup format');
       }
-      _validateBackupDate(backup['exportedAt']);
+      validateBackupDate(backup['exportedAt']);
       final settings = backup['settings'] as Map<String, dynamic>;
       final weekStart = settings['weekStart'] as int?;
       if (!['fa', 'en'].contains(settings['locale']) ||
@@ -472,12 +485,7 @@ class SemesterStore {
         throw const FormatException('Invalid backup preferences');
       }
       final defaultMinutes = settings['reminderDefault'] as int?;
-      if (defaultMinutes != null && defaultMinutes < reminderOff) {
-        throw const FormatException('Invalid default Reminder timing');
-      }
-      final profile = StudentProfile.fromJson(
-        backup['profile'] as Map<String, dynamic>,
-      );
+      validateBackupReminder(defaultMinutes);
       final portable = <String, dynamic>{
         'version': 1,
         'onboardingCompleted': backup['onboardingCompleted'] as bool,
@@ -485,12 +493,14 @@ class SemesterStore {
           for (final key in _portableSettings)
             if (settings.containsKey(key)) key: settings[key],
         },
-        'profile': profile.toJson(),
+        'profile': backup['profile'] as Map<String, dynamic>,
         for (final key in _backupCollections) key: backup[key] as List,
       };
       final snapshot = _read(_file, portable);
-      _validateBackupDates(portable);
-      for (final assignment in snapshot.assignments) {
+      validateBackupDates(portable);
+      final assignments = snapshot.assignments;
+      final events = snapshot.events;
+      for (final assignment in assignments) {
         var previous = assignment.deadline;
         for (final extension in assignment.extensions) {
           if (!extension.deadline.isAfter(previous)) {
@@ -499,46 +509,50 @@ class SemesterStore {
           previous = extension.deadline;
         }
       }
-      final overrides = settings['reminderOverrides'] as Map<String, dynamic>?;
-      if (overrides != null) {
-        final keys =
-            activitySources(
-                  snapshot,
-                  snapshot._courses.map((course) => course.id).toSet(),
-                )
-                .where((source) => source.type != ActivityType.event)
-                .map(activityKey)
-                .toSet();
-        for (final entry in overrides.entries) {
-          final minutes = entry.value;
-          if (minutes is! int ||
-              minutes < reminderOff ||
-              !keys.contains(entry.key)) {
-            throw const FormatException('Invalid Reminder override');
-          }
+      final overrides =
+          settings['reminderOverrides'] as Map<String, dynamic>? ?? {};
+      final sources = {
+        for (final source in activitySources(
+          snapshot,
+          snapshot._courses.map((course) => course.id).toSet(),
+        ))
+          activityKey(source): source,
+      };
+      for (final key in overrides.keys) {
+        final source = sources[key];
+        if (source == null || source.type == ActivityType.event) {
+          throw const FormatException('Invalid Reminder override');
         }
       }
-      if (profile.image case final image?) await _validateBackupImage(image);
-      for (final event in snapshot.events) {
+      for (final entry in sources.entries) {
+        final source = entry.value;
+        final minutes = overrides.containsKey(entry.key)
+            ? overrides[entry.key] as int
+            : source.reminderMinutes ?? defaultMinutes;
+        validateBackupReminder(minutes, source.date);
+      }
+      if (snapshot.profile.image case final image?) {
+        await validateBackupImage(image);
+      }
+      for (final event in events) {
         if (event.poster case final poster?) {
-          await _validateBackupImage(base64Decode(poster));
+          await validateBackupImage(base64Decode(poster));
         }
       }
       // Re-serialize the known record fields before accepting an external file.
       portable.addAll({
+        'profile': snapshot.profile.toJson(),
         'semesters': snapshot._semesters.map((item) => item.toJson()).toList(),
         'courses': snapshot._courses.map((item) => item.toJson()).toList(),
         'timetableSessions': snapshot.timetableSessions
             .map((item) => item.toJson())
             .toList(),
-        'assignments': snapshot.assignments
-            .map((item) => item.toJson())
-            .toList(),
+        'assignments': assignments.map((item) => item.toJson()).toList(),
         'projects': snapshot._projects.map((item) => item.toJson()).toList(),
         'assessments': snapshot.assessments
             .map((item) => item.toJson())
             .toList(),
-        'events': snapshot.events.map((item) => item.toJson()).toList(),
+        'events': events.map((item) => item.toJson()).toList(),
       });
       return ValidatedBackup._(snapshot);
     } on TypeError {
@@ -548,77 +562,13 @@ class SemesterStore {
     }
   }
 
-  static void _validateBackupDates(Map<String, dynamic> data) {
-    const dateFields = {
-      'semesters': ['startDate', 'endDate', 'createdAt'],
-      'courses': ['createdAt'],
-      'assignments': ['createdAt', 'deadline'],
-      'projects': ['createdAt'],
-      'assessments': ['scheduledAt'],
-      'events': ['dateTime'],
-    };
-    for (final entry in dateFields.entries) {
-      for (final record in data[entry.key] as List) {
-        for (final field in entry.value) {
-          _validateBackupDate(record[field]);
-        }
-        for (final nested in const ['extensions', 'phases']) {
-          if (record[nested] is List) {
-            for (final item in record[nested] as List) {
-              _validateBackupDate(item['deadline']);
-            }
-          }
-        }
-      }
-    }
-  }
-
-  static final _isoDateTime = RegExp(
-    r'^([+-]?\d{4,6})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2}):(\d{2})'
-    r'(?:[.,]\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):?[0-5]\d)?$',
-  );
-
-  static void _validateBackupDate(Object? value) {
-    final match = _isoDateTime.firstMatch(value as String);
-    if (match == null || DateTime.tryParse(value) == null) {
-      throw const FormatException('Invalid backup date');
-    }
-    final year = int.parse(match[1]!);
-    final month = int.parse(match[2]!);
-    final day = int.parse(match[3]!);
-    if (month < 1 ||
-        month > 12 ||
-        day < 1 ||
-        day > DateTime.utc(year, month + 1, 0).day ||
-        int.parse(match[4]!) > 23 ||
-        int.parse(match[5]!) > 59 ||
-        int.parse(match[6]!) > 59) {
-      throw const FormatException('Invalid backup date');
-    }
-  }
-
-  static Future<void> _validateBackupImage(Uint8List bytes) async {
-    try {
-      final codec = await ui.instantiateImageCodec(bytes, targetWidth: 1);
-      try {
-        final frame = await codec.getNextFrame();
-        frame.image.dispose();
-      } finally {
-        codec.dispose();
-      }
-    } on Exception {
-      throw const FormatException('Invalid backup image');
-    }
-  }
-
   Future<void> restoreBackup(ValidatedBackup backup) async {
     if (_saving) throw StateError('A save is already in progress');
-    final snapshot = backup._snapshot;
-    await _save(snapshot._data);
-    _semesters = snapshot._semesters;
-    _courses = snapshot._courses;
-    _projects = snapshot._projects;
-    _profile = snapshot._profile;
+    await _save(backup._data);
+    _semesters = backup._semesters;
+    _courses = backup._courses;
+    _projects = backup._projects;
+    _profile = backup._profile;
   }
 
   String newEventId() => _newId();

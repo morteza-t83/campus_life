@@ -12,8 +12,11 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterFragmentActivity() {
+    // Leave room for the channel payload, decoded JSON, and embedded media.
+    private val backupSizeLimit = Runtime.getRuntime().maxMemory() / 4
     private var pendingBackup: Pair<ByteArray, MethodChannel.Result>? = null
     private var pendingRestore: MethodChannel.Result? = null
     private var selections: EventChannel.EventSink? = null
@@ -48,6 +51,10 @@ class MainActivity : FlutterFragmentActivity() {
             } else {
                 try {
                     val bytes = requireNotNull(call.argument<ByteArray>("bytes"))
+                    if (bytes.size > backupSizeLimit) {
+                        result.error("backup_too_large", null, null)
+                        return@setMethodCallHandler
+                    }
                     val name = requireNotNull(call.argument<String>("name"))
                     val picker = Intent(Intent.ACTION_CREATE_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
@@ -145,17 +152,32 @@ class MainActivity : FlutterFragmentActivity() {
         }
         Thread {
             val read = runCatching {
-                checkNotNull(contentResolver.openInputStream(source)).use { it.readBytes() }
+                checkNotNull(contentResolver.openInputStream(source)).use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (output.size().toLong() + count > backupSizeLimit) throw BackupTooLarge()
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                }
             }
             runOnUiThread {
                 pendingRestore = null
                 read.fold(
                     onSuccess = result::success,
-                    onFailure = { result.error("import_failed", it.message, null) }
+                    onFailure = {
+                        val code = if (it is BackupTooLarge) "backup_too_large" else "import_failed"
+                        result.error(code, it.message, null)
+                    }
                 )
             }
         }.start()
     }
+
+    private class BackupTooLarge : Exception()
 
     private companion object {
         const val CREATE_BACKUP = 21

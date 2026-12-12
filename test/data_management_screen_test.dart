@@ -60,6 +60,7 @@ void main() {
                     switch (attempt++) {
                       0 => false,
                       1 => throw const FileSystemException(),
+                      2 => throw PlatformException(code: 'backup_too_large'),
                       _ => true,
                     },
               ),
@@ -71,6 +72,10 @@ void main() {
           copy.choose(
             'ذخیره فایل پشتیبان ممکن نبود. دوباره تلاش کنید.',
             'Could not save the backup. Please try again.',
+          ),
+          copy.choose(
+            'فایل پشتیبان برای ذخیره در این دستگاه بیش از حد بزرگ است.',
+            'The backup is too large to save on this device.',
           ),
           copy.choose('فایل پشتیبان ذخیره شد.', 'Backup saved.'),
         ]) {

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../localization/semester_copy.dart';
 import '../storage/backup_export.dart';
@@ -14,6 +15,7 @@ class DataManagementScreen extends StatefulWidget {
     required this.now,
     this.save = saveDeviceBackup,
     this.pick = pickDeviceBackup,
+    this.onRestored,
   });
 
   final SemesterStore store;
@@ -21,6 +23,7 @@ class DataManagementScreen extends StatefulWidget {
   final DateTime Function() now;
   final BackupFileSaver save;
   final BackupFilePicker pick;
+  final VoidCallback? onRestored;
 
   @override
   State<DataManagementScreen> createState() => _DataManagementScreenState();
@@ -30,6 +33,8 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
   late var _storageBytes = widget.store.storageBytes();
   bool _exporting = false;
   bool _importing = false;
+  bool _replacing = false;
+  bool _restored = false;
   String? _feedback;
   String? _restoreFeedback;
 
@@ -37,6 +42,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
     setState(() {
       _importing = true;
       _restoreFeedback = null;
+      _restored = false;
     });
     final copy = widget.copy;
     String? feedback;
@@ -82,24 +88,32 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
         feedback = copy.choose('بازیابی لغو شد.', 'Restore canceled.');
         return;
       }
+      setState(() => _replacing = true);
       await widget.store.restoreBackup(backup);
       if (!mounted) return;
       _storageBytes = widget.store.storageBytes();
-      feedback = copy.choose('داده‌ها بازیابی شدند.', 'Data restored.');
+      _restored = true;
+      widget.onRestored?.call();
     } on FormatException {
       feedback = copy.choose(
         'فایل پشتیبان نامعتبر یا پشتیبانی‌نشده است.',
         'The backup file is invalid or unsupported.',
       );
-    } catch (_) {
-      feedback = copy.choose(
-        'بازیابی ممکن نبود. دوباره تلاش کنید.',
-        'Could not restore the backup. Please try again.',
-      );
+    } catch (error) {
+      feedback = error is PlatformException && error.code == 'backup_too_large'
+          ? copy.choose(
+              'فایل پشتیبان برای بازیابی در این دستگاه بیش از حد بزرگ است.',
+              'The backup is too large to restore on this device.',
+            )
+          : copy.choose(
+              'بازیابی ممکن نبود. دوباره تلاش کنید.',
+              'Could not restore the backup. Please try again.',
+            );
     } finally {
       if (mounted) {
         setState(() {
           _importing = false;
+          _replacing = false;
           _restoreFeedback = feedback;
         });
       }
@@ -118,13 +132,18 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       feedback = saved
           ? copy.choose('فایل پشتیبان ذخیره شد.', 'Backup saved.')
           : copy.choose('خروجی پشتیبان لغو شد.', 'Backup export canceled.');
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         _finish(
-          copy.choose(
-            'ذخیره فایل پشتیبان ممکن نبود. دوباره تلاش کنید.',
-            'Could not save the backup. Please try again.',
-          ),
+          error is PlatformException && error.code == 'backup_too_large'
+              ? copy.choose(
+                  'فایل پشتیبان برای ذخیره در این دستگاه بیش از حد بزرگ است.',
+                  'The backup is too large to save on this device.',
+                )
+              : copy.choose(
+                  'ذخیره فایل پشتیبان ممکن نبود. دوباره تلاش کنید.',
+                  'Could not save the backup. Please try again.',
+                ),
         );
       }
       return;
@@ -143,6 +162,9 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final copy = widget.copy;
+    final restoreFeedback = _restored
+        ? copy.choose('داده‌ها بازیابی شدند.', 'Data restored.')
+        : _restoreFeedback;
     final colors = theme.colorScheme;
     final dark = theme.brightness == Brightness.dark;
     final teal = dark ? const Color(0xff99f6e4) : const Color(0xff0f766e);
@@ -293,7 +315,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
                   ),
                   if (_importing && ModalRoute.isCurrentOf(context) == true)
                     const LinearProgressIndicator(),
-                  if (_restoreFeedback case final feedback?)
+                  if (restoreFeedback case final feedback?)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
                       child: Semantics(liveRegion: true, child: Text(feedback)),
@@ -306,6 +328,6 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
         ),
       ),
     );
-    return PopScope(canPop: !_importing, child: scaffold);
+    return PopScope(canPop: !_replacing, child: scaffold);
   }
 }

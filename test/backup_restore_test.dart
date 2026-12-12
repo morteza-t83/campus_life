@@ -74,11 +74,14 @@ void main() {
         (backup) => backup.remove('events'),
         (backup) => backup['settings']['theme'] = 'unknown',
         (backup) => backup['settings']['weekStart'] = 0,
+        (backup) => backup['settings']['reminderDefault'] = 9000000000000000000,
         (backup) =>
             backup['settings']['reminderOverrides'] = {'assignment:missing': 5},
         (backup) => backup['events'].add(backup['events'].first),
         (backup) => backup['events'].first['dateTime'] = '2026-02-30T00:00:00Z',
         (backup) => backup['events'].last['poster'] = 'QUJD',
+        (backup) =>
+            backup['events'].first['reminderMinutes'] = 9000000000000000000,
         (backup) => backup['assignments'].single['courseId'] = 'missing',
         (backup) =>
             backup['assignments'].single['extensions'].last['deadline'] =
@@ -96,6 +99,33 @@ void main() {
       }
       expect(store.events.single.id, 'local');
       expect(await local.readAsString(), before);
+    },
+  );
+
+  test(
+    'restore keeps Event and Assessment instants from another time zone',
+    () async {
+      final json = jsonDecode(source.backupJson(now)) as Map<String, dynamic>;
+      json['events'].first['dateTime'] = '2027-01-15T10:00:00+03:30';
+      json['assessments'].first['scheduledAt'] = '2027-01-15T12:15:00-05:00';
+      final backup = await store.validateBackup(utf8.encode(jsonEncode(json)));
+      await store.restoreBackup(backup);
+      final reopened = await SemesterStore.open(local);
+      expect(
+        reopened.events.first.dateTime.toUtc(),
+        DateTime.utc(2027, 1, 15, 6, 30),
+      );
+      expect(
+        reopened.assessments.first.scheduledAt.toUtc(),
+        DateTime.utc(2027, 1, 15, 17, 15),
+      );
+      final exported =
+          jsonDecode(reopened.backupJson(now)) as Map<String, dynamic>;
+      expect(exported['events'].first['dateTime'], '2027-01-15T06:30:00.000Z');
+      expect(
+        exported['assessments'].first['scheduledAt'],
+        '2027-01-15T17:15:00.000Z',
+      );
     },
   );
 

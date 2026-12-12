@@ -48,7 +48,7 @@ void main() {
       final source = await SemesterStore.open(
         File('${directory.path}/source.json'),
       );
-      await source.completeOnboarding(locale: 'en', theme: 'dark');
+      await source.completeOnboarding(locale: 'fa', theme: 'dark');
       await source.saveEvent(
         Event(
           id: 'new',
@@ -77,6 +77,7 @@ void main() {
       return switch (fileAttempt++) {
         0 => null,
         1 => utf8.encode('{}'),
+        2 => throw PlatformException(code: 'backup_too_large'),
         _ => data.backup,
       };
     });
@@ -111,6 +112,13 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     await tester.tap(select);
     await tester.pumpAndSettle();
+    expect(
+      find.text('The backup is too large to restore on this device.'),
+      findsOneWidget,
+    );
+    expect(find.byType(AlertDialog), findsNothing);
+    await tester.tap(select);
+    await tester.pumpAndSettle();
     expect(find.text('Replace app data?'), findsOneWidget);
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
@@ -122,7 +130,7 @@ void main() {
     await tester.tap(find.text('Replace data'));
     for (
       var attempt = 0;
-      attempt < 100 && find.text('Data restored.').evaluate().isEmpty;
+      attempt < 100 && find.text('داده‌ها بازیابی شدند.').evaluate().isEmpty;
       attempt++
     ) {
       await tester.runAsync(
@@ -131,19 +139,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 20));
     }
     await tester.pumpAndSettle();
-    expect(find.text('Data restored.'), findsOneWidget);
+    final restored = find.text('داده‌ها بازیابی شدند.');
+    expect(restored, findsOneWidget);
+    expect(Directionality.of(tester.element(restored)), TextDirection.rtl);
     expect(scheduler.alerts.map((alert) => alert.key), ['event:new']);
     expect(
       scheduler.alerts.single.at.toUtc(),
       DateTime.utc(2027, 3, 5, 14, 30),
     );
     expect(storage.record, verifier);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
     expect(
       tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
       ThemeMode.dark,
     );
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
 
     final reopened = (await tester.runAsync(() async {
       final raw = await data.local.readAsString();
@@ -155,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('pin-lock-screen')), findsOneWidget);
     await _enterPin(tester, '9999');
-    expect(find.text('Incorrect PIN. Try again.'), findsOneWidget);
+    expect(find.byKey(const ValueKey('pin-lock-screen')), findsOneWidget);
     await _enterPin(tester, '0123');
     expect(find.byKey(const ValueKey('destination-4')), findsOneWidget);
   });
