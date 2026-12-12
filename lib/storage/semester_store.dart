@@ -508,7 +508,8 @@ class SemesterStore {
       _courses = courses ?? _courses;
       _projects = projects ?? _projects;
       _profile = profile ?? _profile;
-      _changes.add(null);
+      // Deliver notifications after callers awaiting the save have resumed.
+      if (_changes.hasListener) Timer.run(() => _changes.add(null));
     } on FileSystemException {
       try {
         if (await pending.exists()) await pending.delete();

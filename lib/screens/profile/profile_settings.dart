@@ -12,6 +12,7 @@ import '../data_management_screen.dart';
 class ProfileSettings extends StatefulWidget {
   const ProfileSettings({
     super.key,
+    required this.active,
     required this.store,
     required this.copy,
     required this.onPreferencesChanged,
@@ -21,6 +22,7 @@ class ProfileSettings extends StatefulWidget {
     this.pinLock,
   });
 
+  final bool active;
   final SemesterStore store;
   final SemesterCopy copy;
   final VoidCallback onPreferencesChanged;
@@ -115,6 +117,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
 
   @override
   Widget build(BuildContext context) => ListView(
+    primary: widget.active ? null : false,
     padding: const EdgeInsets.all(16),
     children: [
       SurfacePanel(

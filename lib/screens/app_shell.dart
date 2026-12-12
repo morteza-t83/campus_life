@@ -17,7 +17,6 @@ import 'notifications_screen.dart';
 import 'semester_screen.dart';
 import '../forms/event_form.dart';
 import '../localization/event_copy.dart';
-import 'event_screen.dart';
 import 'courses/course_list.dart';
 import '../localization/course_copy.dart';
 import 'timetable_screen.dart';
@@ -171,11 +170,12 @@ class _AppShellState extends State<AppShell> {
     if (id != null) {
       await Navigator.of(context).push<void>(
         MaterialPageRoute(
-          builder: (_) => EventScreen(
+          builder: (_) => activityDetails(
             store: widget.store,
-            copy: eventCopy,
-            picker: picker,
-            eventId: id!,
+            copy: copy,
+            type: ActivityType.event,
+            eventPicker: picker,
+            id: id!,
           ),
         ),
       );
@@ -222,7 +222,8 @@ class _AppShellState extends State<AppShell> {
   Widget build(BuildContext context) {
     final semester = widget.store.activeSemester;
     final courseCopy = CourseCopy(copy.persian);
-    final children = switch (_destination) {
+    final showingProfile = _destination == 4;
+    final List<Widget> children = switch (_destination) {
       0 => <Widget>[
         Text(
           copy.date(widget.now()),
@@ -350,20 +351,26 @@ class _AppShellState extends State<AppShell> {
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 600),
-              child: _destination == 4
-                  ? ProfileSettings(
-                      store: widget.store,
-                      copy: copy,
-                      onPreferencesChanged: _preferencesChanged,
-                      onOpenSemester: _semester,
-                      now: widget.now,
-                      profilePicker: widget.profilePicker,
-                      pinLock: widget.pinLock,
-                    )
-                  : ListView(
-                      padding: const EdgeInsets.all(16),
-                      children: children,
-                    ),
+              child: IndexedStack(
+                index: showingProfile ? 1 : 0,
+                children: [
+                  ListView(
+                    primary: showingProfile ? false : null,
+                    padding: const EdgeInsets.all(16),
+                    children: children,
+                  ),
+                  ProfileSettings(
+                    active: showingProfile,
+                    store: widget.store,
+                    copy: copy,
+                    onPreferencesChanged: _preferencesChanged,
+                    onOpenSemester: _semester,
+                    now: widget.now,
+                    profilePicker: widget.profilePicker,
+                    pinLock: widget.pinLock,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
