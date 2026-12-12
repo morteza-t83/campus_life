@@ -119,7 +119,21 @@ void main() {
       find.byKey(const ValueKey('event-date')),
       '2026/12/12',
     );
-    await tester.enterText(find.byKey(const ValueKey('event-time')), '14:30');
+    final selectTime = find.byTooltip('Select time');
+    await tester.ensureVisible(selectTime);
+    await tester.tap(selectTime);
+    await tester.pumpAndSettle();
+    final picker = find.byType(TimePickerDialog);
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: picker,
+      matching: find.byType(TextFormField),
+    );
+    await tester.enterText(fields.at(0), '14');
+    await tester.enterText(fields.at(1), '30');
+    await tester.tap(find.descendant(of: picker, matching: find.text('OK')));
+    await tester.pumpAndSettle();
     await tapVisible(tester, find.byKey(const ValueKey('save-event')));
     await settleSave(tester);
     expect(find.text('Edit Event'), findsOneWidget);
