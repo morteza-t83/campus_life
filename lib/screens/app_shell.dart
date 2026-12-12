@@ -5,11 +5,13 @@ import 'package:flutter/material.dart';
 import '../localization/semester_copy.dart';
 import '../forms/semester_form.dart';
 import '../forms/profile_form.dart';
+import '../forms/pin_form.dart';
 import '../media/poster_picker.dart';
 import '../models/activity.dart';
 import '../reminders/reminder_scheduler.dart';
 import '../storage/activity_sources.dart';
 import '../storage/semester_store.dart';
+import '../app/pin_lock.dart';
 import 'activity_route.dart';
 import 'data_management_screen.dart';
 import 'notifications_screen.dart';
@@ -33,10 +35,12 @@ class AppShell extends StatefulWidget {
     this.profilePicker,
     this.posterPicker,
     this.reminderScheduler,
+    this.pinLock,
     this.now = DateTime.now,
   });
   final PosterPicker? posterPicker;
   final ReminderScheduler? reminderScheduler;
+  final PinLock? pinLock;
   final DateTime Function() now;
   final SemesterStore store;
   final SemesterCopy copy;
@@ -50,6 +54,7 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   StreamSubscription<void>? _storeChanges;
   StreamSubscription<String>? _notificationSelections;
+  String? _pendingReminder;
   final _reminderStatus = ValueNotifier<ReminderStatus?>(null);
   bool _reconciling = false;
   bool _reconcileAgain = false;
@@ -63,13 +68,12 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       return;
     }
     WidgetsBinding.instance.addObserver(this);
+    widget.pinLock?.addListener(_openPendingReminder);
     _storeChanges = widget.store.changes.listen((_) => _reconcile());
     _notificationSelections = scheduler.selections.listen(
       (key) {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (mounted) unawaited(_openReminder(key));
-        });
-        WidgetsBinding.instance.ensureVisualUpdate();
+        _pendingReminder = key;
+        _openPendingReminder();
       },
       onError: (Object error) {
         if (mounted) _reminderStatus.value = ReminderStatus.unavailable;
@@ -86,6 +90,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.pinLock?.removeListener(_openPendingReminder);
     _storeChanges?.cancel();
     _notificationSelections?.cancel();
     _reminderStatus.dispose();
@@ -132,6 +137,19 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     if (source == null) return;
     await openActivity(context, widget.store, copy, source, _event);
     if (mounted) setState(() {});
+  }
+
+  void _openPendingReminder() {
+    if (_pendingReminder == null || widget.pinLock?.canOpenContent == false) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || widget.pinLock?.canOpenContent == false) return;
+      final key = _pendingReminder;
+      _pendingReminder = null;
+      if (key != null) unawaited(_openReminder(key));
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> _notifications() async {
@@ -471,6 +489,29 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         ),
       ),
     ]),
+    if (widget.pinLock case final lock?)
+      _panel([
+        ListTile(
+          key: const ValueKey('app-lock-settings'),
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.lock_outline),
+          title: Text(copy.choose('قفل برنامه', 'App Lock')),
+          subtitle: Text(
+            lock.enabled
+                ? copy.choose('فعال · تغییر پین', 'On · Change PIN')
+                : copy.choose('غیرفعال', 'Off'),
+          ),
+          trailing: const Icon(Icons.chevron_right),
+          onTap: () async {
+            await Navigator.of(context).push<void>(
+              MaterialPageRoute(
+                builder: (_) => PinForm(copy: copy, lock: lock),
+              ),
+            );
+            if (mounted) setState(() {});
+          },
+        ),
+      ]),
   ];
 
   @override
