@@ -1,12 +1,20 @@
 import 'package:flutter/services.dart';
 
+import '../localization/reminder_copy.dart';
+import '../localization/semester_copy.dart';
 import '../models/activity.dart';
 import '../models/reminder_timing.dart';
 import '../storage/semester_store.dart';
 
 enum ReminderStatus { scheduled, denied, unavailable, failed, approximate }
 
-typedef ReminderAlert = ({String key, ActivityType type, DateTime at});
+typedef ReminderAlert = ({
+  String key,
+  ActivityType type,
+  DateTime at,
+  String title,
+  String body,
+});
 
 abstract interface class ReminderScheduler {
   Future<ReminderStatus> reconcile(
@@ -33,6 +41,8 @@ class AndroidReminderScheduler implements ReminderScheduler {
           {
             'key': alert.key,
             'type': alert.type.name,
+            'title': alert.title,
+            'body': alert.body,
             'at': alert.at.millisecondsSinceEpoch,
           },
       ],
@@ -70,18 +80,26 @@ Future<ReminderStatus> reconcileReminders(
   ReminderScheduler scheduler,
 ) async {
   final desired = <ReminderAlert>[];
-  for (final source in reminderSources(store)) {
+  final copy = SemesterCopy(store.settings['locale'] != 'en');
+  final courses = {
+    for (final course in store.activeCourses) course.id: course.title,
+  };
+  for (final source in activitySources(store, courses.keys.toSet())) {
     final minutes = reminderMinutes(store, source);
     if (source.completed || minutes < 0) continue;
     final at = source.date.subtract(Duration(minutes: minutes));
     // The device decides whether an elapsed trigger still has a pending alarm.
-    desired.add((key: activityKey(source), type: source.type, at: at));
+    final content = reminderCopy(copy, source, courses[source.courseId], at);
+    desired.add((
+      key: activityKey(source),
+      type: source.type,
+      at: at,
+      title: content.title,
+      body: content.body,
+    ));
   }
   try {
-    return await scheduler.reconcile(
-      desired,
-      persian: store.settings['locale'] != 'en',
-    );
+    return await scheduler.reconcile(desired, persian: copy.persian);
   } on MissingPluginException {
     return ReminderStatus.unavailable;
   } catch (_) {

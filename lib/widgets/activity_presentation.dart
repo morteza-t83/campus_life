@@ -12,13 +12,7 @@ extension ActivityPresentation on ActivityType {
     ActivityType.event => Icons.event_outlined,
   };
 
-  String label(SemesterCopy copy) => switch (this) {
-    ActivityType.assignment => copy.choose('تمرین', 'Assignment'),
-    ActivityType.phase => copy.choose('مرحله پروژه', 'Project Phase'),
-    ActivityType.assessment => copy.choose('آزمون', 'Assessment'),
-    ActivityType.quiz => copy.choose('آزمونک', 'Quiz'),
-    ActivityType.event => copy.choose('رویداد', 'Event'),
-  };
+  String label(SemesterCopy copy) => copy.activityType(this);
 
   Color color(ColorScheme scheme) => switch (this) {
     ActivityType.assignment => scheme.tertiary,

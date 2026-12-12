@@ -87,6 +87,14 @@ void main() {
       );
       expect(scheduler.alerts.single.key, 'event:${event.id}');
       expect(scheduler.alerts.single.at, DateTime(2027, 1, 2, 13, 30));
+      expect(scheduler.alerts.single.title, 'رویداد: Seminar');
+      expect(scheduler.alerts.single.body, '۳۰ دقیقه تا شروع');
+      await store.updateReminderTiming(0, sourceKey: 'event:${event.id}');
+      await store.updatePreferences(theme: 'light', locale: 'en');
+      await reconcileReminders(store, scheduler);
+      expect(scheduler.alerts.single.at, event.dateTime);
+      expect(scheduler.alerts.single.title, 'Event: Seminar');
+      expect(scheduler.alerts.single.body, 'Starts now');
       scheduler.status = ReminderStatus.denied;
       expect(await reconcileReminders(store, scheduler), ReminderStatus.denied);
       expect(store.events.single.title, 'Seminar');
@@ -123,18 +131,22 @@ void main() {
         questionCount: 0,
         items: [],
       );
+      await store.updatePreferences(theme: 'light', locale: 'en');
       await store.updateReminderTiming(60);
       await store.saveAssignment(assignment);
       final scheduler = FakeScheduler();
       await reconcileReminders(store, scheduler);
       final key = scheduler.alerts.single.key;
       expect(scheduler.alerts.single.at, DateTime(2027, 1, 3, 9));
+      expect(scheduler.alerts.single.title, 'Assignment: Trees');
+      expect(scheduler.alerts.single.body, 'Algorithms · Due in 1 hour');
       await store.updateReminderTiming(15, sourceKey: key);
       final extended = assignment.extendDeadline(DateTime(2027, 1, 5, 15));
       await store.saveAssignment(extended);
       await reconcileReminders(store, scheduler);
       expect(scheduler.alerts.single.key, key);
       expect(scheduler.alerts.single.at, DateTime(2027, 1, 5, 14, 45));
+      expect(scheduler.alerts.single.body, 'Algorithms · Due in 15 minutes');
       await store.saveAssignment(extended.copyWith(isCompleted: true));
       await reconcileReminders(store, scheduler);
       expect(scheduler.alerts, isEmpty);
@@ -190,6 +202,14 @@ void main() {
       await store.updateReminderTiming(30);
       await reconcileReminders(store, scheduler);
       expect(scheduler.alerts, hasLength(3));
+      expect(
+        {for (final alert in scheduler.alerts) alert.title: alert.body},
+        {
+          'مرحله پروژه: Prototype': 'Algorithms · ۳۰ دقیقه تا مهلت تحویل',
+          'آزمون: midterm': 'Algorithms · ۳۰ دقیقه تا شروع',
+          'آزمونک: quiz': 'Algorithms · ۳۰ دقیقه تا شروع',
+        },
+      );
       expect(scheduler.alerts.map((alert) => alert.at).toSet(), {
         DateTime(2027, 1, 5, 11, 30),
       });
