@@ -7,6 +7,7 @@ import '../widgets/activity_presentation.dart';
 import '../reminders/reminder_scheduler.dart';
 import '../storage/semester_store.dart';
 import '../widgets/record_text.dart';
+import '../widgets/surface_panel.dart';
 
 class NotificationsScreen extends StatefulWidget {
   const NotificationsScreen({
@@ -150,6 +151,89 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     );
   }
 
+  Widget _reminderCard(Activity source) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final accent = _accent(source.type, colors);
+    final icon = switch (source.type) {
+      ActivityType.assignment => Icons.assignment_turned_in_outlined,
+      ActivityType.assessment || ActivityType.quiz => Icons.star_outline,
+      _ => source.type.icon,
+    };
+    return SurfacePanel(
+      padding: EdgeInsets.zero,
+      margin: const EdgeInsets.only(bottom: 12),
+      color: dark ? const Color(0xff1f2937) : null,
+      children: [
+        InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () async {
+            await widget.onOpen(activityKey(source));
+            if (mounted) setState(() {});
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 74),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 18,
+                    backgroundColor: dark
+                        ? const Color(0xff192231)
+                        : const Color(0xfff5f7fa),
+                    foregroundColor: accent,
+                    child: Icon(icon, size: 22),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RecordText(
+                          source.title,
+                          style: theme.textTheme.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          '${source.type.label(copy)} • ${copy.date(source.date.toLocal())}',
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 100),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        foregroundColor: accent,
+                        textStyle: theme.textTheme.bodyMedium?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      onPressed: () => _edit(source),
+                      child: Text(
+                        _interval(reminderMinutes(store, source)),
+                        textAlign: TextAlign.end,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -165,29 +249,37 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ..sort((first, second) => first.date.compareTo(second.date));
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 62,
         leading: Center(
-          child: IconButton.filledTonal(
+          child: IconButton(
             tooltip: MaterialLocalizations.of(context).backButtonTooltip,
             onPressed: () => Navigator.maybePop(context),
-            icon: const BackButtonIcon(),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
             style: IconButton.styleFrom(
+              backgroundColor: dark
+                  ? colors.outlineVariant
+                  : const Color(0xffeff3f8),
+              foregroundColor: colors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
           ),
         ),
+        titleSpacing: 0,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              copy.choose('یادآورها و اعلان‌ها', 'Reminders and notifications'),
+              copy.choose('یادآورها و اعلان‌ها', 'Reminders & alerts'),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
             Text(
               copy.choose('اعلان‌های محلی', 'Local notifications'),
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
           ],
         ),
@@ -197,7 +289,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               'زمان پیش‌فرض یادآوری',
               'Default reminder timing',
             ),
-            icon: const Icon(Icons.settings_outlined),
+            icon: Icon(Icons.settings_outlined, color: colors.primary),
             onPressed: _edit,
           ),
         ],
@@ -207,7 +299,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: ListView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
               children: [
                 ValueListenableBuilder(
                   valueListenable: widget.status,
@@ -220,56 +312,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                       'No upcoming activities.',
                     ),
                   ),
-                for (final source in sources)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Card(
-                      margin: EdgeInsets.zero,
-                      color: dark ? const Color(0xff1f2937) : colors.surface,
-                      surfaceTintColor: Colors.transparent,
-                      shadowColor: const Color(0x260f172a),
-                      elevation: 1,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
-                          color: theme.colorScheme.outlineVariant,
-                        ),
-                      ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: dark
-                              ? const Color(0xff192231)
-                              : const Color(0xfff5f7fa),
-                          foregroundColor: _accent(source.type, colors),
-                          child: Icon(source.type.icon),
-                        ),
-                        title: RecordText(source.title, maxLines: 2),
-                        subtitle: Text(
-                          '${source.type.label(copy)} • ${copy.date(source.date.toLocal())}',
-                        ),
-                        onTap: () async {
-                          await widget.onOpen(activityKey(source));
-                          if (mounted) setState(() {});
-                        },
-                        trailing: ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 104),
-                          child: TextButton(
-                            style: TextButton.styleFrom(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 6,
-                              ),
-                              foregroundColor: _accent(source.type, colors),
-                            ),
-                            onPressed: () => _edit(source),
-                            child: Text(
-                              _interval(reminderMinutes(store, source)),
-                              textAlign: TextAlign.center,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                for (final source in sources) _reminderCard(source),
               ],
             ),
           ),

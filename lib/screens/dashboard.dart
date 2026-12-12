@@ -16,6 +16,10 @@ import '../localization/project_copy.dart';
 import '../localization/semester_copy.dart';
 import '../localization/timetable_copy.dart';
 import '../models/course.dart';
+import '../models/timetable_session.dart';
+import '../models/assignment.dart';
+import '../theme/course_colors.dart';
+import '../widgets/surface_panel.dart';
 import '../storage/semester_store.dart';
 import '../widgets/record_text.dart';
 
@@ -26,6 +30,7 @@ typedef _Entry = ({
   VoidCallback open,
   double? progress,
   String? status,
+  bool highlighted,
 });
 
 class Dashboard extends StatefulWidget {
@@ -89,6 +94,7 @@ class _DashboardState extends State<Dashboard> {
             title: item.title,
             date: item.effectiveDeadline,
             icon: Icons.assignment_outlined,
+            highlighted: item.statusAt(widget.now) == AssignmentStatus.extended,
             progress: item.progress,
             status: assignmentCopy.statusLabel(item.statusAt(widget.now)),
             open: () => _open(
@@ -107,6 +113,7 @@ class _DashboardState extends State<Dashboard> {
               title: phase.title,
               date: phase.deadline,
               icon: Icons.flag_outlined,
+              highlighted: false,
               progress: phase.progress,
               status: null,
               open: () => _open(
@@ -122,59 +129,195 @@ class _DashboardState extends State<Dashboard> {
     ],
   ];
 
+  ThemeData get theme => Theme.of(context);
+  ColorScheme get colors => theme.colorScheme;
+
   Widget _section(
     String title,
     List<Widget> rows,
     String empty, {
     Widget? action,
-  }) => _card(
-    child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
+  }) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
                 ),
               ),
-              ?action,
-            ],
-          ),
-          const SizedBox(height: 8),
-          if (rows.isEmpty) Text(empty) else ...rows,
-        ],
-      ),
+            ),
+            ?action,
+          ],
+        ),
+        const SizedBox(height: 8),
+        if (rows.isEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(empty, style: theme.textTheme.bodyMedium),
+          )
+        else
+          ...rows,
+      ],
     ),
   );
 
-  Widget _entry(_Entry item) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(item.icon, color: Theme.of(context).colorScheme.primary),
-    title: RecordText(
-      item.title,
-      style: Theme.of(context).textTheme.titleSmall,
-    ),
-    subtitle: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          '${copy.date(item.date.toLocal())} · ${copy.clock(item.date.toLocal())}',
-        ),
-        if (item.status case final status?)
-          Text(
-            status,
-            style: TextStyle(color: Theme.of(context).colorScheme.tertiary),
+  Widget _entry(_Entry item) {
+    final assessment = item.icon == Icons.star_outline;
+    final palette = courseColors(
+      assessment ? '#7C3AED' : '#D97706',
+      theme.brightness,
+    );
+    final darkAssessment = assessment && theme.brightness == Brightness.dark;
+    final titleColor = darkAssessment
+        ? Colors.white
+        : assessment
+        ? palette.accent
+        : colors.onSurface;
+    final date = item.date.toLocal();
+    return _card(
+      color: assessment ? palette.fill : null,
+      borderColor: assessment ? palette.accent : null,
+      child: InkWell(
+        onTap: item.open,
+        borderRadius: BorderRadius.circular(14),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: RecordText(
+                      item.title,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                        color: titleColor,
+                      ),
+                    ),
+                  ),
+                  if (item.highlighted && item.status != null)
+                    _badge(item.status!, palette.accent, palette.fill)
+                  else if (item.progress == null)
+                    Icon(
+                      item.icon,
+                      color: assessment ? titleColor : colors.primary,
+                    ),
+                ],
+              ),
+              Text(
+                '${copy.date(date)} · ${copy.clock(date)}'
+                '${item.status != null && !item.highlighted ? ' · ${item.status}' : ''}',
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: assessment ? titleColor : colors.onSurfaceVariant,
+                ),
+              ),
+              if (item.progress case final progress?) ...[
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 5,
+                  borderRadius: BorderRadius.circular(4),
+                  backgroundColor: colors.outlineVariant,
+                ),
+              ],
+            ],
           ),
-        if (item.progress case final progress?)
-          LinearProgressIndicator(value: progress),
-      ],
+        ),
+      ),
+    );
+  }
+
+  Widget _badge(String label, Color accent, Color fill) => Container(
+    margin: const EdgeInsetsDirectional.only(start: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+    decoration: BoxDecoration(
+      color: fill,
+      borderRadius: BorderRadius.circular(6),
     ),
-    onTap: item.open,
+    child: Text(
+      label,
+      style: theme.textTheme.bodySmall?.copyWith(color: accent),
+    ),
   );
+
+  Widget _sessionCard(TimetableSession session, Course course, int weekday) {
+    final palette = courseColors(course.colorHex, theme.brightness);
+    return _card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: () => _open(
+          TimetableSessionForm(
+            store: store,
+            copy: copy,
+            weekday: weekday,
+            session: session,
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: IntrinsicHeight(
+            child: Row(
+              children: [
+                if (copy.persian) ...[
+                  Container(
+                    width: 5,
+                    decoration: BoxDecoration(
+                      color: palette.accent,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      RecordText(
+                        course.title,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      if (course.instructor.isNotEmpty ||
+                          session.room.isNotEmpty)
+                        RecordText(
+                          [
+                            course.instructor,
+                            session.room,
+                          ].where((value) => value.isNotEmpty).join(' • '),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      Text(
+                        '${timetableClock(context, session.startMinute)} – ${timetableClock(context, session.endMinute)}',
+                        textDirection: TextDirection.ltr,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: palette.accent,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                _badge(
+                  '${copy.number(course.credits)} ${copy.credits}',
+                  palette.accent,
+                  palette.fill,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +351,8 @@ class _DashboardState extends State<Dashboard> {
               (
                 title: item.title,
                 date: item.scheduledAt,
-                icon: Icons.school_outlined,
+                icon: Icons.star_outline,
+                highlighted: true,
                 progress: null,
                 status: null,
                 open: () => _open(
@@ -225,6 +369,7 @@ class _DashboardState extends State<Dashboard> {
                 title: event.title,
                 date: event.dateTime,
                 icon: Icons.event_outlined,
+                highlighted: false,
                 progress: null,
                 status: null,
                 open: () => widget.onEvent(event.id),
@@ -238,46 +383,38 @@ class _DashboardState extends State<Dashboard> {
         assessments.length +
         store.events.length;
 
-    final theme = Theme.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _count(courses.length, copy.choose('درس‌ها', 'Courses')),
-            _count(activityCount, copy.choose('فعالیت‌ها', 'Activities')),
+            _count(
+              activityCount,
+              copy.choose('فعالیت‌ها', 'Activities'),
+              colors.primary,
+            ),
+            const SizedBox(width: 8),
+            _count(
+              courses.length,
+              copy.choose('درس‌ها', 'Courses'),
+              courseColors('#0D9488', theme.brightness).accent,
+            ),
+            const SizedBox(width: 8),
             _count(
               sessions.length,
               copy.choose('کلاس امروز', 'Today’s Classes'),
+              colors.primary,
             ),
           ],
         ),
-        const SizedBox(height: 12),
         if (store.activeSemester != null && courses.isEmpty)
           Text(copy.noCourses),
         _section(
           copy.choose('برنامه امروز', 'Today’s Timetable'),
           [
             for (final session in sessions)
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: Icon(Icons.schedule, color: theme.colorScheme.primary),
-                title: RecordText(courseById[session.courseId]!.title),
-                subtitle: Text(
-                  '${timetableClock(context, session.startMinute)} – ${timetableClock(context, session.endMinute)}'
-                  '${session.room.isEmpty ? '' : ' · ${session.room}'}',
-                ),
-                onTap: () => _open(
-                  TimetableSessionForm(
-                    store: store,
-                    copy: copy,
-                    weekday: now.weekday,
-                    session: session,
-                  ),
-                ),
-              ),
+              _sessionCard(session, courseById[session.courseId]!, now.weekday),
           ],
           copy.choose('امروز کلاسی ندارید', 'No classes today'),
           action: TextButton(
@@ -363,32 +500,41 @@ class _DashboardState extends State<Dashboard> {
     );
   }
 
-  Widget _card({required Widget child}) {
-    final colors = Theme.of(context).colorScheme;
-    return Card(
-      elevation: 0,
-      color: colors.surface,
-      margin: const EdgeInsets.only(bottom: 10, left: 3, right: 3),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: colors.outlineVariant),
-      ),
-      child: child,
-    );
-  }
+  Widget _card({required Widget child, Color? color, Color? borderColor}) =>
+      SurfacePanel(
+        radius: 14,
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: EdgeInsets.zero,
+        color:
+            color ??
+            (theme.brightness == Brightness.dark
+                ? const Color(0xff1f2937)
+                : colors.surface),
+        borderColor: borderColor,
+        children: [child],
+      );
 
-  Widget _count(int value, String label) => Expanded(
+  Widget _count(int value, String label, Color accent) => Expanded(
     child: _card(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 74),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              copy.number(value),
-              style: Theme.of(context).textTheme.headlineMedium
-                  ?.copyWith(color: Theme.of(context).colorScheme.primary),
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
             ),
-            Text(label, textAlign: TextAlign.center),
+            Text(
+              copy.number(value),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: accent,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
       ),
