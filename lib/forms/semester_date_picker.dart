@@ -115,6 +115,7 @@ class _JalaliDatePickerState extends State<_JalaliDatePicker> {
                 if (day < 1) return const SizedBox.shrink();
                 final date = _month.withDay(day);
                 return TextButton(
+                  style: TextButton.styleFrom(padding: EdgeInsets.zero),
                   onPressed: () => Navigator.pop(
                     context,
                     DateTime.utc(
