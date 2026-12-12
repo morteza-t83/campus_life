@@ -395,6 +395,48 @@ class SemesterStore {
     await _save({..._data, 'events': updated.map((e) => e.toJson()).toList()});
   }
 
+  int get courseCount => _courses.length;
+
+  Future<int> storageBytes() async {
+    final stat = await _file.stat();
+    return stat.type == FileSystemEntityType.file ? stat.size : 0;
+  }
+
+  String backupJson(DateTime exportedAt) {
+    final data = _data;
+    final preferences = data['settings'] as Map<String, dynamic>;
+    // Allowlist portable preferences so device protection stays device-local.
+    return const JsonEncoder.withIndent('  ').convert({
+      'version': 1,
+      'application': 'ir.sharif.mp.s401105764',
+      'exportedAt': exportedAt.toUtc().toIso8601String(),
+      'onboardingCompleted': !needsOnboarding,
+      'settings': {
+        for (final key in [
+          'locale',
+          'theme',
+          'weekStart',
+          'reminderDefault',
+          'reminderOverrides',
+        ])
+          if (preferences.containsKey(key)) key: preferences[key],
+      },
+      'profile': StudentProfile.fromJson(
+        data['profile'] as Map<String, dynamic>? ?? {},
+      ).toJson(),
+      for (final key in [
+        'semesters',
+        'courses',
+        'timetableSessions',
+        'assignments',
+        'projects',
+        'assessments',
+        'events',
+      ])
+        key: data[key] ?? [],
+    });
+  }
+
   String newEventId() => _newId();
 
   List<Semester> get semesters => _semesters;

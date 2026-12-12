@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.provider.DocumentsContract
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -13,6 +14,7 @@ import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private var pendingBackup: Pair<ByteArray, MethodChannel.Result>? = null
     private var selections: EventChannel.EventSink? = null
     private var pendingSelection: String? = null
     private var permissionResult: MethodChannel.Result? = null
@@ -35,6 +37,27 @@ class MainActivity : FlutterActivity() {
                 result.error("reminders", failure.message, null)
             }
         }
+        MethodChannel(messenger, "campus_life/backup").setMethodCallHandler { call, result ->
+            if (call.method != "save") {
+                result.notImplemented()
+            } else if (pendingBackup != null) {
+                result.error("export_pending", null, null)
+            } else {
+                try {
+                    val bytes = requireNotNull(call.argument<ByteArray>("bytes"))
+                    val name = requireNotNull(call.argument<String>("name"))
+                    val picker = Intent(Intent.ACTION_CREATE_DOCUMENT)
+                        .addCategory(Intent.CATEGORY_OPENABLE)
+                        .setType("application/json")
+                        .putExtra(Intent.EXTRA_TITLE, name)
+                    pendingBackup = bytes to result
+                    startActivityForResult(picker, CREATE_BACKUP)
+                } catch (failure: Exception) {
+                    pendingBackup = null
+                    result.error("export_failed", failure.message, null)
+                }
+            }
+        }
         EventChannel(messenger, "campus_life/reminder_selections").setStreamHandler(
             object : EventChannel.StreamHandler {
                 override fun onListen(arguments: Any?, events: EventChannel.EventSink) {
@@ -49,6 +72,42 @@ class MainActivity : FlutterActivity() {
             }
         )
         acceptSelection(intent)
+    }
+
+    @Deprecated("Uses the activity result API provided by FlutterActivity")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != CREATE_BACKUP) return
+        val (bytes, result) = pendingBackup ?: return
+        if (resultCode == RESULT_CANCELED) {
+            pendingBackup = null
+            result.success(false)
+            return
+        }
+        val destination = data?.data
+        if (resultCode != RESULT_OK || destination == null) {
+            pendingBackup = null
+            result.error("export_failed", null, null)
+            return
+        }
+        Thread {
+            val failure = runCatching {
+                val output = checkNotNull(contentResolver.openOutputStream(destination, "wt"))
+                output.use { it.write(bytes) }
+            }.exceptionOrNull()
+            if (failure != null) {
+                runCatching { DocumentsContract.deleteDocument(contentResolver, destination) }
+            }
+            runOnUiThread {
+                pendingBackup = null
+                if (failure == null) result.success(true)
+                else result.error("export_failed", failure.message, null)
+            }
+        }.start()
+    }
+
+    private companion object {
+        const val CREATE_BACKUP = 21
     }
 
     override fun onNewIntent(intent: Intent) {

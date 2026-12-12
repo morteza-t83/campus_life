@@ -7,6 +7,7 @@ class SemesterCopy {
   final bool persian;
 
   String choose(String fa, String en) => persian ? fa : en;
+  String get dataManagement => choose('مدیریت داده‌ها', 'Data Management');
   String get heading => choose('نیم‌سال تحصیلی', 'Semester');
   String get emptyTitle => choose('اولین نیم‌سال شما', 'Your first Semester');
   String get emptyBody => choose(
