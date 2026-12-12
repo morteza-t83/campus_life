@@ -29,7 +29,7 @@ void main() {
     )..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
   });
 
-  testWidgets('reload and week preferences preserve the saved class day', (
+  testWidgets('the weekly view preserves weekdays and permits conflicts', (
     tester,
   ) async {
     final directory = Directory.systemTemp.createTempSync('campus-timetable-');
@@ -147,5 +147,92 @@ void main() {
     await tester.tap(monday);
     await tester.pump();
     expect(find.text('Physics'), findsNothing);
+
+    await tester.runAsync(
+      () => store.saveTimetableSession(
+        TimetableSession(
+          id: 'monday-session',
+          courseId: session.courseId,
+          weekday: DateTime.monday,
+          startMinute: 420,
+          endMinute: 480,
+          room: 'Hall B',
+          weekly: true,
+        ),
+      ),
+    );
+    await show(false);
+    final warning = find.text(
+      'This session overlaps another session. You can still save it.',
+    );
+    Future<void> openAdd() async {
+      await tester.ensureVisible(find.text('Add session'));
+      await tester.tap(find.text('Add session'));
+      await tester.pumpAndSettle();
+    }
+
+    await openAdd();
+    expect(warning, findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(saturday);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Physics'));
+    await tester.pumpAndSettle();
+    expect(warning, findsNothing);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    for (final (width, persian, dark) in [
+      (320.0, true, true),
+      (360.0, false, true),
+      (393.0, true, false),
+    ]) {
+      await tester.binding.setSurfaceSize(Size(width, 892));
+      await show(persian, dark: dark);
+      await tester.pumpAndSettle();
+      final add = find.text(persian ? 'افزودن جلسه' : 'Add session');
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      final localizedWarning = persian
+          ? find.text(
+              'این جلسه با جلسه‌ای دیگر هم‌پوشانی دارد. همچنان می‌توانید آن را ذخیره کنید.',
+            )
+          : warning;
+      expect(localizedWarning, findsOneWidget);
+      expect(
+        Directionality.of(tester.element(localizedWarning)),
+        persian ? TextDirection.rtl : TextDirection.ltr,
+      );
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
+    await tester.binding.setSurfaceSize(const Size(412, 892));
+    await show(false);
+    await tester.pumpAndSettle();
+    await openAdd();
+    expect(warning, findsOneWidget);
+    final save = find.widgetWithText(FilledButton, 'Save');
+    await tester.ensureVisible(save);
+    await tester.runAsync(() => tester.tap(save));
+    for (
+      var attempt = 0;
+      attempt < 50 && store.timetableSessions.length < 3;
+      attempt++
+    ) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
+    await tester.pumpAndSettle();
+    expect(find.text('Physics'), findsNWidgets(2));
+    final reopened = await tester.runAsync(() => SemesterStore.open(file));
+    expect(
+      reopened!.timetableSessions.where(
+        (item) => item.weekday == DateTime.saturday,
+      ),
+      hasLength(2),
+    );
   });
 }
