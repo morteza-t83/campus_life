@@ -21,6 +21,7 @@ class _PinFormState extends State<PinForm> {
   final _confirmation = TextEditingController();
   late final _changing = widget.lock.enabled;
   bool _saving = false;
+  bool _usingBiometrics = false;
   String? _error;
 
   SemesterCopy get copy => widget.copy;
@@ -33,25 +34,38 @@ class _PinFormState extends State<PinForm> {
     super.dispose();
   }
 
-  Future<void> _save() async {
-    if (_saving || !_form.currentState!.validate()) return;
+  Future<void> _save({bool biometric = false}) async {
+    if (_saving) return;
+    _usingBiometrics = biometric;
+    if (!_form.currentState!.validate()) return;
     setState(() {
       _saving = true;
       _error = null;
     });
     String? error;
     try {
-      final success = _changing
+      final success = biometric
+          ? await widget.lock.changeWithBiometrics(
+              _new.text,
+              copy.choose('تغییر پین برنامه', 'Change the CampusLife PIN'),
+              copy.persian,
+            )
+          : _changing
           ? await widget.lock.change(_current.text, _new.text)
           : await widget.lock.enable(_new.text);
       if (success) {
         if (mounted) Navigator.of(context).pop();
         return;
       }
-      error = copy.choose(
-        'پین فعلی اشتباه است.',
-        'The current PIN is incorrect.',
-      );
+      error = biometric
+          ? copy.choose(
+              'احراز هویت زیستی انجام نشد. پین فعلی را وارد کنید.',
+              'Biometrics did not authorize the change. Enter your current PIN.',
+            )
+          : copy.choose(
+              'پین فعلی اشتباه است.',
+              'The current PIN is incorrect.',
+            );
     } catch (_) {
       error = copy.choose(
         'ذخیرهٔ پین انجام نشد. دوباره تلاش کنید.',
@@ -89,6 +103,9 @@ class _PinFormState extends State<PinForm> {
           FilteringTextInputFormatter.digitsOnly,
         ],
         validator: (value) {
+          if (controller == _current && _usingBiometrics) {
+            return null;
+          }
           if (!PinLock.validPin(value ?? '')) {
             return copy.choose('چهار رقم وارد کنید.', 'Enter four digits.');
           }
@@ -156,6 +173,17 @@ class _PinFormState extends State<PinForm> {
                       : copy.choose('فعال‌سازی قفل', 'Enable Lock'),
                 ),
               ),
+              if (_changing && widget.lock.hasBiometricAuthenticator)
+                OutlinedButton.icon(
+                  onPressed: _saving ? null : () => _save(biometric: true),
+                  icon: const Icon(Icons.fingerprint),
+                  label: Text(
+                    copy.choose(
+                      'ذخیره با احراز هویت زیستی',
+                      'Save with biometrics',
+                    ),
+                  ),
+                ),
             ],
           ),
         ),

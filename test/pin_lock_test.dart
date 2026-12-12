@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:campus_life/app/pin_lock.dart';
 import 'package:campus_life/storage/pin_lock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +21,27 @@ class FakePinStorage implements ProtectedPinStorage {
 }
 
 void main() {
+  test('a biometric result from before backgrounding cannot unlock', () async {
+    final storage = FakePinStorage();
+    await (await storage.open()).enable('0123');
+    final prompt = Completer<bool>();
+    final lock = PinLock(
+      storage,
+      authenticateBiometrically: (_, _) => prompt.future,
+    );
+    await lock.load();
+
+    final attempt = lock.unlockWithBiometrics('Unlock CampusLife', false);
+    final now = DateTime(2027);
+    lock.background(now);
+    lock.resume(now.add(const Duration(seconds: 1)));
+    prompt.complete(true);
+
+    expect(await attempt, isFalse);
+    expect(lock.canOpenContent, isFalse);
+    expect(lock.unlock('0123'), isTrue);
+  });
+
   test(
     'activation stores a verifier and a cold start requires the PIN',
     () async {

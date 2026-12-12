@@ -6,11 +6,20 @@ import 'package:flutter/foundation.dart';
 
 import '../storage/pin_lock.dart';
 
+typedef BiometricAuthenticator = Future<bool> Function(
+  String reason,
+  bool persian,
+);
+
 class PinLock extends ChangeNotifier {
-  PinLock(this._storage);
+  PinLock(this._storage, {this._authenticateBiometrically});
 
   static const pinLength = 4;
   final ProtectedPinStorage _storage;
+  final BiometricAuthenticator? _authenticateBiometrically;
+  bool _authenticating = false;
+  bool _disposed = false;
+  int _backgroundCount = 0;
   String? _verifier;
   bool _locked = false;
   bool _writing = false;
@@ -31,6 +40,32 @@ class PinLock extends ChangeNotifier {
   bool get locked => _locked;
   bool get backgrounded => _backgroundedAt != null;
   bool get canOpenContent => !enabled || (!locked && !backgrounded);
+  bool get hasBiometricAuthenticator => _authenticateBiometrically != null;
+
+  Future<bool> _verifyBiometrics(String reason, bool persian) async {
+    final authenticate = _authenticateBiometrically;
+    if (authenticate == null || _authenticating || backgrounded) return false;
+    final backgroundCount = _backgroundCount;
+    _authenticating = true;
+    try {
+      return await authenticate(reason, persian) &&
+          !_disposed &&
+          backgroundCount == _backgroundCount;
+    } catch (_) {
+      return false;
+    } finally {
+      _authenticating = false;
+    }
+  }
+
+  Future<bool> unlockWithBiometrics(String reason, bool persian) async {
+    if (!locked || !await _verifyBiometrics(reason, persian) || !locked) {
+      return false;
+    }
+    _locked = false;
+    notifyListeners();
+    return true;
+  }
 
   static final _pinPattern = RegExp('^[0-9]{$pinLength}\$');
   static bool validPin(String pin) => _pinPattern.hasMatch(pin);
@@ -64,7 +99,29 @@ class PinLock extends ChangeNotifier {
   }
 
   Future<bool> change(String current, String replacement) async {
-    if (_locked || _writing || !_matches(current) || !validPin(replacement)) {
+    if (!canOpenContent ||
+        _writing ||
+        !_matches(current) ||
+        !validPin(replacement)) {
+      return false;
+    }
+    await _save(replacement);
+    return true;
+  }
+
+  Future<bool> changeWithBiometrics(
+    String replacement,
+    String reason,
+    bool persian,
+  ) async {
+    if (!enabled || !canOpenContent || _writing || !validPin(replacement)) {
+      return false;
+    }
+    final verifier = _verifier;
+    if (!await _verifyBiometrics(reason, persian) ||
+        !canOpenContent ||
+        _writing ||
+        verifier != _verifier) {
       return false;
     }
     await _save(replacement);
@@ -89,6 +146,7 @@ class PinLock extends ChangeNotifier {
 
   void background(DateTime now) {
     if (backgrounded) return;
+    _backgroundCount++;
     _backgroundedAt = now;
     notifyListeners();
   }
@@ -102,5 +160,11 @@ class PinLock extends ChangeNotifier {
       _locked = true;
     }
     if (backgroundedAt != null) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 }

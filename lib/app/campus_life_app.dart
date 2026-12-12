@@ -22,12 +22,14 @@ class CampusLifeApp extends StatefulWidget {
     this.posterPicker,
     this.reminderScheduler,
     this.pinStorage,
+    this.authenticateBiometrically,
     this.now = DateTime.now,
     this.minimumSplashDuration = Duration.zero,
   });
   final PosterPicker? posterPicker;
   final ReminderScheduler? reminderScheduler;
   final ProtectedPinStorage? pinStorage;
+  final BiometricAuthenticator? authenticateBiometrically;
   final DateTime Function() now;
   final Future<SemesterStore> Function() openStore;
   final PosterPicker? profilePicker;
@@ -50,7 +52,12 @@ class _CampusLifeAppState extends State<CampusLifeApp>
   void initState() {
     super.initState();
     final storage = widget.pinStorage;
-    _pinLock = storage == null ? null : PinLock(storage);
+    _pinLock = storage == null
+        ? null
+        : PinLock(
+            storage,
+            authenticateBiometrically: widget.authenticateBiometrically,
+          );
     _pinLock?.addListener(_lockChanged);
     WidgetsBinding.instance.addObserver(this);
     _store = _openStore();
@@ -145,7 +152,13 @@ class _CampusLifeAppState extends State<CampusLifeApp>
               if (protected && lock!.backgrounded)
                 ColoredBox(color: Theme.of(context).scaffoldBackgroundColor)
               else if (locked)
-                PinLockScreen(copy: copy, onUnlock: lock!.unlock),
+                PinLockScreen(
+                  copy: copy,
+                  onUnlock: lock!.unlock,
+                  onBiometrics: lock.hasBiometricAuthenticator
+                      ? lock.unlockWithBiometrics
+                      : null,
+                ),
             ],
           );
         },
