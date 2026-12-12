@@ -111,7 +111,7 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
               padding: const EdgeInsets.all(16),
               children: [
                 Text(
-                  copy.status(assignment.statusAt(DateTime.now()).name),
+                  copy.statusLabel(assignment.statusAt(DateTime.now())),
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 Text('${copy.number((assignment.progress * 100).round())}%'),

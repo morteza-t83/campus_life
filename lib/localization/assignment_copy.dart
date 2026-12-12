@@ -1,3 +1,4 @@
+import '../models/assignment.dart';
 import 'course_copy.dart';
 
 class AssignmentCopy extends CourseCopy {
@@ -52,12 +53,16 @@ class AssignmentCopy extends CourseCopy {
     'All items are done. Mark this assignment complete?',
   );
   String get invalidNumber => choose('عدد نامعتبر است', 'Enter a valid number');
-  String status(String name) => switch (name) {
-    'completed' => choose('تکمیل شده', 'Completed'),
-    'overdue' => choose('دیرکرد', 'Overdue'),
-    'extended' => choose('تمدید شده', 'Extended'),
-    'inProgress' => choose('در حال انجام', 'In Progress'),
-    _ => choose('شروع نشده', 'Not Started'),
+  String status(String name) => statusLabel(
+    AssignmentStatus.values.asNameMap()[name] ?? AssignmentStatus.notStarted,
+  );
+
+  String statusLabel(AssignmentStatus status) => switch (status) {
+    AssignmentStatus.completed => choose('تکمیل شده', 'Completed'),
+    AssignmentStatus.overdue => choose('دیرکرد', 'Overdue'),
+    AssignmentStatus.extended => choose('تمدید شده', 'Extended'),
+    AssignmentStatus.inProgress => choose('در حال انجام', 'In Progress'),
+    AssignmentStatus.notStarted => choose('شروع نشده', 'Not Started'),
   };
   String assignmentSummary(int open, int total) => choose(
     '${number(open)} تمرین باز از ${number(total)}',

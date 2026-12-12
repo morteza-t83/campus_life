@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../models/activity.dart';
+import 'activity_route.dart';
+
 import '../forms/assignment_form.dart';
 import '../forms/assessment_form.dart';
 import '../forms/course_form.dart';
@@ -8,15 +11,13 @@ import '../forms/timetable_session_form.dart';
 import '../localization/assessment_copy.dart';
 import '../localization/assignment_copy.dart';
 import '../localization/course_copy.dart';
+import '../localization/event_copy.dart';
 import '../localization/project_copy.dart';
 import '../localization/semester_copy.dart';
 import '../localization/timetable_copy.dart';
 import '../models/course.dart';
 import '../storage/semester_store.dart';
 import '../widgets/record_text.dart';
-import 'courses/assessment_details.dart';
-import 'courses/assignment_details.dart';
-import 'courses/project_details.dart';
 
 typedef _Entry = ({
   String title,
@@ -89,12 +90,13 @@ class _DashboardState extends State<Dashboard> {
             date: item.effectiveDeadline,
             icon: Icons.assignment_outlined,
             progress: item.progress,
-            status: assignmentCopy.status(item.statusAt(widget.now).name),
+            status: assignmentCopy.statusLabel(item.statusAt(widget.now)),
             open: () => _open(
-              AssignmentDetails(
+              activityDetails(
                 store: store,
-                assignmentId: item.id,
-                copy: assignmentCopy,
+                id: item.id,
+                copy: copy,
+                type: ActivityType.assignment,
               ),
             ),
           ),
@@ -108,11 +110,12 @@ class _DashboardState extends State<Dashboard> {
               progress: phase.progress,
               status: null,
               open: () => _open(
-                ProjectPhaseDetails(
+                activityDetails(
                   store: store,
                   projectId: project.id,
-                  phaseId: phase.id,
-                  copy: projectCopy,
+                  id: phase.id,
+                  copy: copy,
+                  type: ActivityType.phase,
                 ),
               ),
             ),
@@ -209,10 +212,11 @@ class _DashboardState extends State<Dashboard> {
                 progress: null,
                 status: null,
                 open: () => _open(
-                  AssessmentDetails(
+                  activityDetails(
                     store: store,
-                    assessmentId: item.id,
-                    copy: assessmentCopy,
+                    id: item.id,
+                    copy: copy,
+                    type: ActivityType.assessment,
                   ),
                 ),
               ),
@@ -301,14 +305,14 @@ class _DashboardState extends State<Dashboard> {
           children: [
             if (store.activeSemester != null)
               ActionChip(
-                label: Text(copy.choose('افزودن درس', 'Add Course')),
+                label: Text(CourseCopy(copy.persian).addCourse),
                 onPressed: () => _open(
                   CourseForm(store: store, copy: CourseCopy(copy.persian)),
                 ),
               ),
             if (courses.isNotEmpty) ...[
               ActionChip(
-                label: Text(copy.choose('افزودن تمرین', 'Add Assignment')),
+                label: Text(assignmentCopy.addAssignment),
                 onPressed: () => _forCourse(
                   (id) => AssignmentForm(
                     store: store,
@@ -318,7 +322,7 @@ class _DashboardState extends State<Dashboard> {
                 ),
               ),
               ActionChip(
-                label: Text(copy.choose('افزودن پروژه', 'Add Project')),
+                label: Text(projectCopy.addProject),
                 onPressed: () => _forCourse(
                   (id) => ProjectForm(
                     store: store,
@@ -328,7 +332,7 @@ class _DashboardState extends State<Dashboard> {
                 ),
               ),
               ActionChip(
-                label: Text(copy.choose('افزودن آزمون', 'Add Assessment')),
+                label: Text(assessmentCopy.add),
                 onPressed: () => _forCourse(
                   (id) => AssessmentForm(
                     store: store,
@@ -349,7 +353,7 @@ class _DashboardState extends State<Dashboard> {
               ),
             ],
             ActionChip(
-              label: Text(copy.choose('افزودن رویداد', 'Add Event')),
+              label: Text(EventCopy(copy.persian).addEvent),
               onPressed: () => widget.onEvent(),
             ),
           ],

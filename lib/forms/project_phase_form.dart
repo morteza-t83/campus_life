@@ -38,15 +38,9 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
   late final _deadline = TextEditingController(
     text: _original == null ? '' : widget.copy.date(_original.deadline),
   );
-  late final List<String> _taskIds = [
-    for (final task in _original?.tasks ?? <ProjectTask>[]) task.id,
-  ];
-  late final List<bool> _taskChecks = [
-    for (final task in _original?.tasks ?? <ProjectTask>[]) task.isChecked,
-  ];
-  late final List<RecordTextController> _taskTitles = [
-    for (final task in _original?.tasks ?? <ProjectTask>[])
-      RecordTextController(text: task.title),
+  late final _tasks = [
+    for (final task in _original?.tasks ?? const <ProjectTask>[])
+      _TaskDraft(task.id, title: task.title, isChecked: task.isChecked),
   ];
   bool _saving = false;
   String? _error;
@@ -56,8 +50,8 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
     _title.dispose();
     _description.dispose();
     _deadline.dispose();
-    for (final controller in _taskTitles) {
-      controller.dispose();
+    for (final task in _tasks) {
+      task.titleController.dispose();
     }
     super.dispose();
   }
@@ -76,11 +70,11 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
         description: _description.text,
         deadline: widget.copy.parseDate(_deadline.text)!,
         tasks: [
-          for (var index = 0; index < _taskIds.length; index++)
+          for (final task in _tasks)
             ProjectTask(
-              id: _taskIds[index],
-              title: _taskTitles[index].text,
-              isChecked: _taskChecks[index],
+              id: task.id,
+              title: task.titleController.text,
+              isChecked: task.isChecked,
             ),
         ],
         isCompleted: _original?.isCompleted ?? false,
@@ -166,16 +160,16 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: 8),
-                    for (var index = 0; index < _taskIds.length; index++)
+                    for (var index = 0; index < _tasks.length; index++)
                       Padding(
-                        key: ValueKey('task-row-${_taskIds[index]}'),
+                        key: ValueKey('task-row-${_tasks[index].id}'),
                         padding: const EdgeInsets.only(bottom: 8),
                         child: Row(
                           children: [
                             Expanded(
                               child: TextFormField(
                                 key: ValueKey('task-title-$index'),
-                                controller: _taskTitles[index],
+                                controller: _tasks[index].titleController,
                                 enabled: !_saving,
                                 decoration: InputDecoration(
                                   labelText: widget.copy.taskTitle,
@@ -194,9 +188,10 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
                               onPressed: _saving
                                   ? null
                                   : () => setState(() {
-                                      _taskIds.removeAt(index);
-                                      _taskChecks.removeAt(index);
-                                      _taskTitles.removeAt(index).dispose();
+                                      _tasks
+                                          .removeAt(index)
+                                          .titleController
+                                          .dispose();
                                     }),
                               icon: const Icon(Icons.remove_circle_outline),
                             ),
@@ -208,9 +203,9 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
                       onPressed: _saving
                           ? null
                           : () => setState(() {
-                              _taskIds.add(widget.store.newProjectId());
-                              _taskChecks.add(false);
-                              _taskTitles.add(RecordTextController());
+                              _tasks.add(
+                                _TaskDraft(widget.store.newProjectId()),
+                              );
                             }),
                       icon: const Icon(Icons.add),
                       label: Text(widget.copy.addTask),
@@ -245,4 +240,13 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
       ),
     );
   }
+}
+
+class _TaskDraft {
+  _TaskDraft(this.id, {String? title, this.isChecked = false})
+    : titleController = RecordTextController(text: title);
+
+  final String id;
+  final bool isChecked;
+  final RecordTextController titleController;
 }
