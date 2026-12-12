@@ -1,16 +1,76 @@
 import 'dart:io';
 
 import 'package:campus_life/models/assignment.dart';
+import 'package:campus_life/forms/assignment_form.dart';
 import 'package:campus_life/localization/assignment_copy.dart';
 import 'package:campus_life/localization/course_copy.dart';
 import 'package:campus_life/screens/courses/course_details.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'support/pump_until.dart';
 
 void main() {
+  for (final (language, title) in [('fa', 'ساخت کار'), ('en', 'Create Task')]) {
+    testWidgets('task creation modal uses the $language task labels', (
+      tester,
+    ) async {
+      final (store, course) = (await tester.runAsync(() async {
+        final directory = await Directory.systemTemp.createTemp();
+        addTearDown(() => directory.delete(recursive: true));
+        final store = await SemesterStore.open(
+          File('${directory.path}/data.json'),
+        );
+        await store.createSemester(
+          title: 'Autumn',
+          startDate: DateTime(2026, 9),
+          endDate: DateTime(2027, 1),
+        );
+        final course = await store.saveCourse(
+          title: 'Math',
+          code: 'M1',
+          instructor: 'Teacher',
+          credits: 3,
+          colorHex: '#2563EB',
+        );
+        return (store, course);
+      }))!;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: Locale(language),
+          supportedLocales: const [Locale('fa'), Locale('en')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: AssignmentForm(
+            store: store,
+            courseId: course.id,
+            copy: AssignmentCopy(language == 'fa'),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final add = find.byKey(const ValueKey('add-assignment-item'));
+      await tester.scrollUntilVisible(
+        add,
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      final dialog = tester.widget<AlertDialog>(find.byType(AlertDialog));
+      expect((dialog.title! as Text).data, title);
+      await tester.enterText(
+        find.byKey(const ValueKey('assignment-item-title')),
+        'Review notes',
+      );
+      await tester.tap(find.widgetWithText(TextButton, title));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Review notes'), findsOneWidget);
+    });
+  }
+
   test('progress and completion remain independent across deadlines', () {
     final deadline = DateTime.utc(2026, 12, 10, 12);
     final assignment = Assignment(

@@ -225,7 +225,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
                         final value = await showDialog<String>(
                           context: context,
                           builder: (context) => AlertDialog(
-                            title: Text(widget.copy.itemLabel),
+                            title: Text(widget.copy.createTask),
                             content: TextField(
                               key: const ValueKey('assignment-item-title'),
                               onChanged: (value) => title = value,
@@ -239,7 +239,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
                               TextButton(
                                 onPressed: () =>
                                     Navigator.pop(context, title.trim()),
-                                child: Text(widget.copy.add),
+                                child: Text(widget.copy.createTask),
                               ),
                             ],
                           ),
