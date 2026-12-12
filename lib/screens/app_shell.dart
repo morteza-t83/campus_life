@@ -11,6 +11,7 @@ import '../reminders/reminder_scheduler.dart';
 import '../storage/activity_sources.dart';
 import '../storage/semester_store.dart';
 import 'activity_route.dart';
+import 'data_management_screen.dart';
 import 'notifications_screen.dart';
 import 'semester_screen.dart';
 import '../forms/event_form.dart';
@@ -451,6 +452,23 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         subtitle: Text(widget.store.activeSemester?.title ?? copy.emptyTitle),
         trailing: const Icon(Icons.chevron_right),
         onTap: _semester,
+      ),
+    ]),
+    _panel([
+      ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(Icons.storage_outlined),
+        title: Text(copy.dataManagement),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () => Navigator.of(context).push<void>(
+          MaterialPageRoute(
+            builder: (context) => DataManagementScreen(
+              store: widget.store,
+              copy: copy,
+              now: widget.now,
+            ),
+          ),
+        ),
       ),
     ]),
   ];
