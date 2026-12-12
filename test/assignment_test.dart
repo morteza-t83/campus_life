@@ -143,7 +143,7 @@ void main() {
         createdAt: DateTime.utc(2026, 12),
         deadline: DateTime.utc(2026, 12, 20),
         questionCount: 1,
-        items: const [AssignmentItem(id: 'one', title: 'Q1')],
+        items: const [],
       );
       await store.saveAssignment(assignment);
       return (store, assignment);
@@ -173,8 +173,23 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    await tester.tap(find.byKey(const ValueKey('edit-assignment')));
+    await tester.pumpAndSettle();
+    final saveAssignment = find.byKey(const ValueKey('save-assignment'));
+    await tester.scrollUntilVisible(
+      saveAssignment,
+      150,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tapAndPersist(
-      find.byKey(const ValueKey('assignment-item-one')),
+      saveAssignment,
+      () => store.assignment(assignment.id).items.isNotEmpty,
+    );
+    final item = store.assignment(assignment.id).items.single;
+    expect(item.title, 'Question 1');
+    final checkbox = find.byKey(ValueKey('assignment-item-${item.id}'));
+    await tapAndPersist(
+      checkbox,
       () => store.assignment(assignment.id).progress == 1,
     );
     expect(find.byKey(const ValueKey('defer-assignment')), findsOneWidget);
@@ -198,11 +213,11 @@ void main() {
     expect(store.assignment(assignment.id).isCompleted, false);
     expect(store.assignment(assignment.id).progress, 1);
     await tapAndPersist(
-      find.byKey(const ValueKey('assignment-item-one')),
+      checkbox,
       () => store.assignment(assignment.id).progress == 0,
     );
     await tapAndPersist(
-      find.byKey(const ValueKey('assignment-item-one')),
+      checkbox,
       () => store.assignment(assignment.id).progress == 1,
     );
     await tapAndPersist(

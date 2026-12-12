@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../localization/assessment_copy.dart';
 import '../models/assessment.dart';
 import '../storage/semester_store.dart';
+import 'activity_date_field.dart';
+import 'activity_time_field.dart';
 
 class AssessmentForm extends StatefulWidget {
   const AssessmentForm({
@@ -113,7 +115,6 @@ class _AssessmentFormState extends State<AssessmentForm> {
     String? Function(String?)? validator,
     int lines = 1,
     bool numeric = false,
-    String? hint,
   }) => Padding(
     padding: const EdgeInsets.only(bottom: 16),
     child: TextFormField(
@@ -123,7 +124,7 @@ class _AssessmentFormState extends State<AssessmentForm> {
       maxLines: lines,
       textDirection: numeric ? TextDirection.ltr : null,
       keyboardType: numeric ? TextInputType.datetime : TextInputType.text,
-      decoration: InputDecoration(labelText: label, hintText: hint),
+      decoration: InputDecoration(labelText: label),
       validator: validator,
     ),
   );
@@ -172,28 +173,24 @@ class _AssessmentFormState extends State<AssessmentForm> {
                         : (value) => setState(() => _type = value!),
                   ),
                   const SizedBox(height: 16),
-                  _field(
-                    'assessment-date',
-                    _date,
-                    widget.copy.choose('تاریخ', 'Date'),
-                    numeric: true,
-                    hint: widget.copy.dateHint,
-                    validator: (v) => widget.copy.parseDate(v ?? '') == null
-                        ? widget.copy.invalidDate
-                        : null,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ActivityDateField(
+                      fieldKey: const ValueKey('assessment-date'),
+                      controller: _date,
+                      copy: widget.copy,
+                      enabled: !_busy,
+                    ),
                   ),
-                  _field(
-                    'assessment-time',
-                    _time,
-                    widget.copy.time,
-                    numeric: true,
-                    hint: '14:30',
-                    validator: (v) => widget.copy.parseTime(v ?? '') == null
-                        ? widget.copy.choose(
-                            'زمان نامعتبر است.',
-                            'Invalid time.',
-                          )
-                        : null,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ActivityTimeField(
+                      fieldKey: const ValueKey('assessment-time'),
+                      controller: _time,
+                      copy: widget.copy,
+                      label: widget.copy.time,
+                      enabled: !_busy,
+                    ),
                   ),
                   _field(
                     'assessment-location',

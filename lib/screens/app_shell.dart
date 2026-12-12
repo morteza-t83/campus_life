@@ -347,6 +347,7 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final semester = widget.store.activeSemester;
+    final courseCopy = CourseCopy(copy.persian);
     final children = switch (_destination) {
       0 => <Widget>[
         Text(
@@ -405,7 +406,7 @@ class _AppShellState extends State<AppShell> {
       2 => [
         CourseList(
           store: widget.store,
-          copy: CourseCopy(copy.persian),
+          copy: courseCopy,
           onChanged: () {
             if (mounted) setState(() {});
           },
@@ -440,11 +441,28 @@ class _AppShellState extends State<AppShell> {
                 icon: const Icon(Icons.search),
               ),
           ],
-          title: Text(
-            _destination == 3
-                ? copy.choose('تقویم دانشگاهی', 'Academic Calendar')
-                : _labels[_destination],
-          ),
+          centerTitle: _destination == 2 ? false : null,
+          toolbarHeight: _destination == 2 ? 72 : null,
+          title: _destination == 2
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(courseCopy.courses),
+                    Text(
+                      courseCopy.summary(
+                        widget.store.activeCourses.length,
+                        semester?.totalCredits ?? 0,
+                      ),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                )
+              : Text(
+                  _destination == 3
+                      ? copy.choose('تقویم دانشگاهی', 'Academic Calendar')
+                      : _labels[_destination],
+                ),
         ),
         body: SafeArea(
           child: Center(

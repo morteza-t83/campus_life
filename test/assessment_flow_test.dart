@@ -130,14 +130,35 @@ void main() {
       find.byKey(const ValueKey('assessment-title')),
       'Midterm',
     );
+    await tester.tap(find.byTooltip('Date'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('Cancel'),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('assessment-date')),
       '2026/10/04',
     );
-    await tester.enterText(
-      find.byKey(const ValueKey('assessment-time')),
-      '14:30',
+    final selectTime = find.byTooltip('Select time');
+    await tester.ensureVisible(selectTime);
+    await tester.tap(selectTime);
+    await tester.pumpAndSettle();
+    final picker = find.byType(TimePickerDialog);
+    await tester.tap(find.byIcon(Icons.keyboard_outlined));
+    await tester.pumpAndSettle();
+    final fields = find.descendant(
+      of: picker,
+      matching: find.byType(TextFormField),
     );
+    await tester.enterText(fields.at(0), '14');
+    await tester.enterText(fields.at(1), '30');
+    await tester.tap(find.descendant(of: picker, matching: find.text('OK')));
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('assessment-location')),
       'Hall A',
@@ -152,5 +173,12 @@ void main() {
     await save(tester);
     expect(find.text('Preparation must be between 0 and 100.'), findsOneWidget);
     expect(store.assessmentsFor(courseId), isEmpty);
+    await tester.enterText(preparation, '90');
+    await save(tester);
+    final reopened = (await tester.runAsync(() => SemesterStore.open(file)))!;
+    expect(
+      reopened.assessmentsFor(courseId).single.scheduledAt,
+      DateTime(2026, 10, 4, 14, 30),
+    );
   });
 }

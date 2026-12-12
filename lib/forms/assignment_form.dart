@@ -77,6 +77,18 @@ class _AssignmentFormState extends State<AssignmentForm> {
           .split(':')
           .map(int.parse)
           .toList();
+      final questionCount = int.parse(
+        widget.copy.normalizeDigits(_questions.text.trim()),
+      );
+      final items = _items.isNotEmpty
+          ? _items
+          : List.generate(
+              questionCount,
+              (index) => AssignmentItem(
+                id: widget.store.newAssignmentId(),
+                title: widget.copy.questionLabel(index + 1),
+              ),
+            );
       await widget.store.saveAssignment(
         Assignment(
           id: widget.assignment?.id ?? widget.store.newAssignmentId(),
@@ -92,10 +104,8 @@ class _AssignmentFormState extends State<AssignmentForm> {
               (_hasExtensions ? widget.assignment?.deadline : null) ??
               DateTime(date.year, date.month, date.day, time[0], time[1]),
           extensions: widget.assignment?.extensions ?? const [],
-          questionCount: int.parse(
-            widget.copy.normalizeDigits(_questions.text),
-          ),
-          items: _items,
+          questionCount: questionCount,
+          items: items,
           isCompleted: widget.assignment?.isCompleted ?? false,
         ),
       );
@@ -159,7 +169,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
                     ),
                     validator: (v) {
                       final n = int.tryParse(
-                        widget.copy.normalizeDigits(v ?? ''),
+                        widget.copy.normalizeDigits((v ?? '').trim()),
                       );
                       return n == null || n < 0
                           ? widget.copy.invalidNumber
@@ -236,14 +246,14 @@ class _AssignmentFormState extends State<AssignmentForm> {
                     icon: const Icon(Icons.add),
                     label: Text(widget.copy.itemLabel),
                     onPressed: () async {
-                      final controller = RecordTextController();
+                      var title = '';
                       final value = await showDialog<String>(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: Text(widget.copy.itemLabel),
                           content: TextField(
                             key: const ValueKey('assignment-item-title'),
-                            controller: controller,
+                            onChanged: (value) => title = value,
                             autofocus: true,
                           ),
                           actions: [
@@ -252,17 +262,14 @@ class _AssignmentFormState extends State<AssignmentForm> {
                               child: Text(widget.copy.cancel),
                             ),
                             TextButton(
-                              onPressed: () => Navigator.pop(
-                                context,
-                                controller.text.trim(),
-                              ),
+                              onPressed: () =>
+                                  Navigator.pop(context, title.trim()),
                               child: Text(widget.copy.add),
                             ),
                           ],
                         ),
                       );
-                      controller.dispose();
-                      if (value != null && value.isNotEmpty) {
+                      if (mounted && value != null && value.isNotEmpty) {
                         setState(
                           () => _items.add(
                             AssignmentItem(
