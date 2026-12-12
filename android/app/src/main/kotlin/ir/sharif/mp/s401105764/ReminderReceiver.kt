@@ -103,6 +103,8 @@ class ReminderReceiver : BroadcastReceiver() {
                     next.put(key, JSONObject()
                         .put("at", at)
                         .put("type", entry.getValue("type"))
+                        .put("title", entry.getValue("title"))
+                        .put("body", entry.getValue("body"))
                         .put("persian", persian))
                 }
             }
@@ -173,10 +175,16 @@ class ReminderReceiver : BroadcastReceiver() {
                 Notification.Builder(context)
             }
             val persian = alert.getBoolean("persian")
+            // A pending alarm from before the app update can still fire before reconciliation.
+            val title = alert.optString("title",
+                if (persian) "یادآوری دانشگاهی" else "CampusLife reminder")
+            val body = alert.optString("body",
+                if (persian) "برای مشاهده فعالیت، اعلان را باز کنید." else "Open to view the activity.")
             notifications(context).notify(key, NOTIFICATION_ID, builder
                 .setSmallIcon(android.R.drawable.ic_popup_reminder)
-                .setContentTitle(if (persian) "یادآوری دانشگاهی" else "CampusLife reminder")
-                .setContentText(if (persian) "برای مشاهده فعالیت، اعلان را باز کنید." else "Open to view the activity.")
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(Notification.BigTextStyle().bigText(body))
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setContentIntent(launch)
                 .setAutoCancel(true)

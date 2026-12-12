@@ -1,3 +1,4 @@
+import '../models/activity.dart';
 import '../models/semester.dart';
 import 'locale_formats.dart';
 
@@ -50,6 +51,14 @@ class SemesterCopy {
     'This Semester has no Courses yet.',
   );
   String get credits => choose('واحد', 'credits');
+
+  String activityType(ActivityType type) => switch (type) {
+    ActivityType.assignment => choose('تمرین', 'Assignment'),
+    ActivityType.phase => choose('مرحله پروژه', 'Project Phase'),
+    ActivityType.assessment => choose('آزمون', 'Assessment'),
+    ActivityType.quiz => choose('آزمونک', 'Quiz'),
+    ActivityType.event => choose('رویداد', 'Event'),
+  };
 
   LocaleFormats get _formats => LocaleFormats(persian);
 
