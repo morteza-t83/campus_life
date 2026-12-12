@@ -1,10 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../localization/semester_copy.dart';
 import '../forms/semester_form.dart';
 import '../forms/profile_form.dart';
 import '../media/poster_picker.dart';
+import '../models/activity.dart';
+import '../reminders/reminder_scheduler.dart';
+import '../storage/activity_sources.dart';
 import '../storage/semester_store.dart';
+import 'activity_route.dart';
+import 'notifications_screen.dart';
 import 'semester_screen.dart';
 import '../forms/event_form.dart';
 import '../localization/event_copy.dart';
@@ -24,9 +31,11 @@ class AppShell extends StatefulWidget {
     required this.onPreferencesChanged,
     this.profilePicker,
     this.posterPicker,
+    this.reminderScheduler,
     this.now = DateTime.now,
   });
   final PosterPicker? posterPicker;
+  final ReminderScheduler? reminderScheduler;
   final DateTime Function() now;
   final SemesterStore store;
   final SemesterCopy copy;
@@ -37,7 +46,109 @@ class AppShell extends StatefulWidget {
   State<AppShell> createState() => _AppShellState();
 }
 
-class _AppShellState extends State<AppShell> {
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
+  StreamSubscription<void>? _storeChanges;
+  StreamSubscription<String>? _notificationSelections;
+  final _reminderStatus = ValueNotifier<ReminderStatus?>(null);
+  bool _reconciling = false;
+  bool _reconcileAgain = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final scheduler = widget.reminderScheduler;
+    if (scheduler == null) {
+      _reminderStatus.value = ReminderStatus.unavailable;
+      return;
+    }
+    WidgetsBinding.instance.addObserver(this);
+    _storeChanges = widget.store.changes.listen((_) => _reconcile());
+    _notificationSelections = scheduler.selections.listen(
+      (key) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) unawaited(_openReminder(key));
+        });
+        WidgetsBinding.instance.ensureVisualUpdate();
+      },
+      onError: (Object error) {
+        if (mounted) _reminderStatus.value = ReminderStatus.unavailable;
+      },
+    );
+    unawaited(_reconcile());
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(_reconcile());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _storeChanges?.cancel();
+    _notificationSelections?.cancel();
+    _reminderStatus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _reconcile() async {
+    final scheduler = widget.reminderScheduler;
+    if (scheduler == null) return;
+    if (_reconciling) {
+      _reconcileAgain = true;
+      return;
+    }
+    _reconciling = true;
+    do {
+      _reconcileAgain = false;
+      final status = await reconcileReminders(widget.store, scheduler);
+      if (mounted) _reminderStatus.value = status;
+    } while (mounted && _reconcileAgain);
+    _reconciling = false;
+  }
+
+  Future<void> _requestReminderPermission() async {
+    try {
+      if (_reminderStatus.value != ReminderStatus.failed) {
+        await widget.reminderScheduler?.requestPermission();
+      }
+      if (mounted) await _reconcile();
+    } catch (_) {
+      if (mounted) _reminderStatus.value = ReminderStatus.failed;
+    }
+  }
+
+  Future<void> _openReminder(String key) async {
+    final store = widget.store;
+    final courseIds = {
+      for (final semester in store.semesters)
+        for (final course in store.coursesForSemester(semester.id)) course.id,
+    };
+    final source = activitySources(
+      store,
+      courseIds,
+    ).where((source) => activityKey(source) == key).firstOrNull;
+    if (source == null) return;
+    await openActivity(context, widget.store, copy, source, _event);
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _notifications() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => NotificationsScreen(
+          store: widget.store,
+          copy: copy,
+          status: _reminderStatus,
+          onPermission: _requestReminderPermission,
+          onOpen: _openReminder,
+          now: widget.now,
+        ),
+      ),
+    );
+    if (mounted) setState(() {});
+  }
+
   int _destination = 0;
   bool _saving = false;
   String? _error;
@@ -433,6 +544,12 @@ class _AppShellState extends State<AppShell> {
       child: Scaffold(
         appBar: AppBar(
           actions: [
+            if (_destination == 0 || _destination == 4)
+              IconButton(
+                tooltip: copy.choose('اعلان‌ها', 'Notifications'),
+                onPressed: _notifications,
+                icon: const Icon(Icons.notifications_none),
+              ),
             if (_destination == 2)
               IconButton(
                 key: const ValueKey('open-global-search'),

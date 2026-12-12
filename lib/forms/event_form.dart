@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../localization/event_copy.dart';
 import '../media/poster_picker.dart';
 import '../models/event.dart';
+import '../models/reminder_timing.dart';
 import '../storage/semester_store.dart';
 import 'activity_date_field.dart';
 import 'activity_time_field.dart';
@@ -43,7 +44,9 @@ class _EventFormState extends State<EventForm> {
   late EventCategory _category =
       widget.event?.category ?? EventCategory.personal;
   late String? _poster = widget.event?.poster;
-  late int? _reminder = widget.event?.reminderMinutes;
+  late int _reminder = widget.event == null || widget.event!.useDefaultReminder
+      ? reminderDefaultOption
+      : widget.event!.reminderMinutes ?? reminderOff;
   bool _busy = false;
   String? _error;
   EventCopy get copy => widget.copy;
@@ -98,7 +101,8 @@ class _EventFormState extends State<EventForm> {
           category: _category,
           dateTime: DateTime(day.year, day.month, day.day, time.$1, time.$2),
           poster: _poster,
-          reminderMinutes: _reminder,
+          reminderMinutes: _reminder >= 0 ? _reminder : null,
+          useDefaultReminder: _reminder == reminderDefaultOption,
         ),
       );
       if (mounted) Navigator.of(context).pop(_id);
@@ -199,23 +203,31 @@ class _EventFormState extends State<EventForm> {
                   ),
                   const SizedBox(height: 20),
                   DropdownButtonFormField<int>(
-                    initialValue: _reminder ?? -1,
+                    initialValue: _reminder,
                     isExpanded: true,
                     decoration: InputDecoration(labelText: copy.reminder),
                     items: [
-                      for (final value in {-1, 0, 15, 30, 60, 1440, ?_reminder})
+                      for (final value in {
+                        reminderDefaultOption,
+                        ...reminderIntervals,
+                        _reminder,
+                      })
                         DropdownMenuItem(
                           value: value,
                           child: Text(
-                            copy.reminderName(value == -1 ? null : value),
+                            value == reminderDefaultOption
+                                ? copy.choose('پیش‌فرض', 'Default')
+                                : copy.reminderName(value),
                           ),
                         ),
                     ],
                     onChanged: _busy
                         ? null
-                        : (value) => setState(
-                            () => _reminder = value == -1 ? null : value,
-                          ),
+                        : (value) {
+                            if (value != null) {
+                              setState(() => _reminder = value);
+                            }
+                          },
                   ),
                   const SizedBox(height: 20),
                   if (_poster != null) ...[

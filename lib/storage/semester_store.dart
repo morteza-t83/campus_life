@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -10,6 +11,7 @@ import '../models/assessment.dart';
 import '../models/timetable_session.dart';
 import '../models/project.dart';
 import '../models/assignment.dart';
+import '../models/reminder_timing.dart';
 
 class SemesterStore {
   SemesterStore._(
@@ -28,6 +30,45 @@ class SemesterStore {
   List<Course> _courses;
   List<Project> _projects;
   bool _saving = false;
+  final _changes = StreamController<void>.broadcast();
+  Stream<void> get changes => _changes.stream;
+
+  Future<void> updateReminderTiming(int? minutes, {String? sourceKey}) async {
+    if (minutes != null && minutes < reminderOff) {
+      throw ArgumentError.value(minutes);
+    }
+    if (_saving) throw StateError('A save is already in progress');
+    if (sourceKey case final key? when key.startsWith('event:')) {
+      final id = key.substring('event:'.length);
+      final event = events.firstWhere((event) => event.id == id);
+      await saveEvent(
+        Event.fromJson({
+          ...event.toJson(),
+          'reminderMinutes': minutes == reminderOff ? null : minutes,
+          'useDefaultReminder': minutes == null,
+        }),
+      );
+      return;
+    }
+    final overrides = Map<String, dynamic>.from(
+      settings['reminderOverrides'] as Map? ?? {},
+    );
+    if (sourceKey != null) {
+      if (minutes == null) {
+        overrides.remove(sourceKey);
+      } else {
+        overrides[sourceKey] = minutes;
+      }
+    }
+    await _save({
+      ..._data,
+      'settings': {
+        ...settings,
+        if (sourceKey == null) 'reminderDefault': minutes,
+        'reminderOverrides': overrides,
+      },
+    });
+  }
 
   static Future<SemesterStore> open(File file) async {
     final Map<String, dynamic> data;
@@ -421,6 +462,8 @@ class SemesterStore {
       await pending.writeAsString(jsonEncode(data), flush: true);
       await pending.rename(_file.path);
       _data = data;
+      // Let save callers update their cached records before publishing.
+      if (_changes.hasListener) Timer.run(() => _changes.add(null));
     } finally {
       _saving = false;
     }

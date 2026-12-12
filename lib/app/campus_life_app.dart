@@ -8,6 +8,7 @@ import '../screens/app_shell.dart';
 import '../screens/startup_screen.dart';
 import '../media/poster_picker.dart';
 import '../storage/semester_store.dart';
+import '../reminders/reminder_scheduler.dart';
 import '../theme/campus_theme.dart';
 
 class CampusLifeApp extends StatefulWidget {
@@ -16,10 +17,12 @@ class CampusLifeApp extends StatefulWidget {
     required this.openStore,
     this.profilePicker,
     this.posterPicker,
+    this.reminderScheduler,
     this.now = DateTime.now,
     this.minimumSplashDuration = Duration.zero,
   });
   final PosterPicker? posterPicker;
+  final ReminderScheduler? reminderScheduler;
   final DateTime Function() now;
   final Future<SemesterStore> Function() openStore;
   final PosterPicker? profilePicker;
@@ -115,6 +118,7 @@ class _CampusLifeAppState extends State<CampusLifeApp> {
                 store: snapshot.data!,
                 profilePicker: widget.profilePicker,
                 posterPicker: widget.posterPicker,
+                reminderScheduler: widget.reminderScheduler,
                 copy: copy,
                 now: widget.now,
                 onPreferencesChanged: () => setState(() {}),

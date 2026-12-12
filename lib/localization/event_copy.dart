@@ -42,7 +42,7 @@ class EventCopy extends SemesterCopy {
       'Other',
     ][value.index],
   );
-  String reminderName(int? minutes) => minutes == null
+  String reminderName(int? minutes) => minutes == null || minutes < 0
       ? noReminder
       : minutes == 0
       ? choose('هنگام رویداد', 'At event time')
