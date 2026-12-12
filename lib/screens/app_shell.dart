@@ -478,15 +478,21 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         leading: const Icon(Icons.storage_outlined),
         title: Text(copy.dataManagement),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () => Navigator.of(context).push<void>(
-          MaterialPageRoute(
-            builder: (context) => DataManagementScreen(
-              store: widget.store,
-              copy: copy,
-              now: widget.now,
+        onTap: () async {
+          await Navigator.of(context).push<void>(
+            MaterialPageRoute(
+              builder: (context) => DataManagementScreen(
+                store: widget.store,
+                copy: copy,
+                now: widget.now,
+              ),
             ),
-          ),
-        ),
+          );
+          if (mounted) {
+            setState(() {});
+            widget.onPreferencesChanged();
+          }
+        },
       ),
     ]),
     if (widget.pinLock case final lock?)

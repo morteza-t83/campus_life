@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../localization/semester_copy.dart';
 import '../storage/backup_export.dart';
+import '../storage/backup_import.dart';
 import '../storage/semester_store.dart';
 import '../theme/typography.dart';
 
@@ -12,21 +13,98 @@ class DataManagementScreen extends StatefulWidget {
     required this.copy,
     required this.now,
     this.save = saveDeviceBackup,
+    this.pick = pickDeviceBackup,
   });
 
   final SemesterStore store;
   final SemesterCopy copy;
   final DateTime Function() now;
   final BackupFileSaver save;
+  final BackupFilePicker pick;
 
   @override
   State<DataManagementScreen> createState() => _DataManagementScreenState();
 }
 
 class _DataManagementScreenState extends State<DataManagementScreen> {
-  late final _storageBytes = widget.store.storageBytes();
+  late var _storageBytes = widget.store.storageBytes();
   bool _exporting = false;
+  bool _importing = false;
   String? _feedback;
+  String? _restoreFeedback;
+
+  Future<void> _import() async {
+    setState(() {
+      _importing = true;
+      _restoreFeedback = null;
+    });
+    final copy = widget.copy;
+    String? feedback;
+    try {
+      final bytes = await widget.pick();
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      if (bytes == null) {
+        feedback = copy.choose('بازیابی لغو شد.', 'Restore canceled.');
+        return;
+      }
+      final backup = await widget.store.validateBackup(bytes);
+      if (!mounted || ModalRoute.of(context)?.isCurrent != true) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text(
+            copy.choose('داده‌ها جایگزین شوند؟', 'Replace app data?'),
+          ),
+          content: Text(
+            copy.choose(
+              'همه داده‌های فعلی برنامه با داده‌های فایل پشتیبان جایگزین می‌شوند.',
+              'All current app data will be replaced with data from the backup.',
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: Theme.of(context).colorScheme.error,
+                foregroundColor: Theme.of(context).colorScheme.onError,
+              ),
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(copy.choose('جایگزینی داده‌ها', 'Replace data')),
+            ),
+          ],
+        ),
+      );
+      if (!mounted) return;
+      if (confirmed != true) {
+        feedback = copy.choose('بازیابی لغو شد.', 'Restore canceled.');
+        return;
+      }
+      await widget.store.restoreBackup(backup);
+      if (!mounted) return;
+      _storageBytes = widget.store.storageBytes();
+      feedback = copy.choose('داده‌ها بازیابی شدند.', 'Data restored.');
+    } on FormatException {
+      feedback = copy.choose(
+        'فایل پشتیبان نامعتبر یا پشتیبانی‌نشده است.',
+        'The backup file is invalid or unsupported.',
+      );
+    } catch (_) {
+      feedback = copy.choose(
+        'بازیابی ممکن نبود. دوباره تلاش کنید.',
+        'Could not restore the backup. Please try again.',
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _importing = false;
+          _restoreFeedback = feedback;
+        });
+      }
+    }
+  }
 
   Future<void> _export() async {
     setState(() {
@@ -80,7 +158,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
       child: child,
     );
 
-    return Scaffold(
+    final scaffold = Scaffold(
       appBar: AppBar(
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -162,7 +240,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
                   Text(copy.choose('خروجی پشتیبان', 'Backup export')),
                   const SizedBox(height: 8),
                   FilledButton.icon(
-                    onPressed: _exporting ? null : _export,
+                    onPressed: _exporting || _importing ? null : _export,
                     icon: const Icon(Icons.download_outlined),
                     label: Text.rich(
                       CampusTypography.recordText(
@@ -179,9 +257,55 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
                 ],
               ),
             ),
+            const SizedBox(height: 14),
+            panel(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    copy.choose('بازیابی اطلاعات', 'Data restore'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    onPressed: _exporting || _importing ? null : _import,
+                    iconAlignment: copy.persian
+                        ? IconAlignment.end
+                        : IconAlignment.start,
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: dark
+                          ? colors.surface
+                          : theme.scaffoldBackgroundColor,
+                      foregroundColor: colors.onSurface,
+                      side: BorderSide(color: colors.outlineVariant),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    icon: Icon(Icons.book_outlined, color: colors.primary),
+                    label: Text.rich(
+                      CampusTypography.recordText(
+                        copy.choose('انتخاب فایل JSON', 'Select JSON file'),
+                      ),
+                    ),
+                  ),
+                  if (_importing && ModalRoute.isCurrentOf(context) == true)
+                    const LinearProgressIndicator(),
+                  if (_restoreFeedback case final feedback?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: Semantics(liveRegion: true, child: Text(feedback)),
+                    ),
+                ],
+              ),
+              fill: dark ? const Color(0xff1f2937) : null,
+            ),
           ],
         ),
       ),
     );
+    return PopScope(canPop: !_importing, child: scaffold);
   }
 }
