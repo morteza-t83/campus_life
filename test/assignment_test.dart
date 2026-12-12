@@ -8,6 +8,8 @@ import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   test('progress and completion remain independent across deadlines', () {
     final deadline = DateTime.utc(2026, 12, 10, 12);
@@ -188,6 +190,13 @@ void main() {
     final item = store.assignment(assignment.id).items.single;
     expect(item.title, 'Question 1');
     final checkbox = find.byKey(ValueKey('assignment-item-${item.id}'));
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('Question checklist (0 of 1)'), findsOneWidget);
+    expect(
+      find.descendant(of: checkbox, matching: find.byIcon(Icons.close)),
+      findsOneWidget,
+    );
     await tapAndPersist(
       checkbox,
       () => store.assignment(assignment.id).progress == 1,
@@ -195,8 +204,20 @@ void main() {
     expect(find.byKey(const ValueKey('defer-assignment')), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('defer-assignment')));
     await tester.pumpAndSettle();
+    expect(find.text('Question checklist (1 of 1)'), findsOneWidget);
+    expect(
+      find.descendant(of: checkbox, matching: find.byIcon(Icons.task_alt)),
+      findsOneWidget,
+    );
     expect(store.assignment(assignment.id).progress, 1);
     expect(store.assignment(assignment.id).isCompleted, false);
+    await pumpUntil(
+      tester,
+      () => tester.widget<ListTile>(summary).onTap != null,
+      reason: 'Deferring completion unlocks the Assignment row.',
+    );
+    await tester.tap(summary);
+    await tester.pumpAndSettle();
     await tester.ensureVisible(
       find.byKey(const ValueKey('toggle-assignment-completion')),
     );

@@ -6,9 +6,11 @@ import '../../localization/assessment_copy.dart';
 import '../../forms/project_form.dart';
 import '../../forms/assignment_form.dart';
 import '../../localization/assignment_copy.dart';
+import 'assignment_checklist.dart';
 import 'assignment_details.dart';
 import '../../localization/course_copy.dart';
 import '../../localization/project_copy.dart';
+import '../../models/assignment.dart';
 import '../../models/course.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
@@ -33,6 +35,32 @@ class CourseDetails extends StatefulWidget {
 
 class _CourseDetailsState extends State<CourseDetails> {
   int _tab = 0;
+  bool _savingChecklist = false;
+
+  Future<void> _toggleQuestion(Assignment assignment, int index) async {
+    if (_savingChecklist) return;
+    setState(() => _savingChecklist = true);
+    try {
+      await toggleAssignmentItem(
+        context,
+        assignment: assignment,
+        index: index,
+        copy: AssignmentCopy(widget.copy.persian),
+        save: (updated) async {
+          await widget.store.saveAssignment(updated);
+          if (mounted) setState(() {});
+        },
+      );
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(widget.copy.saveError)));
+      }
+    } finally {
+      if (mounted) setState(() => _savingChecklist = false);
+    }
+  }
+
   bool get editable => widget.store.canEditCourse(widget.courseId);
   ProjectCopy get projectCopy => ProjectCopy(widget.copy.persian);
 
@@ -253,24 +281,26 @@ class _CourseDetailsState extends State<CourseDetails> {
       if (editable)
         FilledButton.icon(
           key: const ValueKey('add-assignment'),
-          onPressed: () async {
-            await Navigator.push<void>(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AssignmentForm(
-                  store: widget.store,
-                  courseId: course.id,
-                  copy: assignmentCopy,
-                ),
-              ),
-            );
-            if (mounted) setState(() {});
-          },
+          onPressed: _savingChecklist
+              ? null
+              : () async {
+                  await Navigator.push<void>(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => AssignmentForm(
+                        store: widget.store,
+                        courseId: course.id,
+                        copy: assignmentCopy,
+                      ),
+                    ),
+                  );
+                  if (mounted) setState(() {});
+                },
           icon: const Icon(Icons.add),
           label: Text(assignmentCopy.addAssignment),
         ),
       if (assignments.isEmpty) Text(copy.noActivities),
-      for (final assignment in assignments)
+      for (final assignment in assignments) ...[
         Material(
           color: Colors.transparent,
           child: ListTile(
@@ -280,21 +310,33 @@ class _CourseDetailsState extends State<CourseDetails> {
               '${assignmentCopy.statusLabel(assignment.statusAt(DateTime.now()))} · ${assignmentCopy.number((assignment.progress * 100).round())}%'
               '\n${assignmentCopy.deadlineDateTime(assignment.effectiveDeadline)}',
             ),
-            onTap: () async {
-              await Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AssignmentDetails(
-                    store: widget.store,
-                    assignmentId: assignment.id,
-                    copy: assignmentCopy,
-                  ),
-                ),
-              );
-              if (mounted) setState(() {});
-            },
+            onTap: _savingChecklist
+                ? null
+                : () async {
+                    await Navigator.push<void>(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => AssignmentDetails(
+                          store: widget.store,
+                          assignmentId: assignment.id,
+                          copy: assignmentCopy,
+                        ),
+                      ),
+                    );
+                    if (mounted) setState(() {});
+                  },
           ),
         ),
+        if (assignment.items.isNotEmpty)
+          AssignmentChecklist(
+            key: ValueKey(assignment.id),
+            assignment: assignment,
+            copy: assignmentCopy,
+            onToggle: editable && !_savingChecklist
+                ? (index) => _toggleQuestion(assignment, index)
+                : null,
+          ),
+      ],
     ];
   }
 
