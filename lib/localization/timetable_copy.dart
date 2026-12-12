@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import 'semester_copy.dart';
 
+String timetableConflictWarning(SemesterCopy copy) => copy.choose(
+  'این جلسه با جلسه‌ای دیگر هم‌پوشانی دارد. همچنان می‌توانید آن را ذخیره کنید.',
+  'This session overlaps another session. You can still save it.',
+);
+
 String timetableDay(SemesterCopy copy, int day, {bool short = false}) {
   const persian = [
     'دوشنبه',

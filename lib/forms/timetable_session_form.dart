@@ -122,6 +122,12 @@ class _TimetableSessionFormState extends State<TimetableSessionForm> {
         !widget.store.canEditCourse(widget.session!.courseId)) {
       return ArchivedCourseNotice(persian: widget.copy.persian);
     }
+    final hasConflict = widget.store.hasTimetableConflict(
+      weekday: _weekday,
+      startMinute: _start,
+      endMinute: _end,
+      editingSessionId: widget.session?.id,
+    );
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -205,6 +211,15 @@ class _TimetableSessionFormState extends State<TimetableSessionForm> {
               Text(
                 error,
                 style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            if (hasConflict)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.warning_amber_rounded),
+                title: Semantics(
+                  liveRegion: true,
+                  child: Text(timetableConflictWarning(copy)),
+                ),
               ),
             FilledButton(
               onPressed: _saving ? null : _save,

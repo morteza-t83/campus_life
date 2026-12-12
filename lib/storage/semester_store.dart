@@ -140,6 +140,24 @@ class SemesterStore {
 
   List<TimetableSession> get timetableSessions => _readTimetableSessions(_data);
 
+  bool hasTimetableConflict({
+    required int weekday,
+    required int startMinute,
+    required int endMinute,
+    String? editingSessionId,
+  }) {
+    if (startMinute >= endMinute) return false;
+    final activeCourseIds = activeCourses.map((course) => course.id).toSet();
+    return timetableSessions.any(
+      (session) =>
+          session.id != editingSessionId &&
+          activeCourseIds.contains(session.courseId) &&
+          session.weekday == weekday &&
+          startMinute < session.endMinute &&
+          session.startMinute < endMinute,
+    );
+  }
+
   Future<void> saveTimetableSession(TimetableSession session) async {
     final owners = activeCourses.map((course) => course.id).toSet();
     final updated = [...timetableSessions];
