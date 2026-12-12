@@ -61,3 +61,11 @@ Native interactive playback, timing, scrolling, gestures and runtime mutations w
 ## Validation
 
 `verify.ps1`: 34 PNGs, each 412 × 892; 112 prototype actions, zero dangling destinations. All 34 images visually reviewed in paired-theme contact sheets at original pixel scale, with a separate full-frame Timetable inspection. Reference links and Git whitespace checked. No application code changed, so Flutter tests, analyzer and APK build are not applicable to this preparation ticket.
+
+## Home, Profile, and Notifications fidelity follow-up
+
+The follow-up compared all eight relevant frames with host captures using the bundled fonts. It reviewed the Persian and English layouts in light and dark themes at 412dp and checked for layout exceptions at 320, 360, 393, and 412dp. FigCraft supplies Persian Profile and Notifications frames, which also guided their English layouts.
+
+- Home uses the frame's header, summary cards, timetable card, deadline progress, and assessment accent. Summary values, the nearest deadline, upcoming items, and creation shortcuts follow the approved live dashboard requirements.
+- Profile uses the identity card and compact settings rows. Profile editing, week start, and Notifications remain accessible. The App Lock row opens the existing PIN and biometric setup, where the student enables locking.
+- Notifications follows the frame's direction, icon circles, and timing placement. The cards use live reminder sources and retain timing and device-permission controls.

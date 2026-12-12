@@ -11,6 +11,7 @@ import '../reminders/reminder_scheduler.dart';
 import '../storage/semester_store.dart';
 import '../app/pin_lock.dart';
 import '../widgets/surface_panel.dart';
+import '../widgets/record_text.dart';
 import 'activity_route.dart';
 import 'profile/profile_settings.dart';
 import 'notifications_screen.dart';
@@ -223,14 +224,12 @@ class _AppShellState extends State<AppShell> {
     final semester = widget.store.activeSemester;
     final courseCopy = CourseCopy(copy.persian);
     final showingProfile = _destination == 4;
+    final showingHome = _destination == 0;
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final profileName = widget.store.profile.name.trim();
     final List<Widget> children = switch (_destination) {
       0 => <Widget>[
-        Text(
-          copy.date(widget.now()),
-          key: const ValueKey('current-date'),
-          style: Theme.of(context).textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 16),
         if (semester == null)
           SurfacePanel(
             children: [
@@ -244,8 +243,15 @@ class _AppShellState extends State<AppShell> {
               const SizedBox(height: 12),
               FilledButton(onPressed: _semester, child: Text(copy.add)),
             ],
-          )
-        else
+          ),
+        Dashboard(
+          store: widget.store,
+          copy: copy,
+          now: widget.now(),
+          onEvent: _event,
+          onTimetable: () => setState(() => _destination = 1),
+        ),
+        if (semester != null)
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: Text(semester.title),
@@ -258,13 +264,6 @@ class _AppShellState extends State<AppShell> {
               child: Text(copy.heading),
             ),
           ),
-        Dashboard(
-          store: widget.store,
-          copy: copy,
-          now: widget.now(),
-          onEvent: _event,
-          onTimetable: () => setState(() => _destination = 1),
-        ),
       ],
       1 => [
         if (semester == null)
@@ -314,7 +313,11 @@ class _AppShellState extends State<AppShell> {
               IconButton(
                 tooltip: copy.choose('اعلان‌ها', 'Notifications'),
                 onPressed: _notifications,
-                icon: const Icon(Icons.notifications_none),
+                style: IconButton.styleFrom(
+                  backgroundColor: theme.scaffoldBackgroundColor,
+                  foregroundColor: colors.primary,
+                ),
+                icon: const Icon(Icons.notifications_none_rounded),
               ),
             if (_destination == 2)
               IconButton(
@@ -326,7 +329,43 @@ class _AppShellState extends State<AppShell> {
           ],
           centerTitle: _destination == 2 ? false : null,
           toolbarHeight: _destination == 2 ? 72 : null,
-          title: _destination == 2
+          title: showingHome || showingProfile
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    RecordText(
+                      showingProfile
+                          ? copy.choose('پروفایل دانشجویی', 'Student account')
+                          : profileName.isEmpty
+                          ? copy.choose('سلام', 'Welcome')
+                          : copy.choose(
+                              'سلام، $profileName',
+                              'Welcome, $profileName',
+                            ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    RecordText(
+                      showingProfile
+                          ? copy.choose(
+                              'حساب کاربری و تنظیمات',
+                              'Account and settings',
+                            )
+                          : [
+                              copy.date(widget.now()),
+                              if (semester != null) semester.title,
+                            ].join(' • '),
+                      key: showingHome ? const ValueKey('current-date') : null,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                )
+              : _destination == 2
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
