@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
 
+import '../models/activity.dart';
+import 'activity_route.dart';
+
 import '../forms/timetable_session_form.dart';
-import '../localization/assessment_copy.dart';
-import '../localization/assignment_copy.dart';
 import '../localization/course_copy.dart';
-import '../localization/event_copy.dart';
 import '../localization/project_copy.dart';
 import '../localization/semester_copy.dart';
 import '../localization/timetable_copy.dart';
 import '../media/poster_picker.dart';
 import '../storage/semester_store.dart';
-import 'courses/assessment_details.dart';
-import 'courses/assignment_details.dart';
 import 'courses/course_details.dart';
 import 'courses/project_details.dart';
-import 'event_screen.dart';
 
 enum _Category {
   assignment('تمرین', 'Assignment'),
@@ -100,10 +97,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           subtitle:
               '${course.title} • ${copy.date(item.effectiveDeadline.toLocal())}',
           keywords: item.description,
-          destination: (_) => AssignmentDetails(
+          destination: (_) => activityDetails(
             store: store,
-            copy: AssignmentCopy(persian),
-            assignmentId: item.id,
+            copy: copy,
+            type: ActivityType.assignment,
+            id: item.id,
           ),
         );
       }
@@ -126,11 +124,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
             subtitle:
                 '${project.title} • ${course.title} • ${copy.date(phase.deadline)}',
             keywords: phase.description,
-            destination: (_) => ProjectPhaseDetails(
+            destination: (_) => activityDetails(
               store: store,
-              copy: ProjectCopy(persian),
+              copy: copy,
+              type: ActivityType.phase,
               projectId: project.id,
-              phaseId: phase.id,
+              id: phase.id,
             ),
           );
         }
@@ -141,10 +140,11 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
           title: item.title,
           subtitle: '${course.title} • ${copy.date(item.scheduledAt)}',
           keywords: '${item.topics} ${item.location}',
-          destination: (_) => AssessmentDetails(
+          destination: (_) => activityDetails(
             store: store,
-            copy: AssessmentCopy(persian),
-            assessmentId: item.id,
+            copy: copy,
+            type: ActivityType.assessment,
+            id: item.id,
           ),
         );
       }
@@ -175,11 +175,12 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
         title: event.title,
         subtitle: copy.date(event.dateTime.toLocal()),
         keywords: '${event.description} ${event.location} ${event.organizer}',
-        destination: (_) => EventScreen(
+        destination: (_) => activityDetails(
           store: store,
-          copy: EventCopy(persian),
-          picker: widget.picker,
-          eventId: event.id,
+          copy: copy,
+          type: ActivityType.event,
+          eventPicker: widget.picker,
+          id: event.id,
         ),
       );
     }

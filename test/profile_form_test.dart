@@ -1,24 +1,14 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:campus_life/forms/profile_form.dart';
 import 'package:campus_life/localization/semester_copy.dart';
-import 'package:campus_life/media/poster_picker.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:campus_life/theme/campus_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class FakePicker implements PosterPicker {
-  Uint8List? bytes;
-  bool fails = false;
-  @override
-  Future<Uint8List?> pick() async {
-    if (fails) throw StateError('selection failed');
-    return bytes;
-  }
-}
+import 'support/fake_poster_picker.dart';
 
 void main() {
   for (final persian in [false, true]) {
@@ -40,7 +30,7 @@ void main() {
             final store = (await tester.runAsync(
               () => SemesterStore.open(file),
             ))!;
-            final picker = FakePicker();
+            final picker = FakePosterPicker();
             final copy = SemesterCopy(persian);
             Future<void> open() async {
               await tester.pumpWidget(

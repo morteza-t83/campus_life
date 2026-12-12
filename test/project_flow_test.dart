@@ -13,6 +13,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   late Directory directory;
   late File file;
@@ -45,17 +47,12 @@ void main() {
     await tester.ensureVisible(button);
     await tester.runAsync(() => tester.tap(button));
     await tester.pump();
-    for (
-      var attempt = 0;
-      attempt < 200 && button.evaluate().isNotEmpty;
-      attempt++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 20));
-    }
-    expect(button, findsNothing);
+    await pumpUntil(
+      tester,
+      () => button.evaluate().isEmpty,
+      reason: 'Save did not finish for $button',
+      frame: const Duration(milliseconds: 20),
+    );
     await tester.pumpAndSettle();
   }
 

@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   late Directory directory;
   late File file;
@@ -57,18 +59,13 @@ void main() {
       await tester.tap(button);
     });
     await tester.pump();
-    for (
-      var attempt = 0;
-      attempt < 200 &&
-          button.evaluate().isNotEmpty &&
-          tester.widget<FilledButton>(button).onPressed == null;
-      attempt++
-    ) {
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
-      );
-      await tester.pump(const Duration(milliseconds: 50));
-    }
+    await pumpUntil(
+      tester,
+      () =>
+          button.evaluate().isEmpty ||
+          tester.widget<FilledButton>(button).onPressed != null,
+      reason: 'Save did not finish for $button',
+    );
     await tester.pumpAndSettle();
   }
 

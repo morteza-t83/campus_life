@@ -45,8 +45,8 @@ class _AssignmentFormState extends State<AssignmentForm> {
     ),
   );
   late final _deadlineTime = TextEditingController(
-    text: widget.copy.number(
-      '${(widget.assignment?.deadline.toLocal().hour ?? 23).toString().padLeft(2, '0')}:${(widget.assignment?.deadline.toLocal().minute ?? 59).toString().padLeft(2, '0')}',
+    text: widget.copy.clock(
+      widget.assignment?.deadline.toLocal() ?? DateTime(2000, 1, 1, 23, 59),
     ),
   );
   late final List<AssignmentItem> _items = [...?widget.assignment?.items];
@@ -74,11 +74,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
     try {
       final definitionDate = widget.copy.parseDate(_definitionDate.text)!;
       final date = widget.copy.parseDate(_deadlineDate.text)!;
-      final time = widget.copy
-          .normalizeDigits(_deadlineTime.text)
-          .split(':')
-          .map(int.parse)
-          .toList();
+      final (hour, minute) = widget.copy.parseTime(_deadlineTime.text)!;
       final questionCount = int.parse(
         widget.copy.normalizeDigits(_questions.text.trim()),
       );
@@ -104,7 +100,7 @@ class _AssignmentFormState extends State<AssignmentForm> {
           ),
           deadline:
               (_hasExtensions ? widget.assignment?.deadline : null) ??
-              DateTime(date.year, date.month, date.day, time[0], time[1]),
+              DateTime(date.year, date.month, date.day, hour, minute),
           extensions: widget.assignment?.extensions ?? const [],
           questionCount: questionCount,
           items: items,
@@ -222,14 +218,9 @@ class _AssignmentFormState extends State<AssignmentForm> {
                         hintText: 'HH:mm',
                       ),
                       validator: (value) {
-                        final normalized = widget.copy.normalizeDigits(
-                          value ?? '',
-                        );
-                        final match = RegExp(r'^(\d{1,2}):(\d{2})$')
-                            .firstMatch(normalized);
-                        if (match == null ||
-                            int.parse(match[1]!) > 23 ||
-                            int.parse(match[2]!) > 59) {
+                        final input = value ?? '';
+                        if (input != input.trim() ||
+                            widget.copy.parseTime(input) == null) {
                           return widget.copy.invalidTime;
                         }
                         return null;

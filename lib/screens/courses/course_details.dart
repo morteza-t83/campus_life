@@ -9,9 +9,11 @@ import '../../localization/assignment_copy.dart';
 import 'assignment_details.dart';
 import '../../localization/course_copy.dart';
 import '../../localization/project_copy.dart';
+import '../../models/course.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
 import 'assessment_details.dart';
+import 'course_project_tab.dart';
 import 'project_details.dart';
 
 class CourseDetails extends StatefulWidget {
@@ -66,9 +68,6 @@ class _CourseDetailsState extends State<CourseDetails> {
   Widget build(BuildContext context) {
     final course = widget.store.course(widget.courseId);
     final copy = widget.copy;
-    final assignmentCopy = AssignmentCopy(copy.persian);
-    final assignments = widget.store.assignmentsFor(course.id);
-    final projects = widget.store.projectsForCourse(course.id);
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
@@ -169,186 +168,22 @@ class _CourseDetailsState extends State<CourseDetails> {
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(color: colors.outlineVariant),
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: _tab == 3
-                        ? _assessmentTab(context)
-                        : _tab == 0
-                        ? [
-                            Text(
-                              copy.courseInfo,
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              course.code,
-                              style: const TextStyle(fontFamily: 'Inter'),
-                            ),
-                            RecordText(course.instructor),
-                            Text(
-                              '${copy.number(course.credits)} ${copy.credits}',
-                            ),
-                            if (course.defaultRoom.isNotEmpty)
-                              RecordText(course.defaultRoom),
-                            const SizedBox(height: 12),
-                            Text(
-                              '${copy.choose('تاریخ ایجاد', 'Created')}: ${copy.date(course.createdAt.toLocal())}',
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              assignments.isEmpty &&
-                                      projects.isEmpty &&
-                                      widget.store
-                                          .assessmentsFor(course.id)
-                                          .isEmpty
-                                  ? copy.noActivities
-                                  : [
-                                      if (assignments.isNotEmpty)
-                                        assignmentCopy.assignmentSummary(
-                                          assignments
-                                              .where((a) => !a.isCompleted)
-                                              .length,
-                                          assignments.length,
-                                        ),
-                                      if (projects.isNotEmpty)
-                                        projectCopy.projectCount(
-                                          projects.length,
-                                        ),
-                                      if (widget.store
-                                          .assessmentsFor(course.id)
-                                          .isNotEmpty)
-                                        '${copy.tabs[3]}: ${copy.number(widget.store.assessmentsFor(course.id).length)}',
-                                    ].join(' · '),
-                            ),
-                            if (assignments.isEmpty &&
-                                projects.isEmpty &&
-                                widget.store.assessmentsFor(course.id).isEmpty)
-                              Text(copy.activityHelp),
-                            if (widget.store
-                                .assessmentsFor(course.id)
-                                .isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              for (final assessment
-                                  in widget.store.assessmentsFor(course.id))
-                                ListTile(
-                                  title: RecordText(assessment.title),
-                                  subtitle: Text(
-                                    '${copy.date(assessment.scheduledAt)} · '
-                                    '${AssessmentCopy(copy.persian).clock(assessment.scheduledAt)} · '
-                                    '${copy.number(assessment.preparation)}% · '
-                                    '${assessment.location}',
-                                  ),
-                                  contentPadding: EdgeInsets.zero,
-                                ),
-                            ],
-                          ]
-                        : _tab == 1
-                        ? [
-                            if (editable)
-                              FilledButton.icon(
-                                key: const ValueKey('add-assignment'),
-                                onPressed: () async {
-                                  await Navigator.push<void>(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AssignmentForm(
-                                        store: widget.store,
-                                        courseId: course.id,
-                                        copy: assignmentCopy,
-                                      ),
-                                    ),
-                                  );
-                                  if (mounted) setState(() {});
-                                },
-                                icon: const Icon(Icons.add),
-                                label: Text(assignmentCopy.addAssignment),
-                              ),
-                            if (assignments.isEmpty) Text(copy.noActivities),
-                            for (final assignment in assignments)
-                              Material(
-                                color: Colors.transparent,
-                                child: ListTile(
-                                  key: ValueKey('assignment-${assignment.id}'),
-                                  title: RecordText(assignment.title),
-                                  subtitle: Text(
-                                    '${assignmentCopy.status(assignment.statusAt(DateTime.now()).name)} · ${assignmentCopy.number((assignment.progress * 100).round())}%'
-                                    '\n${assignmentCopy.deadlineDateTime(assignment.effectiveDeadline)}',
-                                  ),
-                                  onTap: () async {
-                                    await Navigator.push<void>(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => AssignmentDetails(
-                                          store: widget.store,
-                                          assignmentId: assignment.id,
-                                          copy: assignmentCopy,
-                                        ),
-                                      ),
-                                    );
-                                    if (mounted) setState(() {});
-                                  },
-                                ),
-                              ),
-                          ]
-                        : _tab == 2
-                        ? [
-                            Text(
-                              projectCopy.projects,
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 12),
-                            if (widget.store
-                                .projectsForCourse(course.id)
-                                .isEmpty)
-                              Text(projectCopy.noProjects),
-                            for (final project
-                                in widget.store.projectsForCourse(course.id))
-                              Card(
-                                child: ListTile(
-                                  key: ValueKey('project-${project.id}'),
-                                  title: RecordText(project.title),
-                                  subtitle: Text(
-                                    '${projectCopy.progress(project.checkedCount, project.taskCount)} · ${projectCopy.number(project.phases.length)} ${projectCopy.phases}',
-                                  ),
-                                  trailing: const Icon(Icons.chevron_right),
-                                  onTap: () => _openProject(project.id),
-                                ),
-                              ),
-                            const SizedBox(height: 12),
-                            if (editable)
-                              FilledButton.icon(
-                                key: const ValueKey('add-project'),
-                                onPressed: _addProject,
-                                icon: const Icon(Icons.add),
-                                label: Text(projectCopy.addProject),
-                              ),
-                          ]
-                        : [
-                            Icon(
-                              [
-                                Icons.info_outline,
-                                Icons.checklist,
-                                Icons.folder_outlined,
-                                Icons.school_outlined,
-                              ][_tab],
-                              size: 40,
-                              color: colors.primary,
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              copy.noActivities,
-                              style: Theme.of(context).textTheme.headlineMedium,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(copy.activityHelp),
-                            const SizedBox(height: 12),
-                            Text(copy.activityPending),
-                            TextButton(
-                              onPressed: () => setState(() => _tab = 0),
-                              child: Text(copy.courseInfo),
-                            ),
-                          ],
-                  ),
+                  child: _tab == 2
+                      ? CourseProjectTab(
+                          projects: widget.store.projectsForCourse(course.id),
+                          projectCopy: projectCopy,
+                          editable: editable,
+                          onOpenProject: _openProject,
+                          onAddProject: _addProject,
+                        )
+                      : Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: switch (_tab) {
+                            0 => _overview(context, course),
+                            1 => _assignmentTab(context, course),
+                            _ => _assessmentTab(context),
+                          },
+                        ),
                 ),
               ],
             ),
@@ -356,6 +191,111 @@ class _CourseDetailsState extends State<CourseDetails> {
         ),
       ),
     );
+  }
+
+  List<Widget> _overview(BuildContext context, Course course) {
+    final copy = widget.copy;
+    final assignmentCopy = AssignmentCopy(copy.persian);
+    final assignments = widget.store.assignmentsFor(course.id);
+    final projects = widget.store.projectsForCourse(course.id);
+    final assessments = widget.store.assessmentsFor(course.id);
+    return [
+      Text(copy.courseInfo, style: Theme.of(context).textTheme.headlineMedium),
+      const SizedBox(height: 16),
+      Text(course.code, style: const TextStyle(fontFamily: 'Inter')),
+      RecordText(course.instructor),
+      Text('${copy.number(course.credits)} ${copy.credits}'),
+      if (course.defaultRoom.isNotEmpty) RecordText(course.defaultRoom),
+      const SizedBox(height: 12),
+      Text(
+        '${copy.choose('تاریخ ایجاد', 'Created')}: ${copy.date(course.createdAt.toLocal())}',
+      ),
+      const SizedBox(height: 16),
+      Text(
+        assignments.isEmpty && projects.isEmpty && assessments.isEmpty
+            ? copy.noActivities
+            : [
+                if (assignments.isNotEmpty)
+                  assignmentCopy.assignmentSummary(
+                    assignments.where((a) => !a.isCompleted).length,
+                    assignments.length,
+                  ),
+                if (projects.isNotEmpty)
+                  projectCopy.projectCount(projects.length),
+                if (assessments.isNotEmpty)
+                  '${copy.tabs[3]}: ${copy.number(assessments.length)}',
+              ].join(' · '),
+      ),
+      if (assignments.isEmpty && projects.isEmpty && assessments.isEmpty)
+        Text(copy.activityHelp),
+      if (assessments.isNotEmpty) ...[
+        const SizedBox(height: 12),
+        for (final assessment in assessments)
+          ListTile(
+            title: RecordText(assessment.title),
+            subtitle: Text(
+              '${copy.date(assessment.scheduledAt)} · '
+              '${AssessmentCopy(copy.persian).clock(assessment.scheduledAt)} · '
+              '${copy.number(assessment.preparation)}% · '
+              '${assessment.location}',
+            ),
+            contentPadding: EdgeInsets.zero,
+          ),
+      ],
+    ];
+  }
+
+  List<Widget> _assignmentTab(BuildContext context, Course course) {
+    final copy = widget.copy;
+    final assignmentCopy = AssignmentCopy(copy.persian);
+    final assignments = widget.store.assignmentsFor(course.id);
+    return [
+      if (editable)
+        FilledButton.icon(
+          key: const ValueKey('add-assignment'),
+          onPressed: () async {
+            await Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) => AssignmentForm(
+                  store: widget.store,
+                  courseId: course.id,
+                  copy: assignmentCopy,
+                ),
+              ),
+            );
+            if (mounted) setState(() {});
+          },
+          icon: const Icon(Icons.add),
+          label: Text(assignmentCopy.addAssignment),
+        ),
+      if (assignments.isEmpty) Text(copy.noActivities),
+      for (final assignment in assignments)
+        Material(
+          color: Colors.transparent,
+          child: ListTile(
+            key: ValueKey('assignment-${assignment.id}'),
+            title: RecordText(assignment.title),
+            subtitle: Text(
+              '${assignmentCopy.statusLabel(assignment.statusAt(DateTime.now()))} · ${assignmentCopy.number((assignment.progress * 100).round())}%'
+              '\n${assignmentCopy.deadlineDateTime(assignment.effectiveDeadline)}',
+            ),
+            onTap: () async {
+              await Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => AssignmentDetails(
+                    store: widget.store,
+                    assignmentId: assignment.id,
+                    copy: assignmentCopy,
+                  ),
+                ),
+              );
+              if (mounted) setState(() {});
+            },
+          ),
+        ),
+    ];
   }
 
   List<Widget> _assessmentTab(BuildContext context) {
