@@ -338,7 +338,7 @@ class _ProfileSettingsState extends State<ProfileSettings> {
       _settingsPanel(
         ListTile(
           dense: true,
-          leading: Icon(Icons.storage_outlined, color: colors.primary),
+          leading: Icon(Icons.storage_outlined, color: colors.secondary),
           title: Text(copy.dataManagement),
           trailing: _settingValue(
             copy.choose('پشتیبان و بازیابی', 'Backup and restore'),

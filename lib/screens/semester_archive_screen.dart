@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/route_header.dart';
+import '../widgets/surface_panel.dart';
+
 import '../localization/course_copy.dart';
 import '../models/semester.dart';
 import '../localization/timetable_copy.dart';
@@ -28,19 +31,32 @@ class SemesterArchiveScreen extends StatelessWidget {
       (session) => courseById.containsKey(session.courseId),
     );
     return Scaffold(
-      appBar: AppBar(title: RecordText(semester.title)),
+      appBar: AppBar(
+        leading: routeBackButton(context),
+        title: RecordText(semester.title),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
-            Text(copy.range(semester), textDirection: TextDirection.ltr),
+            SurfacePanel(
+              children: [
+                Text(
+                  copy.range(semester),
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
+              ],
+            ),
             if (courses.isEmpty) Text(copy.noCourses),
             for (final course in courses)
               Card(
                 child: ListTile(
                   title: RecordText(course.title),
                   subtitle: RecordText(course.instructor),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 16,
+                  ),
                   onTap: () => Navigator.of(context).push<void>(
                     MaterialPageRoute(
                       builder: (_) => CourseDetails(
@@ -63,7 +79,17 @@ class SemesterArchiveScreen extends StatelessWidget {
                     '${timetableClock(context, session.startMinute)} – '
                     '${timetableClock(context, session.endMinute)}',
                   ),
-                  trailing: RecordText(session.room),
+                  isThreeLine: session.room.isNotEmpty,
+                  trailing: session.room.isEmpty
+                      ? null
+                      : ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 96),
+                          child: RecordText(
+                            session.room,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                 ),
             ],
           ],

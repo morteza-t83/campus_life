@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/route_header.dart';
+import '../../widgets/surface_panel.dart';
+
 import '../../forms/assignment_form.dart';
 import '../../forms/deadline_extension_sheet.dart';
 import '../../localization/assignment_copy.dart';
@@ -42,6 +45,7 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
     final copy = widget.copy;
     return Scaffold(
       appBar: AppBar(
+        leading: routeBackButton(context),
         title: RecordText(assignment.title),
         actions: [
           IconButton(
@@ -74,33 +78,33 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  copy.statusLabel(assignment.statusAt(DateTime.now())),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text('${copy.number((assignment.progress * 100).round())}%'),
-                LinearProgressIndicator(value: assignment.progress),
-                const SizedBox(height: 16),
-                RecordText(assignment.description),
-                Text(
-                  '${copy.deadlineLabel} · ${copy.deadlineDateTime(assignment.effectiveDeadline)}',
+                SurfacePanel(
+                  children: [
+                    Text(
+                      copy.statusLabel(assignment.statusAt(DateTime.now())),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      '${copy.number((assignment.progress * 100).round())}%',
+                    ),
+                    LinearProgressIndicator(value: assignment.progress),
+                    const SizedBox(height: 16),
+                    RecordText(assignment.description),
+                    Text(
+                      '${copy.deadlineLabel} · ${copy.deadlineDateTime(assignment.effectiveDeadline)}',
+                    ),
+                  ],
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('extend-deadline'),
                   onPressed: readOnly || _saving
                       ? null
                       : () async {
-                          await showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            showDragHandle: true,
-                            enableDrag: false,
-                            isDismissible: false,
-                            builder: (_) => DeadlineExtensionSheet(
-                              assignment: assignment,
-                              copy: copy,
-                              save: widget.store.saveAssignment,
-                            ),
+                          await openDeadlineExtension(
+                            context,
+                            assignment,
+                            copy,
+                            widget.store.saveAssignment,
                           );
                           if (mounted) setState(() {});
                         },

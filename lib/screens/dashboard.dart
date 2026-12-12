@@ -203,7 +203,13 @@ class _DashboardState extends State<Dashboard> {
                     ),
                   ),
                   if (item.highlighted && item.status != null)
-                    _badge(item.status!, palette.accent, palette.fill)
+                    _badge(
+                      item.status!,
+                      theme.brightness == Brightness.dark
+                          ? palette.accent
+                          : const Color(0xff92400e),
+                      palette.fill,
+                    )
                   else if (item.progress == null)
                     Icon(
                       item.icon,

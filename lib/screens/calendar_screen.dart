@@ -97,12 +97,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
   Widget _surface({required Widget child, double radius = 16}) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.brightness == Brightness.dark
-          ? Color.alphaBlend(
-              colors.primary.withValues(alpha: 0.06),
-              colors.surface,
-            )
-          : colors.surface,
+      color: colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
         side: BorderSide(color: colors.outlineVariant),
@@ -220,7 +215,6 @@ class _CalendarScreenState extends State<CalendarScreen> {
     };
     return _surface(
       child: Container(
-        constraints: BoxConstraints(minHeight: _weekly ? 230 : 0),
         padding: const EdgeInsets.all(12),
         child: Column(
           children: [

@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'activity_date_field.dart';
+import 'activity_time_field.dart';
+
 import 'archived_course_notice.dart';
 
 import '../localization/assignment_copy.dart';
@@ -178,53 +181,28 @@ class _AssignmentFormState extends State<AssignmentForm> {
                             : null;
                       },
                     ),
-                    TextFormField(
-                      key: const ValueKey('assignment-definition-date'),
+                    ActivityDateField(
+                      fieldKey: const ValueKey('assignment-definition-date'),
                       controller: _definitionDate,
-                      textDirection: TextDirection.ltr,
-                      keyboardType: TextInputType.datetime,
-                      decoration: InputDecoration(
-                        labelText: widget.copy.definitionDate,
-                        hintText: widget.copy.dateHint,
-                      ),
-                      validator: (value) =>
-                          widget.copy.parseDate(value ?? '') == null
-                          ? widget.copy.invalidDate
-                          : null,
+                      copy: widget.copy,
+                      enabled: !_saving,
+                      label: widget.copy.definitionDate,
                     ),
-                    TextFormField(
-                      key: const ValueKey('assignment-deadline'),
+                    ActivityDateField(
+                      fieldKey: const ValueKey('assignment-deadline'),
                       controller: _deadlineDate,
+                      copy: widget.copy,
+                      enabled: !_saving,
                       readOnly: _hasExtensions,
-                      textDirection: TextDirection.ltr,
-                      keyboardType: TextInputType.datetime,
-                      decoration: InputDecoration(
-                        labelText: widget.copy.deadlineLabel,
-                        hintText: widget.copy.dateHint,
-                      ),
-                      validator: (value) =>
-                          widget.copy.parseDate(value ?? '') == null
-                          ? widget.copy.invalidDate
-                          : null,
+                      label: widget.copy.deadlineLabel,
                     ),
-                    TextFormField(
-                      key: const ValueKey('assignment-deadline-time'),
+                    ActivityTimeField(
+                      fieldKey: const ValueKey('assignment-deadline-time'),
                       controller: _deadlineTime,
+                      copy: widget.copy,
+                      enabled: !_saving,
                       readOnly: _hasExtensions,
-                      textDirection: TextDirection.ltr,
-                      keyboardType: TextInputType.datetime,
-                      decoration: InputDecoration(
-                        labelText: widget.copy.deadlineTime,
-                        hintText: 'HH:mm',
-                      ),
-                      validator: (value) {
-                        final input = value ?? '';
-                        if (input != input.trim() ||
-                            widget.copy.parseTime(input) == null) {
-                          return widget.copy.invalidTime;
-                        }
-                        return null;
-                      },
+                      label: widget.copy.deadlineTime,
                     ),
                     Text(
                       widget.copy.checklistLabel,

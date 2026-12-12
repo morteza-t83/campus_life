@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../localization/assignment_copy.dart';
 import '../../models/assignment.dart';
-import '../../widgets/record_text.dart';
+import '../../widgets/checklist_row.dart';
 
 class AssignmentChecklist extends StatelessWidget {
   const AssignmentChecklist({
@@ -21,9 +21,6 @@ class AssignmentChecklist extends StatelessWidget {
     final theme = Theme.of(context);
     final items = assignment.items;
     final checked = items.where((item) => item.checked).length;
-    final green = theme.brightness == Brightness.dark
-        ? const Color(0xff4ade80)
-        : const Color(0xff15803d);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -34,42 +31,11 @@ class AssignmentChecklist extends StatelessWidget {
           ),
         ),
         for (final (index, item) in items.indexed)
-          Semantics(
+          ChecklistRow(
+            key: ValueKey('assignment-item-${item.id}'),
+            title: item.title,
             checked: item.checked,
-            enabled: onToggle != null,
-            child: InkWell(
-              key: ValueKey('assignment-item-${item.id}'),
-              borderRadius: BorderRadius.circular(8),
-              onTap: onToggle == null ? null : () => onToggle!(index),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Row(
-                  children: [
-                    Icon(
-                      item.checked ? Icons.task_alt : Icons.close,
-                      size: 22,
-                      color: item.checked
-                          ? green
-                          : theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: RecordText(
-                          item.title,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: item.checked
-                                ? theme.colorScheme.onSurface
-                                : theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
+            onTap: onToggle == null ? null : () => onToggle!(index),
           ),
       ],
     );

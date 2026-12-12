@@ -126,7 +126,7 @@ class _CampusOnboardingState extends State<CampusOnboarding> {
       child: _StartupLayout(
         padding: EdgeInsets.fromLTRB(
           24,
-          _choosingPreferences ? 24 : 56,
+          _choosingPreferences ? 24 : 64,
           24,
           20,
         ),
@@ -323,9 +323,7 @@ class _CampusOnboardingState extends State<CampusOnboarding> {
     final preview = switch (mode) {
       ThemeMode.light => campusColors(Brightness.light),
       ThemeMode.dark => campusColors(Brightness.dark),
-      ThemeMode.system => campusColors(
-        MediaQuery.platformBrightnessOf(context),
-      ),
+      ThemeMode.system => theme.colorScheme,
     };
     return Expanded(
       child: _ChoiceTile(

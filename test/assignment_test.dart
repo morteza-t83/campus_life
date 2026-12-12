@@ -257,7 +257,13 @@ void main() {
     await tester.tap(find.byTooltip('Close'));
     await tester.pumpAndSettle();
     expect(store.assignment(assignment.id).extensions, isEmpty);
-    await tester.tap(extend);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    final inlineExtend = find.byKey(
+      ValueKey('extend-course-assignment-${assignment.id}'),
+    );
+    await tester.ensureVisible(inlineExtend);
+    await tester.tap(inlineExtend);
     await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('extension-date')),
@@ -275,6 +281,9 @@ void main() {
       save,
       () => store.assignment(assignment.id).extensions.isNotEmpty,
     );
+    await tester.ensureVisible(summary);
+    await tester.tap(summary);
+    await tester.pumpAndSettle();
     expect(find.text('Extension history'), findsOneWidget);
     expect(
       store.assignment(assignment.id).extensions.single.reason,

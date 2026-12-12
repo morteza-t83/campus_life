@@ -2,6 +2,8 @@ import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:campus_life/app/campus_life_app.dart';
+import 'package:campus_life/models/project.dart';
+import 'package:campus_life/models/timetable_session.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -97,6 +99,68 @@ void main() {
       picture.dispose();
     });
   }
+
+  testWidgets('Course filters combine with search and show scheduled days', (
+    tester,
+  ) async {
+    await tester.runAsync(() async {
+      final store = await SemesterStore.open(file);
+      final first = await store.saveCourse(
+        title: 'Algorithms',
+        code: 'A',
+        instructor: 'Ada',
+        credits: 3,
+        colorHex: '#2563EB',
+      );
+      final second = await store.saveCourse(
+        title: 'Networks',
+        code: 'N',
+        instructor: 'Grace',
+        credits: 3,
+        colorHex: '#0D9488',
+      );
+      await store.saveTimetableSession(
+        TimetableSession(
+          id: 'monday-class',
+          courseId: first.id,
+          weekday: DateTime.monday,
+          startMinute: 600,
+          endMinute: 660,
+          room: 'Lab',
+          weekly: true,
+        ),
+      );
+      await store.saveProject(
+        Project(
+          id: 'network-project',
+          courseId: second.id,
+          title: 'Routing',
+          phases: [],
+          createdAt: DateTime(2026, 12, 12),
+        ),
+      );
+    });
+    await openApp(tester);
+    final day = find.byKey(const ValueKey('course-weekday-filter'));
+    final projects = find.byKey(const ValueKey('course-project-filter'));
+    expect(find.textContaining('Mon 10:00'), findsOneWidget);
+    await tester.tap(day);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Monday'));
+    await tester.pumpAndSettle();
+    expect(find.text('Algorithms'), findsOneWidget);
+    expect(find.text('Networks'), findsNothing);
+    await tester.tap(projects);
+    await tester.pumpAndSettle();
+    expect(find.text('No matching Courses'), findsOneWidget);
+    await tester.tap(day);
+    await tester.pumpAndSettle();
+    expect(find.text('Networks'), findsOneWidget);
+    expect(find.text('Algorithms'), findsNothing);
+    await tester.enterText(find.byKey(const ValueKey('course-search')), 'alg');
+    await tester.pumpAndSettle();
+    expect(find.text('No matching Courses'), findsOneWidget);
+  });
 
   testWidgets('create Course, inspect original details, and reload', (
     tester,
@@ -465,6 +529,10 @@ void main() {
           await tester.tap(find.text(title));
           await tester.pumpAndSettle();
           expect(find.text('Room 21'), findsOneWidget);
+          expect(
+            find.byKey(const ValueKey('course-tab-3')).hitTestable(),
+            findsOneWidget,
+          );
           for (var tab = 1; tab < 3; tab++) {
             final target = find.byKey(ValueKey('course-tab-$tab'));
             await tester.ensureVisible(target);

@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/route_header.dart';
+import '../../widgets/checklist_row.dart';
+import '../../widgets/surface_panel.dart';
+
 import '../../forms/project_phase_form.dart';
 import '../../localization/project_copy.dart';
 import '../../models/project.dart';
@@ -87,6 +91,7 @@ class _ProjectPhaseDetailsState extends State<ProjectPhaseDetails> {
     final current = phase;
     return Scaffold(
       appBar: AppBar(
+        leading: routeBackButton(context),
         title: RecordText(
           current.title,
           maxLines: 2,
@@ -122,36 +127,43 @@ class _ProjectPhaseDetailsState extends State<ProjectPhaseDetails> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                if (current.description.isNotEmpty) ...[
-                  RecordText(current.description),
-                  const SizedBox(height: 16),
-                ],
-                Text(
-                  '${widget.copy.deadline}: ${widget.copy.date(current.deadline)}',
+                SurfacePanel(
+                  children: [
+                    if (current.description.isNotEmpty) ...[
+                      RecordText(current.description),
+                      const SizedBox(height: 16),
+                    ],
+                    Text(
+                      '${widget.copy.deadline}: ${widget.copy.date(current.deadline)}',
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      widget.copy.progress(
+                        current.checkedCount,
+                        current.tasks.length,
+                      ),
+                    ),
+                    LinearProgressIndicator(value: current.progress),
+                    const SizedBox(height: 20),
+                    Text(
+                      widget.copy.tasks,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    if (current.tasks.isEmpty) Text(widget.copy.noTasks),
+                    for (var index = 0; index < current.tasks.length; index++)
+                      ChecklistRow(
+                        key: ValueKey('phase-task-$index'),
+                        checked: current.tasks[index].isChecked,
+                        title: current.tasks[index].title,
+                        onTap: readOnly || _saving
+                            ? null
+                            : () => _check(
+                                index,
+                                !current.tasks[index].isChecked,
+                              ),
+                      ),
+                  ],
                 ),
-                const SizedBox(height: 16),
-                Text(
-                  widget.copy.progress(
-                    current.checkedCount,
-                    current.tasks.length,
-                  ),
-                ),
-                LinearProgressIndicator(value: current.progress),
-                const SizedBox(height: 20),
-                Text(
-                  widget.copy.tasks,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                if (current.tasks.isEmpty) Text(widget.copy.noTasks),
-                for (var index = 0; index < current.tasks.length; index++)
-                  CheckboxListTile(
-                    key: ValueKey('phase-task-$index'),
-                    value: current.tasks[index].isChecked,
-                    title: RecordText(current.tasks[index].title),
-                    onChanged: readOnly || _saving
-                        ? null
-                        : (value) => _check(index, value ?? false),
-                  ),
                 const SizedBox(height: 20),
                 FilledButton(
                   key: const ValueKey('toggle-phase-completion'),

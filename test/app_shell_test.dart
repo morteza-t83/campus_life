@@ -8,6 +8,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/pump_until.dart';
+
 void main() {
   late Directory directory;
   late File file;
@@ -138,18 +140,21 @@ void main() {
         tester.widget<Text>(find.text('English').last).style?.fontFamily,
         'Inter',
       );
-      await tester.tap(find.text('English').last);
-      for (
-        var attempt = 0;
-        attempt < 30 && store.settings['locale'] != 'en';
-        attempt++
-      ) {
-        await tester.pump(const Duration(milliseconds: 50));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      Future<void> changePreference(
+        Finder control,
+        String key,
+        Object value,
+      ) async {
+        await tester.runAsync(() => tester.tap(control));
+        await tester.pump();
+        await pumpUntil(
+          tester,
+          () => store.settings[key] == value,
+          reason: 'The selected $key preference was not saved.',
         );
       }
-      expect(store.settings['locale'], 'en');
+
+      await changePreference(find.text('English').last, 'locale', 'en');
       await tester.pumpAndSettle();
       expect(find.text('Appearance'), findsOneWidget);
       expect(
@@ -160,18 +165,11 @@ void main() {
         Directionality.of(tester.element(find.text('Appearance'))),
         TextDirection.ltr,
       );
-      await tester.tap(find.byKey(const ValueKey('theme-dark')));
-      for (
-        var attempt = 0;
-        attempt < 30 && store.settings['theme'] != 'dark';
-        attempt++
-      ) {
-        await tester.pump(const Duration(milliseconds: 50));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-      }
-      expect(store.settings['theme'], 'dark');
+      await changePreference(
+        find.byKey(const ValueKey('theme-dark')),
+        'theme',
+        'dark',
+      );
       await tester.pumpAndSettle();
       expect(
         Theme.of(tester.element(find.text('Appearance'))).brightness,
@@ -179,18 +177,7 @@ void main() {
       );
       await tester.tap(find.byType(DropdownButtonFormField<int>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Monday').last);
-      for (
-        var attempt = 0;
-        attempt < 30 && store.settings['weekStart'] != 1;
-        attempt++
-      ) {
-        await tester.pump(const Duration(milliseconds: 50));
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-      }
-      expect(store.settings['weekStart'], 1);
+      await changePreference(find.text('Monday').last, 'weekStart', 1);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       if (width == 412) {
