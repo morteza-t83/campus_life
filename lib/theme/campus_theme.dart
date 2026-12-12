@@ -14,6 +14,10 @@ ColorScheme campusColors(Brightness brightness) {
     primary: primary,
     onPrimary: dark ? const Color(0xff0f172a) : Colors.white,
     surface: surface,
+    surfaceContainerLow: dark ? const Color(0xff1f2937) : Colors.white,
+    secondary: dark ? const Color(0xff5eead4) : const Color(0xff0d9488),
+    error: dark ? const Color(0xfff87171) : const Color(0xffb91c1c),
+    onError: dark ? const Color(0xff280909) : Colors.white,
     onSurface: dark ? const Color(0xffe2e8f0) : const Color(0xff0f172a),
     onSurfaceVariant: dark ? const Color(0xff94a3b8) : const Color(0xff64748b),
     primaryContainer: dark ? const Color(0xff243b61) : const Color(0xffeff6ff),
@@ -49,6 +53,22 @@ ThemeData campusTheme(Locale locale, Brightness brightness) {
       titleTextStyle: CampusTypography.forLocale(locale).headlineMedium
           ?.copyWith(color: scheme.onSurface),
     ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: border),
+      ),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      modalBackgroundColor: surface,
+      surfaceTintColor: Colors.transparent,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+    ),
+    dividerTheme: DividerThemeData(color: border),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: surface,

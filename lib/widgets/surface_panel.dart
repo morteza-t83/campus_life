@@ -23,7 +23,7 @@ class SurfacePanel extends StatelessWidget {
     margin: margin,
     padding: padding,
     decoration: BoxDecoration(
-      color: color ?? Theme.of(context).colorScheme.surface,
+      color: color ?? Theme.of(context).colorScheme.surfaceContainerLow,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(
         color: borderColor ?? Theme.of(context).colorScheme.outlineVariant,

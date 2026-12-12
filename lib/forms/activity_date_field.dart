@@ -10,12 +10,20 @@ class ActivityDateField extends StatelessWidget {
     required this.controller,
     required this.copy,
     required this.enabled,
+    this.label,
+    this.readOnly = false,
+    this.helperText,
+    this.validator,
   });
 
   final Key fieldKey;
   final TextEditingController controller;
   final SemesterCopy copy;
   final bool enabled;
+  final String? label;
+  final bool readOnly;
+  final String? helperText;
+  final String? Function(String?)? validator;
 
   Future<void> _pickDate(BuildContext context) async {
     final date = await pickSemesterDate(
@@ -30,25 +38,28 @@ class ActivityDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final label = copy.choose('تاریخ', 'Date');
+    final label = this.label ?? copy.choose('تاریخ', 'Date');
     return TextFormField(
       key: fieldKey,
       controller: controller,
       enabled: enabled,
+      readOnly: readOnly,
       textDirection: TextDirection.ltr,
       keyboardType: TextInputType.text,
       decoration: InputDecoration(
         labelText: label,
         hintText: copy.dateHint,
-        helperText: copy.dateHelp,
+        helperText: helperText ?? copy.dateHelp,
         suffixIcon: IconButton(
           tooltip: label,
-          onPressed: enabled ? () => _pickDate(context) : null,
+          onPressed: enabled && !readOnly ? () => _pickDate(context) : null,
           icon: const Icon(Icons.calendar_today_outlined, size: 20),
         ),
       ),
-      validator: (value) =>
-          copy.parseDate(value ?? '') == null ? copy.invalidDate : null,
+      validator:
+          validator ??
+          (value) =>
+              copy.parseDate(value ?? '') == null ? copy.invalidDate : null,
     );
   }
 }

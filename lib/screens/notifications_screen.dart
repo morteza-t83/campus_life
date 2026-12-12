@@ -176,56 +176,76 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             constraints: const BoxConstraints(minHeight: 74),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              child: Row(
-                children: [
-                  CircleAvatar(
-                    radius: 18,
-                    backgroundColor: dark
-                        ? const Color(0xff192231)
-                        : const Color(0xfff5f7fa),
-                    foregroundColor: accent,
-                    child: Icon(icon, size: 22),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        RecordText(
-                          source.title,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        Text(
-                          '${source.type.label(copy)} • ${copy.date(source.date.toLocal())}',
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 100),
-                    child: TextButton(
-                      style: TextButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        foregroundColor: accent,
-                        textStyle: theme.textTheme.bodyMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                      onPressed: () => _edit(source),
-                      child: Text(
-                        _interval(reminderMinutes(store, source)),
-                        textAlign: TextAlign.end,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final stackTiming =
+                      constraints.maxWidth < 285 ||
+                      MediaQuery.textScalerOf(context).scale(14) > 18;
+                  final timing = TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      foregroundColor: accent,
+                      textStyle: theme.textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                  ),
-                ],
+                    onPressed: () => _edit(source),
+                    child: Text(
+                      _interval(reminderMinutes(store, source)),
+                      textAlign: TextAlign.end,
+                    ),
+                  );
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 18,
+                            backgroundColor: dark
+                                ? const Color(0xff192231)
+                                : const Color(0xfff5f7fa),
+                            foregroundColor: accent,
+                            child: Icon(icon, size: 22),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                RecordText(
+                                  source.title,
+                                  style: theme.textTheme.bodyLarge?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                Text(
+                                  '${source.type.label(copy)} • ${copy.date(source.date.toLocal())}',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (!stackTiming) ...[
+                            const SizedBox(width: 8),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 100),
+                              child: timing,
+                            ),
+                          ],
+                        ],
+                      ),
+                      if (stackTiming)
+                        Align(
+                          alignment: AlignmentDirectional.centerEnd,
+                          child: timing,
+                        ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -249,6 +269,9 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ..sort((first, second) => first.date.compareTo(second.date));
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: MediaQuery.textScalerOf(context)
+            .scale(72)
+            .clamp(72, 150),
         leadingWidth: 62,
         leading: Center(
           child: IconButton(
@@ -267,21 +290,30 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           ),
         ),
         titleSpacing: 0,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              copy.choose('یادآورها و اعلان‌ها', 'Reminders & alerts'),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            Text(
-              copy.choose('اعلان‌های محلی', 'Local notifications'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: colors.onSurfaceVariant,
+        title: LayoutBuilder(
+          builder: (context, constraints) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                copy.choose('یادآورها و اعلان‌ها', 'Reminders & alerts'),
+                style: constraints.maxWidth < 225
+                    ? theme.textTheme.bodyLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      )
+                    : null,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-            ),
-          ],
+              Text(
+                copy.choose('اعلان‌های محلی', 'Local notifications'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
         ),
         actions: [
           IconButton(

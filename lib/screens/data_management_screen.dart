@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../widgets/route_header.dart';
+
 import 'package:flutter/services.dart';
 
 import '../localization/semester_copy.dart';
@@ -182,6 +185,7 @@ class _DataManagementScreenState extends State<DataManagementScreen> {
 
     final scaffold = Scaffold(
       appBar: AppBar(
+        leading: routeBackButton(context),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

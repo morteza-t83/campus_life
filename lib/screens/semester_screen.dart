@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/route_header.dart';
+
 import '../forms/semester_form.dart';
 import '../models/semester.dart';
 import '../widgets/record_text.dart';
@@ -137,7 +139,22 @@ class _SemesterScreenState extends State<SemesterScreen> {
         .reversed;
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(copy.heading)),
+      appBar: AppBar(
+        leading: routeBackButton(context),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(copy.heading),
+            Text(
+              copy.choose(
+                'نیم‌سال جاری و بایگانی',
+                'Current term and archives',
+              ),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

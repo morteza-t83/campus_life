@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/route_header.dart';
+import '../../widgets/surface_panel.dart';
+
 import '../../forms/assignment_form.dart';
 import '../../forms/deadline_extension_sheet.dart';
 import '../../localization/assignment_copy.dart';
 import '../../models/assignment.dart';
 import '../../storage/semester_store.dart';
 import '../../widgets/record_text.dart';
+import 'assignment_checklist.dart';
 
 class AssignmentDetails extends StatefulWidget {
   const AssignmentDetails({
@@ -34,43 +38,6 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
     }
   }
 
-  Future<void> _check(Assignment assignment, int index, bool checked) async {
-    final items = [...assignment.items];
-    items[index] = items[index].copyWith(checked: checked);
-    await _update(assignment.copyWith(items: items));
-    if (!checked ||
-        !items.every((item) => item.checked) ||
-        !mounted ||
-        assignment.isCompleted) {
-      return;
-    }
-    final complete = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(widget.copy.completionPrompt),
-        actions: [
-          TextButton(
-            key: const ValueKey('defer-assignment'),
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(widget.copy.defer),
-          ),
-          FilledButton(
-            key: const ValueKey('confirm-assignment'),
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(widget.copy.complete),
-          ),
-        ],
-      ),
-    );
-    if (complete == true) {
-      await _update(
-        widget.store
-            .assignment(widget.assignmentId)
-            .copyWith(isCompleted: true),
-      );
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final assignment = widget.store.assignment(widget.assignmentId);
@@ -78,6 +45,7 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
     final copy = widget.copy;
     return Scaffold(
       appBar: AppBar(
+        leading: routeBackButton(context),
         title: RecordText(assignment.title),
         actions: [
           IconButton(
@@ -110,33 +78,33 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  copy.statusLabel(assignment.statusAt(DateTime.now())),
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                Text('${copy.number((assignment.progress * 100).round())}%'),
-                LinearProgressIndicator(value: assignment.progress),
-                const SizedBox(height: 16),
-                RecordText(assignment.description),
-                Text(
-                  '${copy.deadlineLabel} · ${copy.deadlineDateTime(assignment.effectiveDeadline)}',
+                SurfacePanel(
+                  children: [
+                    Text(
+                      copy.statusLabel(assignment.statusAt(DateTime.now())),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    Text(
+                      '${copy.number((assignment.progress * 100).round())}%',
+                    ),
+                    LinearProgressIndicator(value: assignment.progress),
+                    const SizedBox(height: 16),
+                    RecordText(assignment.description),
+                    Text(
+                      '${copy.deadlineLabel} · ${copy.deadlineDateTime(assignment.effectiveDeadline)}',
+                    ),
+                  ],
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('extend-deadline'),
                   onPressed: readOnly || _saving
                       ? null
                       : () async {
-                          await showModalBottomSheet<void>(
-                            context: context,
-                            isScrollControlled: true,
-                            showDragHandle: true,
-                            enableDrag: false,
-                            isDismissible: false,
-                            builder: (_) => DeadlineExtensionSheet(
-                              assignment: assignment,
-                              copy: copy,
-                              save: widget.store.saveAssignment,
-                            ),
+                          await openDeadlineExtension(
+                            context,
+                            assignment,
+                            copy,
+                            widget.store.saveAssignment,
                           );
                           if (mounted) setState(() {});
                         },
@@ -164,18 +132,19 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
                   '${copy.questionsLabel}: ${copy.number(assignment.questionCount)}',
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  copy.checklistLabel,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                for (var i = 0; i < assignment.items.length; i++)
-                  CheckboxListTile(
-                    key: ValueKey('assignment-item-${assignment.items[i].id}'),
-                    value: assignment.items[i].checked,
-                    title: RecordText(assignment.items[i].title),
-                    onChanged: readOnly || _saving
+                if (assignment.items.isNotEmpty)
+                  AssignmentChecklist(
+                    assignment: assignment,
+                    copy: copy,
+                    onToggle: readOnly || _saving
                         ? null
-                        : (value) => _check(assignment, i, value ?? false),
+                        : (index) => toggleAssignmentItem(
+                            context,
+                            assignment: assignment,
+                            index: index,
+                            copy: copy,
+                            save: _update,
+                          ),
                   ),
                 FilledButton(
                   key: const ValueKey('toggle-assignment-completion'),

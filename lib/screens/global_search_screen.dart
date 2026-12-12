@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity.dart';
+import '../widgets/route_header.dart';
+import '../widgets/empty_state.dart';
+import '../widgets/record_text.dart';
 import 'activity_route.dart';
 
 import '../forms/timetable_session_form.dart';
@@ -200,8 +203,10 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     final accent = switch (result.category) {
       _Category.project =>
         dark ? const Color(0xFFD8B4FE) : const Color(0xFF6D28D9),
-      _Category.session =>
-        dark ? const Color(0xFF5EEAD4) : const Color(0xFF0D9488),
+      _Category.session || _Category.event =>
+        dark ? const Color(0xFF5EEAD4) : const Color(0xFF0F766E),
+      _Category.assessment =>
+        dark ? const Color(0xFFFBBF24) : const Color(0xFF92400E),
       _ => colors.primary,
     };
     return Card(
@@ -227,14 +232,14 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
+                        RecordText(
                           result.title,
                           style: theme.textTheme.bodyLarge?.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         if (result.subtitle.isNotEmpty)
-                          Text(
+                          RecordText(
                             result.subtitle,
                             style: theme.textTheme.bodyMedium?.copyWith(
                               color: colors.onSurfaceVariant,
@@ -251,9 +256,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: dark
-                          ? const Color(0xFF293548)
-                          : const Color(0xFFF0F4F8),
+                      color: accent.withValues(alpha: dark ? .18 : .08),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
@@ -293,20 +296,7 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 70,
-        leading: Center(
-          child: IconButton(
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: () => Navigator.of(context).pop(),
-            style: IconButton.styleFrom(
-              foregroundColor: colors.primary,
-              backgroundColor: colors.outlineVariant.withValues(alpha: 0.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-            icon: const Icon(Icons.chevron_left),
-          ),
-        ),
+        leading: routeBackButton(context),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -409,20 +399,17 @@ class _GlobalSearchScreenState extends State<GlobalSearchScreen> {
                 ),
                 const SizedBox(height: 8),
                 if (results.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Text(
-                      query.isEmpty
-                          ? copy.choose(
-                              'برای جستجو، عبارتی وارد کنید.',
-                              'Enter a term to start searching.',
-                            )
-                          : copy.choose(
-                              'نتیجه‌ای یافت نشد.',
-                              'No results found.',
-                            ),
-                      textAlign: TextAlign.center,
-                    ),
+                  EmptyState(
+                    icon: query.isEmpty ? Icons.search : Icons.search_off,
+                    title: query.isEmpty
+                        ? copy.choose(
+                            'برای جستجو، عبارتی وارد کنید.',
+                            'Enter a term to start searching.',
+                          )
+                        : copy.choose(
+                            'نتیجه‌ای یافت نشد.',
+                            'No results found.',
+                          ),
                   ),
                 for (final result in results) _card(result),
               ],

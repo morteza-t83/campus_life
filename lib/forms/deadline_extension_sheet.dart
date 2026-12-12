@@ -1,8 +1,25 @@
 import 'package:flutter/material.dart';
 
+import 'activity_date_field.dart';
+
 import '../localization/assignment_copy.dart';
 import '../models/assignment.dart';
 import '../widgets/record_text.dart';
+
+Future<void> openDeadlineExtension(
+  BuildContext context,
+  Assignment assignment,
+  AssignmentCopy copy,
+  Future<void> Function(Assignment) save,
+) => showModalBottomSheet<void>(
+  context: context,
+  isScrollControlled: true,
+  showDragHandle: true,
+  enableDrag: false,
+  isDismissible: false,
+  builder: (_) =>
+      DeadlineExtensionSheet(assignment: assignment, copy: copy, save: save),
+);
 
 class DeadlineExtensionSheet extends StatefulWidget {
   const DeadlineExtensionSheet({
@@ -121,39 +138,48 @@ class _DeadlineExtensionSheetState extends State<DeadlineExtensionSheet> {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${copy.originalDeadline}\n${copy.deadlineDateTime(widget.assignment.deadline)}',
-                            textAlign: TextAlign.center,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: TextFormField(
-                            key: const ValueKey('extension-date'),
-                            controller: _date,
-                            enabled: !_saving,
-                            textDirection: TextDirection.ltr,
-                            keyboardType: TextInputType.datetime,
-                            decoration: InputDecoration(
-                              labelText: copy.newDeadline,
-                              helperText: copy.number('23:59'),
-                              errorMaxLines: 3,
-                            ),
-                            validator: (input) {
-                              final value = _deadline(input);
-                              if (value == null) return copy.invalidDate;
-                              return value.isAfter(
-                                    widget.assignment.effectiveDeadline,
-                                  )
-                                  ? null
-                                  : copy.laterDeadline;
-                            },
-                          ),
-                        ),
-                      ],
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final original = Text(
+                          '${copy.originalDeadline}\n${copy.deadlineDateTime(widget.assignment.deadline)}',
+                          textAlign: TextAlign.center,
+                          style: theme.textTheme.bodyMedium,
+                        );
+                        final field = ActivityDateField(
+                          fieldKey: const ValueKey('extension-date'),
+                          controller: _date,
+                          copy: copy,
+                          enabled: !_saving,
+                          label: copy.newDeadline,
+                          helperText: copy.number('23:59'),
+                          validator: (input) {
+                            final value = _deadline(input);
+                            if (value == null) return copy.invalidDate;
+                            return value.isAfter(
+                                  widget.assignment.effectiveDeadline,
+                                )
+                                ? null
+                                : copy.laterDeadline;
+                          },
+                        );
+                        return constraints.maxWidth < 290 ||
+                                MediaQuery.textScalerOf(context).scale(14) > 18
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  original,
+                                  const SizedBox(height: 8),
+                                  field,
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  Expanded(child: original),
+                                  const SizedBox(width: 8),
+                                  Expanded(child: field),
+                                ],
+                              );
+                      },
                     ),
                   ),
                 ),

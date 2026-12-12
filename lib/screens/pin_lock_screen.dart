@@ -206,7 +206,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
                                 child: IconButton.outlined(
                                   onPressed: useBiometrics,
                                   icon: Icon(
-                                    Icons.fingerprint,
+                                    Icons.fingerprint_rounded,
                                     semanticLabel: biometricLabel,
                                   ),
                                   style: IconButton.styleFrom(
@@ -232,6 +232,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
                                       }),
                                 icon: Icon(
                                   Icons.backspace_outlined,
+                                  size: 20,
                                   semanticLabel: copy.choose(
                                     'حذف آخرین رقم',
                                     'Delete last digit',
@@ -252,7 +253,7 @@ class _PinLockScreenState extends State<PinLockScreen> {
                     height: 48,
                     child: OutlinedButton.icon(
                       onPressed: useBiometrics,
-                      icon: const Icon(Icons.fingerprint, size: 20),
+                      icon: const Icon(Icons.fingerprint_rounded, size: 20),
                       iconAlignment: copy.persian
                           ? IconAlignment.end
                           : IconAlignment.start,

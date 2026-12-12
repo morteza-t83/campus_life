@@ -2,6 +2,10 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/route_header.dart';
+import '../widgets/surface_panel.dart';
+import '../widgets/record_text.dart';
+
 import '../forms/event_form.dart';
 import '../localization/event_copy.dart';
 import '../media/poster_picker.dart';
@@ -33,7 +37,10 @@ class _EventScreenState extends State<EventScreen> {
         ? reminderDefault(widget.store)
         : event.reminderMinutes;
     return Scaffold(
-      appBar: AppBar(title: Text(copy.events)),
+      appBar: AppBar(
+        leading: routeBackButton(context),
+        title: Text(copy.events),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
@@ -41,32 +48,37 @@ class _EventScreenState extends State<EventScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  event.title,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  '${copy.date(event.dateTime)} · ${copy.clock(event.dateTime)}',
-                ),
-                Text(copy.categoryName(event.category)),
-                const SizedBox(height: 16),
-                if (event.description.isNotEmpty) Text(event.description),
-                if (event.location.isNotEmpty)
-                  SelectableText('${copy.location}: ${event.location}'),
-                if (event.organizer.isNotEmpty)
-                  Text('${copy.organizer}: ${event.organizer}'),
-                Text('${copy.reminder}: ${copy.reminderName(minutes)}'),
-                if (event.poster != null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Image.memory(
-                      base64Decode(event.poster!),
-                      height: 240,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, _, _) => Text(copy.posterError),
+                SurfacePanel(
+                  children: [
+                    RecordText(
+                      event.title,
+                      style: Theme.of(context).textTheme.headlineMedium,
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    Text(
+                      '${copy.date(event.dateTime)} · ${copy.clock(event.dateTime)}',
+                    ),
+                    Text(copy.categoryName(event.category)),
+                    const SizedBox(height: 16),
+                    if (event.description.isNotEmpty)
+                      RecordText(event.description),
+                    if (event.location.isNotEmpty)
+                      SelectableText('${copy.location}: ${event.location}'),
+                    if (event.organizer.isNotEmpty)
+                      Text('${copy.organizer}: ${event.organizer}'),
+                    Text('${copy.reminder}: ${copy.reminderName(minutes)}'),
+                    if (event.poster != null)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Image.memory(
+                          base64Decode(event.poster!),
+                          height: 240,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, _, _) => Text(copy.posterError),
+                        ),
+                      ),
+                  ],
+                ),
                 const SizedBox(height: 20),
                 FilledButton.icon(
                   icon: const Icon(Icons.edit_outlined),

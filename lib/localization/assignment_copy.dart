@@ -8,7 +8,6 @@ class AssignmentCopy extends CourseCopy {
   String get saveAssignment => choose('ذخیره تمرین', 'Save Assignment');
   String get definitionDate => choose('تاریخ تعریف', 'Definition date');
   String get deadlineTime => choose('ساعت مهلت', 'Deadline time');
-  String get invalidTime => choose('ساعت نامعتبر است', 'Enter a valid time');
   String get titleLabel => choose('عنوان تمرین', 'Assignment title');
   String get descriptionLabel => choose('توضیحات', 'Description');
   String get deadlineLabel => choose('مهلت', 'Deadline');
@@ -44,7 +43,12 @@ class AssignmentCopy extends CourseCopy {
   String questionLabel(int index) =>
       choose('سوال ${number(index)}', 'Question $index');
   String get checklistLabel => choose('فهرست کارها', 'Checklist');
+  String questionChecklist(int checked, int total) => choose(
+    'چک‌لیست سوالات (${number(checked)} از ${number(total)})',
+    'Question checklist (${number(checked)} of ${number(total)})',
+  );
   String get itemLabel => choose('کار جدید', 'New item');
+  String get createTask => choose('ساخت کار', 'Create Task');
   String get complete => choose('تکمیل تمرین', 'Complete assignment');
   String get reopen => choose('بازگشایی تمرین', 'Reopen assignment');
   String get defer => choose('فعلاً نه', 'Not now');

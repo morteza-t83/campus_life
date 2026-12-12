@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../widgets/empty_state.dart';
+import '../widgets/record_text.dart';
+
 import '../forms/timetable_session_form.dart';
 import '../localization/semester_copy.dart';
 import '../localization/timetable_copy.dart';
@@ -47,7 +50,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
     final copy = widget.copy;
     final store = widget.store;
     final theme = Theme.of(context);
-    final semester = store.activeSemester;
     final courses = {
       for (final course in store.activeCourses) course.id: course,
     };
@@ -72,8 +74,6 @@ class _TimetableScreenState extends State<TimetableScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (semester != null) Text(semester.title),
-        const SizedBox(height: 12),
         Row(
           children: [
             for (var offset = 0; offset < 7; offset++)
@@ -84,7 +84,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
         for (final (index, session) in sessions.indexed) ...[
           if (index == markerIndex) _currentTime(currentMinute),
           Card(
-            color: theme.colorScheme.surface,
+            color: theme.colorScheme.surfaceContainerLow,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
               side: BorderSide(color: theme.colorScheme.outlineVariant),
@@ -108,39 +108,59 @@ class _TimetableScreenState extends State<TimetableScreen> {
                       ),
                     ),
                     padding: const EdgeInsets.all(12),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                course.title,
-                                style: theme.textTheme.titleSmall,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final stacked =
+                            constraints.maxWidth < 270 ||
+                            MediaQuery.textScalerOf(context).scale(14) > 18;
+                        final courseDetails = Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            RecordText(
+                              course.title,
+                              style: theme.textTheme.bodyLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
                               ),
-                              Text(
-                                [course.instructor, session.room]
-                                    .where((value) => value.isNotEmpty)
-                                    .join(' • '),
-                              ),
-                              if (!session.weekly)
-                                Text(
-                                  copy.choose('بدون تکرار', 'Does not repeat'),
-                                ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Directionality(
-                          textDirection: TextDirection.ltr,
-                          child: Text(
-                            '${timetableClock(context, session.startMinute)} – ${timetableClock(context, session.endMinute)}',
-                            style: theme.textTheme.bodySmall?.copyWith(
-                              color: accent,
                             ),
+                            RecordText(
+                              [
+                                course.instructor,
+                                session.room,
+                              ].where((value) => value.isNotEmpty).join(' • '),
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                            if (!session.weekly)
+                              Text(
+                                copy.choose('بدون تکرار', 'Does not repeat'),
+                              ),
+                          ],
+                        );
+                        final time = Text(
+                          '${timetableClock(context, session.startMinute)} – ${timetableClock(context, session.endMinute)}',
+                          textDirection: TextDirection.ltr,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: accent,
                           ),
-                        ),
-                      ],
+                        );
+                        return stacked
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  courseDetails,
+                                  const SizedBox(height: 4),
+                                  time,
+                                ],
+                              )
+                            : Row(
+                                children: [
+                                  Expanded(child: courseDetails),
+                                  const SizedBox(width: 8),
+                                  time,
+                                ],
+                              );
+                      },
                     ),
                   );
                 },
@@ -150,7 +170,13 @@ class _TimetableScreenState extends State<TimetableScreen> {
         ],
         if (markerIndex == sessions.length) _currentTime(currentMinute),
         if (sessions.isEmpty)
-          Text(copy.choose('برنامه شما خالی است', 'Your timetable is empty')),
+          EmptyState(
+            icon: Icons.calendar_today_outlined,
+            title: copy.choose(
+              'برنامه شما خالی است',
+              'Your timetable is empty',
+            ),
+          ),
         const SizedBox(height: 12),
         FilledButton.icon(
           onPressed: courses.isEmpty ? widget.onOpenCourses : () => _edit(),
@@ -184,7 +210,7 @@ class _TimetableScreenState extends State<TimetableScreen> {
           child: Ink(
             height: 44,
             decoration: BoxDecoration(
-              color: selected ? colors.primary : colors.surface,
+              color: selected ? colors.primary : colors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
                 color: selected ? colors.primary : colors.outlineVariant,

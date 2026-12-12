@@ -34,9 +34,5 @@ class CourseCopy extends SemesterCopy {
     'تمرین‌ها، پروژه‌ها و آزمون‌های این درس اینجا نمایش داده می‌شوند.',
     'Assignments, Projects and Exams for this Course will appear here.',
   );
-  String get activityPending => choose(
-    'ثبت این فعالیت هنوز در دسترس نیست.',
-    'Creating this activity is not available yet.',
-  );
   String get courseInfo => choose('اطلاعات درس', 'Course information');
 }

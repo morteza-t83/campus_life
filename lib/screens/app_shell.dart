@@ -11,6 +11,7 @@ import '../reminders/reminder_scheduler.dart';
 import '../storage/semester_store.dart';
 import '../app/pin_lock.dart';
 import '../widgets/surface_panel.dart';
+import '../widgets/destination_icon.dart';
 import '../widgets/record_text.dart';
 import 'activity_route.dart';
 import 'profile/profile_settings.dart';
@@ -128,8 +129,8 @@ class _AppShellState extends State<AppShell> {
   static const _icons = [
     Icons.home_outlined,
     Icons.calendar_today_outlined,
-    Icons.menu_book_outlined,
-    Icons.calendar_month_outlined,
+    Icons.book_outlined,
+    Icons.calendar_today_outlined,
     Icons.person_outline,
   ];
 
@@ -365,17 +366,26 @@ class _AppShellState extends State<AppShell> {
                     ),
                   ],
                 )
-              : _destination == 2
+              : _destination == 2 || _destination == 1
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(courseCopy.courses),
                     Text(
-                      courseCopy.summary(
-                        widget.store.activeCourses.length,
-                        semester?.totalCredits ?? 0,
-                      ),
+                      _destination == 2
+                          ? courseCopy.courses
+                          : _labels[_destination],
+                    ),
+                    Text(
+                      _destination == 2
+                          ? courseCopy.summary(
+                              widget.store.activeCourses.length,
+                              semester?.totalCredits ?? 0,
+                            )
+                          : semester?.title ??
+                                copy.choose('برنامه هفتگی', 'Weekly schedule'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -415,7 +425,6 @@ class _AppShellState extends State<AppShell> {
         ),
         bottomNavigationBar: _DestinationBar(
           selectedIndex: _destination,
-          icons: _icons,
           labels: _labels,
           onSelected: (index) => setState(() => _destination = index),
         ),
@@ -427,13 +436,11 @@ class _AppShellState extends State<AppShell> {
 class _DestinationBar extends StatelessWidget {
   const _DestinationBar({
     required this.selectedIndex,
-    required this.icons,
     required this.labels,
     required this.onSelected,
   });
 
   final int selectedIndex;
-  final List<IconData> icons;
   final List<String> labels;
   final ValueChanged<int> onSelected;
 
@@ -477,7 +484,11 @@ class _DestinationBar extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(icons[index], color: color),
+                          DestinationIcon(
+                            index: index,
+                            color: color,
+                            selected: selected,
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             labels[index],

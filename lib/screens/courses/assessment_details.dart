@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/route_header.dart';
+import '../../widgets/surface_panel.dart';
+
 import '../../forms/assessment_form.dart';
 import '../../localization/assessment_copy.dart';
 import '../../storage/semester_store.dart';
@@ -27,6 +30,7 @@ class _AssessmentDetailsState extends State<AssessmentDetails> {
     final copy = widget.copy;
     return Scaffold(
       appBar: AppBar(
+        leading: routeBackButton(context),
         title: RecordText(assessment.title),
         actions: [
           if (widget.store.canEditCourse(assessment.courseId))
@@ -57,25 +61,33 @@ class _AssessmentDetailsState extends State<AssessmentDetails> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                Text(
-                  copy.typeName(assessment.type),
-                  style: Theme.of(context).textTheme.headlineMedium,
+                SurfacePanel(
+                  children: [
+                    Text(
+                      copy.typeName(assessment.type),
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      '${copy.date(assessment.scheduledAt)}  ${copy.clock(assessment.scheduledAt)}',
+                    ),
+                    RecordText(assessment.location),
+                    if (assessment.seat.isNotEmpty)
+                      _detail(copy.seat, assessment.seat),
+                    _detail(
+                      copy.preparation,
+                      '${copy.number(assessment.preparation)}%',
+                    ),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: assessment.preparation / 100,
+                    ),
+                    if (assessment.topics.isNotEmpty)
+                      _detail(copy.topics, assessment.topics),
+                    if (assessment.notes.isNotEmpty)
+                      _detail(copy.notes, assessment.notes),
+                  ],
                 ),
-                const SizedBox(height: 12),
-                Text(
-                  '${copy.date(assessment.scheduledAt)}  ${copy.clock(assessment.scheduledAt)}',
-                ),
-                RecordText(assessment.location),
-                if (assessment.seat.isNotEmpty)
-                  _detail(copy.seat, assessment.seat),
-                _detail(
-                  copy.preparation,
-                  '${copy.number(assessment.preparation)}%',
-                ),
-                if (assessment.topics.isNotEmpty)
-                  _detail(copy.topics, assessment.topics),
-                if (assessment.notes.isNotEmpty)
-                  _detail(copy.notes, assessment.notes),
               ],
             ),
           ),

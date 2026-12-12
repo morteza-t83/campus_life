@@ -24,3 +24,9 @@
 - `flutter test test/assignment_test.dart`: domain, persistence reload, deferral, confirmation and reopening passed.
 - `flutter test --concurrency=1`: full host suite passed (99 tests); the parallel run showed timing interference in unrelated widget tests.
 - Device execution and visual comparison remain unverified by host tests.
+
+### Course Details checklist fidelity follow-up
+
+- FigCraft's checked count, green check circles and muted unchecked rows are available directly under each Assignment in Course Details. The same checklist remains available in Assignment Details.
+- Host checks covered 320, 360, 393 and 412dp in Persian and English, light and dark. The Assignment widget test exercises the inline checklist, last-question deferral, explicit completion and reopening.
+- Formatting and analysis passed. The full suite passed 173 of 175 tests at default concurrency and 174 of 175 serially. The App Shell preference test also failed on an isolated copy of unchanged master.

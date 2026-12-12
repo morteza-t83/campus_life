@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/route_header.dart';
+import '../../widgets/surface_panel.dart';
+
 import '../../forms/project_form.dart';
 import '../../forms/project_phase_form.dart';
 import '../../localization/project_copy.dart';
@@ -83,6 +86,7 @@ class _ProjectDetailsState extends State<ProjectDetails> {
     final current = project;
     return Scaffold(
       appBar: AppBar(
+        leading: routeBackButton(context),
         title: RecordText(
           current.title,
           maxLines: 2,
@@ -104,20 +108,27 @@ class _ProjectDetailsState extends State<ProjectDetails> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
-                if (current.description.isNotEmpty) ...[
-                  RecordText(current.description),
-                  const SizedBox(height: 16),
-                ],
-                Text(
-                  widget.copy.progress(current.checkedCount, current.taskCount),
+                SurfacePanel(
+                  children: [
+                    if (current.description.isNotEmpty) ...[
+                      RecordText(current.description),
+                      const SizedBox(height: 16),
+                    ],
+                    Text(
+                      widget.copy.progress(
+                        current.checkedCount,
+                        current.taskCount,
+                      ),
+                    ),
+                    LinearProgressIndicator(value: current.progress),
+                    const SizedBox(height: 20),
+                    Text(
+                      widget.copy.phases,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                  ],
                 ),
-                LinearProgressIndicator(value: current.progress),
-                const SizedBox(height: 20),
-                Text(
-                  widget.copy.phases,
-                  style: Theme.of(context).textTheme.headlineMedium,
-                ),
-                const SizedBox(height: 8),
                 if (current.phases.isEmpty) Text(widget.copy.noPhases),
                 for (var index = 0; index < current.phases.length; index++)
                   Card(

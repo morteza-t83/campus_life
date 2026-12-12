@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'activity_date_field.dart';
+
 import 'archived_course_notice.dart';
 
 import '../localization/project_copy.dart';
@@ -138,23 +140,13 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
                       ),
                     ),
                     const SizedBox(height: 16),
-                    TextFormField(
-                      key: const ValueKey('phase-deadline'),
+                    ActivityDateField(
+                      fieldKey: const ValueKey('phase-deadline'),
                       controller: _deadline,
+                      copy: widget.copy,
                       enabled: !_saving,
-                      textDirection: TextDirection.ltr,
-                      keyboardType: TextInputType.datetime,
-                      decoration: InputDecoration(
-                        labelText: widget.copy.deadline,
-                        hintText: widget.copy.dateHint,
-                        helperText: widget.copy.dateHelp,
-                      ),
-                      validator: (value) =>
-                          widget.copy.parseDate(value ?? '') == null
-                          ? widget.copy.invalidDate
-                          : null,
+                      label: widget.copy.deadline,
                     ),
-                    const SizedBox(height: 24),
                     Text(
                       widget.copy.tasks,
                       style: Theme.of(context).textTheme.headlineMedium,

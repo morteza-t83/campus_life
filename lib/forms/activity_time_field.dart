@@ -10,6 +10,7 @@ class ActivityTimeField extends StatelessWidget {
     required this.copy,
     required this.label,
     required this.enabled,
+    this.readOnly = false,
   });
 
   final Key fieldKey;
@@ -17,6 +18,7 @@ class ActivityTimeField extends StatelessWidget {
   final SemesterCopy copy;
   final String label;
   final bool enabled;
+  final bool readOnly;
 
   Future<void> _pickTime(BuildContext context) async {
     final current = copy.parseTime(controller.text);
@@ -49,7 +51,7 @@ class ActivityTimeField extends StatelessWidget {
       hintText: copy.number('14:30'),
       suffixIcon: IconButton(
         tooltip: copy.choose('انتخاب زمان', 'Select time'),
-        onPressed: enabled ? () => _pickTime(context) : null,
+        onPressed: enabled && !readOnly ? () => _pickTime(context) : null,
         icon: const Icon(Icons.access_time, size: 20),
       ),
     ),
