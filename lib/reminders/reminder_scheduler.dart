@@ -2,7 +2,6 @@ import 'package:flutter/services.dart';
 
 import '../models/activity.dart';
 import '../models/reminder_timing.dart';
-import '../storage/activity_sources.dart';
 import '../storage/semester_store.dart';
 
 enum ReminderStatus { scheduled, denied, unavailable, failed, approximate }

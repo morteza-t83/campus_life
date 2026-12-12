@@ -5,7 +5,6 @@ import '../localization/semester_copy.dart';
 import '../localization/timetable_copy.dart';
 import '../storage/semester_store.dart';
 import '../models/activity.dart';
-import '../storage/activity_sources.dart';
 import '../widgets/activity_presentation.dart';
 import 'activity_route.dart';
 import '../widgets/record_text.dart';
