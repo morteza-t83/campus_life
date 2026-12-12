@@ -22,10 +22,12 @@ class Event {
     this.category = EventCategory.personal,
     this.poster,
     this.reminderMinutes,
+    this.useDefaultReminder = false,
   }) : title = title.trim() {
     if (id.isEmpty ||
         this.title.isEmpty ||
-        (reminderMinutes != null && reminderMinutes! < 0)) {
+        (reminderMinutes != null &&
+            (reminderMinutes! < 0 || useDefaultReminder))) {
       throw ArgumentError('Invalid Event');
     }
     if (poster != null) base64Decode(poster!);
@@ -35,6 +37,7 @@ class Event {
   final EventCategory category;
   final String? poster;
   final int? reminderMinutes;
+  final bool useDefaultReminder;
 
   Map<String, dynamic> toJson() => {
     'id': id,
@@ -46,6 +49,7 @@ class Event {
     'category': category.name,
     'poster': poster,
     'reminderMinutes': reminderMinutes,
+    'useDefaultReminder': useDefaultReminder,
   };
   factory Event.fromJson(Map<String, dynamic> json) => Event(
     id: json['id'] as String,
@@ -57,5 +61,6 @@ class Event {
     category: EventCategory.values.byName(json['category'] as String),
     poster: json['poster'] as String?,
     reminderMinutes: json['reminderMinutes'] as int?,
+    useDefaultReminder: json['useDefaultReminder'] as bool? ?? false,
   );
 }

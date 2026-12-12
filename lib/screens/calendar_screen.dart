@@ -1,53 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 
-import '../localization/assessment_copy.dart';
-import '../localization/assignment_copy.dart';
-import '../localization/project_copy.dart';
 import '../localization/semester_copy.dart';
 import '../localization/timetable_copy.dart';
-import '../models/assessment.dart';
 import '../storage/semester_store.dart';
+import '../models/activity.dart';
+import '../storage/activity_sources.dart';
+import '../widgets/activity_presentation.dart';
+import 'activity_route.dart';
 import '../widgets/record_text.dart';
-import 'courses/assessment_details.dart';
-import 'courses/assignment_details.dart';
-import 'courses/project_details.dart';
-
-enum _ActivityType {
-  assignment(Icons.assignment_outlined),
-  phase(Icons.flag_outlined),
-  assessment(Icons.school_outlined),
-  quiz(Icons.quiz_outlined),
-  event(Icons.event_outlined);
-
-  const _ActivityType(this.icon);
-  final IconData icon;
-
-  String label(SemesterCopy copy) => switch (this) {
-    assignment => copy.choose('تمرین', 'Assignment'),
-    phase => copy.choose('مرحله پروژه', 'Project Phase'),
-    assessment => copy.choose('آزمون', 'Assessment'),
-    quiz => copy.choose('آزمونک', 'Quiz'),
-    event => copy.choose('رویداد', 'Event'),
-  };
-
-  Color color(ColorScheme scheme) => switch (this) {
-    assignment => scheme.tertiary,
-    phase => scheme.secondary,
-    assessment => scheme.primary,
-    quiz => scheme.onSurfaceVariant,
-    event => scheme.error,
-  };
-}
-
-typedef _Activity = ({
-  _ActivityType type,
-  String id,
-  String title,
-  DateTime date,
-  String? courseId,
-  String? projectId,
-});
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({
@@ -74,7 +35,7 @@ class CalendarScreen extends StatefulWidget {
 class _CalendarScreenState extends State<CalendarScreen> {
   late DateTime _selected = _day(widget.now());
   bool _weekly = false;
-  _ActivityType? _type;
+  ActivityType? _type;
   String? _courseId;
 
   SemesterCopy get copy => widget.copy;
@@ -104,83 +65,8 @@ class _CalendarScreenState extends State<CalendarScreen> {
     });
   }
 
-  Iterable<_Activity> _activities(Set<String> courseIds) sync* {
-    for (final item in store.assignments) {
-      if (!courseIds.contains(item.courseId)) continue;
-      yield (
-        type: _ActivityType.assignment,
-        id: item.id,
-        title: item.title,
-        date: item.effectiveDeadline.toLocal(),
-        courseId: item.courseId,
-        projectId: null,
-      );
-    }
-    for (final courseId in courseIds) {
-      for (final project in store.projectsForCourse(courseId)) {
-        for (final phase in project.phases) {
-          yield (
-            type: _ActivityType.phase,
-            id: phase.id,
-            title: phase.title,
-            date: phase.deadline,
-            courseId: courseId,
-            projectId: project.id,
-          );
-        }
-      }
-    }
-    for (final item in store.assessments) {
-      if (!courseIds.contains(item.courseId)) continue;
-      yield (
-        type: item.type == AssessmentType.quiz
-            ? _ActivityType.quiz
-            : _ActivityType.assessment,
-        id: item.id,
-        title: item.title,
-        date: item.scheduledAt,
-        courseId: item.courseId,
-        projectId: null,
-      );
-    }
-    for (final event in store.events) {
-      yield (
-        type: _ActivityType.event,
-        id: event.id,
-        title: event.title,
-        date: event.dateTime,
-        courseId: null,
-        projectId: null,
-      );
-    }
-  }
-
-  Future<void> _open(_Activity item) async {
-    final Widget? detail = switch (item.type) {
-      _ActivityType.assignment => AssignmentDetails(
-        store: store,
-        assignmentId: item.id,
-        copy: AssignmentCopy(copy.persian),
-      ),
-      _ActivityType.phase => ProjectPhaseDetails(
-        store: store,
-        projectId: item.projectId!,
-        phaseId: item.id,
-        copy: ProjectCopy(copy.persian),
-      ),
-      _ActivityType.assessment || _ActivityType.quiz => AssessmentDetails(
-        store: store,
-        assessmentId: item.id,
-        copy: AssessmentCopy(copy.persian),
-      ),
-      _ActivityType.event => null,
-    };
-    if (detail == null) {
-      await widget.onOpenEvent(item.id);
-    } else {
-      await Navigator.of(context)
-          .push<void>(MaterialPageRoute(builder: (_) => detail));
-    }
+  Future<void> _open(Activity item) async {
+    await openActivity(context, store, copy, item, widget.onOpenEvent);
     if (mounted) setState(() {});
   }
 
@@ -227,7 +113,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Widget _cell(DateTime day, DateTime today, List<_Activity> activities) {
+  Widget _cell(DateTime day, DateTime today, List<Activity> activities) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final selected = day == _selected;
@@ -294,12 +180,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
     );
   }
 
-  Map<DateTime, List<_Activity>> _activitiesByDay(
+  Map<DateTime, List<Activity>> _activitiesByDay(
     Set<String> courseIds,
     String courseId,
   ) {
     final activities =
-        _activities(courseIds)
+        activitySources(store, courseIds)
             .where(
               (item) =>
                   (_type == null || item.type == _type) &&
@@ -312,14 +198,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
             final comparison = time.compareTo(otherTime);
             return comparison == 0 ? a.title.compareTo(b.title) : comparison;
           });
-    final byDay = <DateTime, List<_Activity>>{};
+    final byDay = <DateTime, List<Activity>>{};
     for (final item in activities) {
       (byDay[_day(item.date)] ??= []).add(item);
     }
     return byDay;
   }
 
-  Widget _grid(BuildContext context, Map<DateTime, List<_Activity>> byDay) {
+  Widget _grid(BuildContext context, Map<DateTime, List<Activity>> byDay) {
     final theme = Theme.of(context);
     final today = _day(widget.now());
     final weekStart = store.weekStart;
@@ -432,7 +318,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     };
     final courseId = courses.containsKey(_courseId) ? _courseId! : '';
     final byDay = _activitiesByDay(courses.keys.toSet(), courseId);
-    final selectedActivities = byDay[_selected] ?? const <_Activity>[];
+    final selectedActivities = byDay[_selected] ?? const <Activity>[];
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -442,12 +328,12 @@ class _CalendarScreenState extends State<CalendarScreen> {
         Row(
           children: [
             Expanded(
-              child: _filter<_ActivityType?>(
+              child: _filter<ActivityType?>(
                 label: copy.choose('نوع فعالیت', 'Activity type'),
                 value: _type,
                 options: {
                   null: copy.choose('همه فعالیت‌ها', 'All activities'),
-                  for (final type in _ActivityType.values)
+                  for (final type in ActivityType.values)
                     type: type.label(copy),
                 },
                 onChanged: (value) => setState(() => _type = value),
@@ -511,7 +397,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 subtitle: Text(
                   [item.type.label(copy), ?courses[item.courseId]].join(' · '),
                 ),
-                trailing: item.type == _ActivityType.phase
+                trailing: item.type == ActivityType.phase
                     ? null
                     : Text(
                         copy.clock(item.date),

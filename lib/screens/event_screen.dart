@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../forms/event_form.dart';
 import '../localization/event_copy.dart';
 import '../media/poster_picker.dart';
+import '../reminders/reminder_scheduler.dart';
 import '../storage/semester_store.dart';
 
 class EventScreen extends StatefulWidget {
@@ -28,6 +29,9 @@ class _EventScreenState extends State<EventScreen> {
   Widget build(BuildContext context) {
     final event = widget.store.events.firstWhere((e) => e.id == widget.eventId);
     final copy = widget.copy;
+    final minutes = event.useDefaultReminder
+        ? reminderDefault(widget.store)
+        : event.reminderMinutes;
     return Scaffold(
       appBar: AppBar(title: Text(copy.events)),
       body: SafeArea(
@@ -52,9 +56,7 @@ class _EventScreenState extends State<EventScreen> {
                   SelectableText('${copy.location}: ${event.location}'),
                 if (event.organizer.isNotEmpty)
                   Text('${copy.organizer}: ${event.organizer}'),
-                Text(
-                  '${copy.reminder}: ${copy.reminderName(event.reminderMinutes)}',
-                ),
+                Text('${copy.reminder}: ${copy.reminderName(minutes)}'),
                 if (event.poster != null)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 16),
