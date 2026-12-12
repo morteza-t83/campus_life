@@ -6,6 +6,7 @@ import '../localization/event_copy.dart';
 import '../media/poster_picker.dart';
 import '../models/event.dart';
 import '../storage/semester_store.dart';
+import 'activity_date_field.dart';
 
 class EventForm extends StatefulWidget {
   const EventForm({
@@ -116,7 +117,6 @@ class _EventFormState extends State<EventForm> {
     String label, {
     int lines = 1,
     String? hint,
-    String? helper,
     String? Function(String?)? validator,
     bool numeric = false,
   }) => Padding(
@@ -128,11 +128,7 @@ class _EventFormState extends State<EventForm> {
       maxLines: lines,
       textDirection: numeric ? TextDirection.ltr : null,
       keyboardType: numeric ? TextInputType.datetime : TextInputType.text,
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        helperText: helper,
-      ),
+      decoration: InputDecoration(labelText: label, hintText: hint),
       validator: validator,
     ),
   );
@@ -168,16 +164,14 @@ class _EventFormState extends State<EventForm> {
                     copy.description,
                     lines: 3,
                   ),
-                  _field(
-                    'event-date',
-                    _date,
-                    copy.choose('تاریخ', 'Date'),
-                    numeric: true,
-                    hint: copy.dateHint,
-                    helper: copy.dateHelp,
-                    validator: (v) => copy.parseDate(v ?? '') == null
-                        ? copy.invalidDate
-                        : null,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: ActivityDateField(
+                      fieldKey: const ValueKey('event-date'),
+                      controller: _date,
+                      copy: copy,
+                      enabled: !_busy,
+                    ),
                   ),
                   _field(
                     'event-time',

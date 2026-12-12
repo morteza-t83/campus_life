@@ -71,10 +71,24 @@ class _CourseDetailsState extends State<CourseDetails> {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: RecordText(
-          course.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
+        centerTitle: false,
+        toolbarHeight: 72,
+        title: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            RecordText(
+              course.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            RecordText(
+              '${copy.code} ${course.code} · ${course.instructor}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
         ),
         actions: [
           IconButton(

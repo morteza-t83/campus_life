@@ -58,10 +58,6 @@ class _CourseListState extends State<CourseList> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          copy.summary(courses.length, store.activeSemester?.totalCredits ?? 0),
-        ),
-        const SizedBox(height: 16),
         FilledButton.icon(
           key: const ValueKey('add-course'),
           onPressed: store.activeSemester == null

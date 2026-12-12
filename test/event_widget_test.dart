@@ -105,6 +105,16 @@ void main() {
       find.byKey(const ValueKey('event-title')),
       'Independent plan',
     );
+    await tester.tap(find.byTooltip('Date'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(DatePickerDialog),
+        matching: find.text('Cancel'),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.byKey(const ValueKey('event-date')),
       '2026/12/12',

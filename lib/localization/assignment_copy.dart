@@ -40,6 +40,8 @@ class AssignmentCopy extends CourseCopy {
   }
 
   String get questionsLabel => choose('تعداد سوالات', 'Question count');
+  String questionLabel(int index) =>
+      choose('سوال ${number(index)}', 'Question $index');
   String get checklistLabel => choose('فهرست کارها', 'Checklist');
   String get itemLabel => choose('کار جدید', 'New item');
   String get complete => choose('تکمیل تمرین', 'Complete assignment');

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../localization/assessment_copy.dart';
 import '../models/assessment.dart';
 import '../storage/semester_store.dart';
+import 'activity_date_field.dart';
 
 class AssessmentForm extends StatefulWidget {
   const AssessmentForm({
@@ -172,15 +173,14 @@ class _AssessmentFormState extends State<AssessmentForm> {
                         : (value) => setState(() => _type = value!),
                   ),
                   const SizedBox(height: 16),
-                  _field(
-                    'assessment-date',
-                    _date,
-                    widget.copy.choose('تاریخ', 'Date'),
-                    numeric: true,
-                    hint: widget.copy.dateHint,
-                    validator: (v) => widget.copy.parseDate(v ?? '') == null
-                        ? widget.copy.invalidDate
-                        : null,
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ActivityDateField(
+                      fieldKey: const ValueKey('assessment-date'),
+                      controller: _date,
+                      copy: widget.copy,
+                      enabled: !_busy,
+                    ),
                   ),
                   _field(
                     'assessment-time',
