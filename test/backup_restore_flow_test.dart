@@ -8,8 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'pin_lock_test.dart' show FakePinStorage;
-import 'reminder_test.dart' show FakeScheduler;
+import 'support/fake_pin_storage.dart';
+import 'support/fake_reminder_scheduler.dart';
 
 Future<void> _enterPin(WidgetTester tester, String pin) async {
   for (final digit in pin.split('')) {

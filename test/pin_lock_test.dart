@@ -1,24 +1,9 @@
 import 'dart:async';
 
 import 'package:campus_life/app/pin_lock.dart';
-import 'package:campus_life/storage/pin_lock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class FakePinStorage implements ProtectedPinStorage {
-  String? record;
-
-  Future<PinLock> open() async {
-    final lock = PinLock(this);
-    await lock.load();
-    return lock;
-  }
-
-  @override
-  Future<String?> read() async => record;
-
-  @override
-  Future<void> write(String value) async => record = value;
-}
+import 'support/fake_pin_storage.dart';
 
 void main() {
   test('a biometric result from before backgrounding cannot unlock', () async {

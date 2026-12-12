@@ -5,7 +5,6 @@ import 'dart:ui' as ui;
 import 'package:campus_life/app/campus_life_app.dart';
 import 'package:campus_life/forms/event_form.dart';
 import 'package:campus_life/localization/event_copy.dart';
-import 'package:campus_life/media/poster_picker.dart';
 import 'package:campus_life/models/event.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter/material.dart';
@@ -13,17 +12,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-late Uint8List png;
+import 'support/fake_poster_picker.dart';
 
-class FakePicker implements PosterPicker {
-  Uint8List? bytes;
-  bool fail = false;
-  @override
-  Future<Uint8List?> pick() async {
-    if (fail) throw StateError('Picker failed');
-    return bytes;
-  }
-}
+late Uint8List png;
 
 Future<void> settleSave(WidgetTester tester) async {
   for (var i = 0; i < 100; i++) {
@@ -95,7 +86,7 @@ void main() {
     await tester.pumpWidget(
       CampusLifeApp(
         openStore: () async => store,
-        posterPicker: FakePicker(),
+        posterPicker: FakePosterPicker(),
         now: () => DateTime(2026, 12, 12),
       ),
     );
@@ -204,7 +195,7 @@ void main() {
                 ),
               );
             });
-            final picker = FakePicker();
+            final picker = FakePosterPicker();
             final boundary = GlobalKey();
             await tester.pumpWidget(
               RepaintBoundary(
@@ -236,11 +227,11 @@ void main() {
             await tester.pumpAndSettle();
             await tapVisible(tester, find.text(copy.poster));
             expect(find.byType(Image), findsOneWidget);
-            picker.fail = true;
+            picker.fails = true;
             await tapVisible(tester, find.text(copy.poster));
             expect(find.text(copy.posterError), findsOneWidget);
             expect(find.byType(Image), findsOneWidget);
-            picker.fail = false;
+            picker.fails = false;
             picker.bytes = png;
             await tapVisible(tester, find.text(copy.poster));
             expect(find.text(copy.posterError), findsNothing);
