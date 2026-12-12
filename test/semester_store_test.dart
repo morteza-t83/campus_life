@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:campus_life/localization/semester_copy.dart';
+import 'package:campus_life/models/assignment.dart';
 import 'package:campus_life/storage/semester_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,6 +15,66 @@ void main() {
     file = File('${directory.path}/campus-life.json');
   });
   tearDown(() => directory.delete(recursive: true));
+
+  test(
+    'a new term preserves an immutable archived Course after reload',
+    () async {
+      final store = await SemesterStore.open(file);
+      final old = await store.createSemester(
+        title: 'Fall',
+        startDate: DateTime(2026, 9),
+        endDate: DateTime(2026, 12),
+      );
+      final course = await store.saveCourse(
+        title: 'Programming',
+        code: 'CS1',
+        instructor: 'Lee',
+        credits: 3,
+        colorHex: '#2563EB',
+      );
+      final assignment = Assignment(
+        id: store.newAssignmentId(),
+        courseId: course.id,
+        title: 'Unfinished work',
+        description: '',
+        createdAt: DateTime.utc(2026, 9),
+        deadline: DateTime.utc(2026, 11),
+        questionCount: 1,
+        items: const [AssignmentItem(id: '1', title: 'First question')],
+      );
+      await store.saveAssignment(assignment);
+      final next = await store.createSemester(
+        title: 'Spring',
+        startDate: DateTime(2027, 1),
+        endDate: DateTime(2027, 5),
+        archiveSemesterId: old.id,
+      );
+      final reopened = await SemesterStore.open(file);
+      expect(reopened.activeSemester?.id, next.id);
+      expect(reopened.activeCourses, isEmpty);
+      expect(reopened.semesters.first.isArchived, isTrue);
+      expect(reopened.semesters.first.totalCredits, 3);
+      expect(reopened.coursesForSemester(old.id).single.id, course.id);
+      final archivedAssignment = reopened.assignmentsFor(course.id).single;
+      expect(archivedAssignment.toJson(), assignment.toJson());
+      expect(archivedAssignment.isCompleted, isFalse);
+      await expectLater(
+        reopened.saveAssignment(archivedAssignment),
+        throwsStateError,
+      );
+      await expectLater(
+        reopened.saveCourse(
+          id: course.id,
+          title: 'Changed',
+          code: 'CS1',
+          instructor: 'Lee',
+          credits: 4,
+          colorHex: '#2563EB',
+        ),
+        throwsStateError,
+      );
+    },
+  );
 
   test('create, reconstruct, and recover the same active Semester', () async {
     final store = await SemesterStore.open(file);

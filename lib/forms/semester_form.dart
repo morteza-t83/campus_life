@@ -5,7 +5,13 @@ import '../storage/semester_store.dart';
 import 'semester_date_picker.dart';
 
 class SemesterForm extends StatefulWidget {
-  const SemesterForm({super.key, required this.store, required this.copy});
+  const SemesterForm({
+    super.key,
+    required this.store,
+    required this.copy,
+    this.archiveSemesterId,
+  });
+  final String? archiveSemesterId;
   final SemesterStore store;
   final SemesterCopy copy;
 
@@ -37,6 +43,7 @@ class _SemesterFormState extends State<SemesterForm> {
     });
     try {
       await widget.store.createSemester(
+        archiveSemesterId: widget.archiveSemesterId,
         title: _title.text,
         startDate: widget.copy.parseDate(_start.text)!,
         endDate: widget.copy.parseDate(_end.text)!,

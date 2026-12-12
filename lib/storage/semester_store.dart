@@ -119,9 +119,14 @@ class SemesterStore {
     });
   }).toList();
 
-  List<Course> get activeCourses => List.unmodifiable(
-    _courses.where((c) => c.semesterId == activeSemester?.id),
+  List<Course> get activeCourses => coursesForSemester(activeSemester?.id);
+
+  List<Course> coursesForSemester(String? semesterId) => List.unmodifiable(
+    _courses.where((course) => course.semesterId == semesterId),
   );
+
+  bool canEditCourse(String courseId) =>
+      course(courseId).semesterId == activeSemester?.id;
 
   Course course(String id) => _courses.firstWhere((c) => c.id == id);
 
@@ -172,8 +177,7 @@ class SemesterStore {
 
   Future<void> saveAssessment(Assessment assessment) async {
     if (_saving) throw StateError('A save is already in progress');
-    final owner = course(assessment.courseId);
-    if (owner.semesterId != activeSemester?.id) {
+    if (!canEditCourse(assessment.courseId)) {
       throw StateError('Cannot edit an Assessment outside the active Semester');
     }
     final updated = [...assessments];
@@ -203,8 +207,7 @@ class SemesterStore {
 
   Future<void> saveProject(Project project) async {
     if (_saving) throw StateError('A save is already in progress');
-    final owner = course(project.courseId);
-    if (owner.semesterId != activeSemester?.id) {
+    if (!canEditCourse(project.courseId)) {
       throw StateError('Cannot edit a Project outside the active Semester');
     }
     final index = _projects.indexWhere((item) => item.id == project.id);
@@ -245,8 +248,7 @@ class SemesterStore {
 
   Future<void> saveAssignment(Assignment assignment) async {
     if (_saving) throw StateError('A save is already in progress');
-    final owner = course(assignment.courseId);
-    if (owner.semesterId != activeSemester?.id) {
+    if (!canEditCourse(assignment.courseId)) {
       throw StateError('Cannot edit an Assignment outside the active Semester');
     }
     final updated = [...assignments];
@@ -410,8 +412,9 @@ class SemesterStore {
     required String title,
     required DateTime startDate,
     required DateTime endDate,
+    String? archiveSemesterId,
   }) async {
-    if (_saving || activeSemester != null) {
+    if (_saving || activeSemester?.id != archiveSemesterId) {
       throw StateError('Only one active Semester is allowed');
     }
     final semester = Semester(
@@ -421,7 +424,11 @@ class SemesterStore {
       endDate: endDate,
       createdAt: DateTime.now().toUtc(),
     );
-    final updated = [..._semesters, semester];
+    final updated = [
+      for (final existing in _semesters)
+        if (existing.id == archiveSemesterId) existing.archive() else existing,
+      semester,
+    ];
     final data = {
       ..._data,
       'semesters': updated.map((s) => s.toJson()).toList(),

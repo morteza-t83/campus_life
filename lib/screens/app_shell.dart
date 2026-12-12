@@ -84,7 +84,7 @@ class _AppShellState extends State<AppShell> {
   Future<void> _semester() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
-        builder: (context) => widget.store.activeSemester == null
+        builder: (context) => widget.store.semesters.isEmpty
             ? SemesterForm(store: widget.store, copy: copy)
             : SemesterScreen(store: widget.store, copy: copy),
       ),

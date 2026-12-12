@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'archived_course_notice.dart';
+
 import '../localization/assignment_copy.dart';
 import '../models/assignment.dart';
 import '../storage/semester_store.dart';
@@ -123,182 +125,187 @@ class _AssignmentFormState extends State<AssignmentForm> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_saving,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.assignment == null
-              ? widget.copy.addAssignment
-              : widget.copy.editAssignment,
+  Widget build(BuildContext context) {
+    if (!widget.store.canEditCourse(widget.courseId)) {
+      return ArchivedCourseNotice(persian: widget.copy.persian);
+    }
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.assignment == null
+                ? widget.copy.addAssignment
+                : widget.copy.editAssignment,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Form(
-              key: _form,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextFormField(
-                    key: const ValueKey('assignment-title'),
-                    controller: _title,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.titleLabel,
-                    ),
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? widget.copy.requiredField
-                        : null,
-                  ),
-                  TextFormField(
-                    key: const ValueKey('assignment-description'),
-                    controller: _description,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.descriptionLabel,
-                    ),
-                    maxLines: 3,
-                  ),
-                  TextFormField(
-                    key: const ValueKey('assignment-questions'),
-                    controller: _questions,
-                    keyboardType: TextInputType.number,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.questionsLabel,
-                    ),
-                    validator: (v) {
-                      final n = int.tryParse(
-                        widget.copy.normalizeDigits((v ?? '').trim()),
-                      );
-                      return n == null || n < 0
-                          ? widget.copy.invalidNumber
-                          : null;
-                    },
-                  ),
-                  TextFormField(
-                    key: const ValueKey('assignment-definition-date'),
-                    controller: _definitionDate,
-                    textDirection: TextDirection.ltr,
-                    keyboardType: TextInputType.datetime,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.definitionDate,
-                      hintText: widget.copy.dateHint,
-                    ),
-                    validator: (value) =>
-                        widget.copy.parseDate(value ?? '') == null
-                        ? widget.copy.invalidDate
-                        : null,
-                  ),
-                  TextFormField(
-                    key: const ValueKey('assignment-deadline'),
-                    controller: _deadlineDate,
-                    readOnly: _hasExtensions,
-                    textDirection: TextDirection.ltr,
-                    keyboardType: TextInputType.datetime,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.deadlineLabel,
-                      hintText: widget.copy.dateHint,
-                    ),
-                    validator: (value) =>
-                        widget.copy.parseDate(value ?? '') == null
-                        ? widget.copy.invalidDate
-                        : null,
-                  ),
-                  TextFormField(
-                    key: const ValueKey('assignment-deadline-time'),
-                    controller: _deadlineTime,
-                    readOnly: _hasExtensions,
-                    textDirection: TextDirection.ltr,
-                    keyboardType: TextInputType.datetime,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.deadlineTime,
-                      hintText: 'HH:mm',
-                    ),
-                    validator: (value) {
-                      final normalized = widget.copy.normalizeDigits(
-                        value ?? '',
-                      );
-                      final match = RegExp(r'^(\d{1,2}):(\d{2})$')
-                          .firstMatch(normalized);
-                      if (match == null ||
-                          int.parse(match[1]!) > 23 ||
-                          int.parse(match[2]!) > 59) {
-                        return widget.copy.invalidTime;
-                      }
-                      return null;
-                    },
-                  ),
-                  Text(
-                    widget.copy.checklistLabel,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  for (var i = 0; i < _items.length; i++)
-                    ListTile(
-                      title: Text(_items[i].title),
-                      trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => setState(() => _items.removeAt(i)),
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Form(
+                key: _form,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    TextFormField(
+                      key: const ValueKey('assignment-title'),
+                      controller: _title,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.titleLabel,
                       ),
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? widget.copy.requiredField
+                          : null,
                     ),
-                  TextButton.icon(
-                    key: const ValueKey('add-assignment-item'),
-                    icon: const Icon(Icons.add),
-                    label: Text(widget.copy.itemLabel),
-                    onPressed: () async {
-                      var title = '';
-                      final value = await showDialog<String>(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                          title: Text(widget.copy.itemLabel),
-                          content: TextField(
-                            key: const ValueKey('assignment-item-title'),
-                            onChanged: (value) => title = value,
-                            autofocus: true,
-                          ),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.pop(context),
-                              child: Text(widget.copy.cancel),
-                            ),
-                            TextButton(
-                              onPressed: () =>
-                                  Navigator.pop(context, title.trim()),
-                              child: Text(widget.copy.add),
-                            ),
-                          ],
+                    TextFormField(
+                      key: const ValueKey('assignment-description'),
+                      controller: _description,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.descriptionLabel,
+                      ),
+                      maxLines: 3,
+                    ),
+                    TextFormField(
+                      key: const ValueKey('assignment-questions'),
+                      controller: _questions,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.questionsLabel,
+                      ),
+                      validator: (v) {
+                        final n = int.tryParse(
+                          widget.copy.normalizeDigits((v ?? '').trim()),
+                        );
+                        return n == null || n < 0
+                            ? widget.copy.invalidNumber
+                            : null;
+                      },
+                    ),
+                    TextFormField(
+                      key: const ValueKey('assignment-definition-date'),
+                      controller: _definitionDate,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.datetime,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.definitionDate,
+                        hintText: widget.copy.dateHint,
+                      ),
+                      validator: (value) =>
+                          widget.copy.parseDate(value ?? '') == null
+                          ? widget.copy.invalidDate
+                          : null,
+                    ),
+                    TextFormField(
+                      key: const ValueKey('assignment-deadline'),
+                      controller: _deadlineDate,
+                      readOnly: _hasExtensions,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.datetime,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.deadlineLabel,
+                        hintText: widget.copy.dateHint,
+                      ),
+                      validator: (value) =>
+                          widget.copy.parseDate(value ?? '') == null
+                          ? widget.copy.invalidDate
+                          : null,
+                    ),
+                    TextFormField(
+                      key: const ValueKey('assignment-deadline-time'),
+                      controller: _deadlineTime,
+                      readOnly: _hasExtensions,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.datetime,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.deadlineTime,
+                        hintText: 'HH:mm',
+                      ),
+                      validator: (value) {
+                        final normalized = widget.copy.normalizeDigits(
+                          value ?? '',
+                        );
+                        final match = RegExp(r'^(\d{1,2}):(\d{2})$')
+                            .firstMatch(normalized);
+                        if (match == null ||
+                            int.parse(match[1]!) > 23 ||
+                            int.parse(match[2]!) > 59) {
+                          return widget.copy.invalidTime;
+                        }
+                        return null;
+                      },
+                    ),
+                    Text(
+                      widget.copy.checklistLabel,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    for (var i = 0; i < _items.length; i++)
+                      ListTile(
+                        title: Text(_items[i].title),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          onPressed: () => setState(() => _items.removeAt(i)),
                         ),
-                      );
-                      if (mounted && value != null && value.isNotEmpty) {
-                        setState(
-                          () => _items.add(
-                            AssignmentItem(
-                              id: widget.store.newAssignmentId(),
-                              title: value,
+                      ),
+                    TextButton.icon(
+                      key: const ValueKey('add-assignment-item'),
+                      icon: const Icon(Icons.add),
+                      label: Text(widget.copy.itemLabel),
+                      onPressed: () async {
+                        var title = '';
+                        final value = await showDialog<String>(
+                          context: context,
+                          builder: (context) => AlertDialog(
+                            title: Text(widget.copy.itemLabel),
+                            content: TextField(
+                              key: const ValueKey('assignment-item-title'),
+                              onChanged: (value) => title = value,
+                              autofocus: true,
                             ),
+                            actions: [
+                              TextButton(
+                                onPressed: () => Navigator.pop(context),
+                                child: Text(widget.copy.cancel),
+                              ),
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.pop(context, title.trim()),
+                                child: Text(widget.copy.add),
+                              ),
+                            ],
                           ),
                         );
-                      }
-                    },
-                  ),
-                  if (_error != null)
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                        if (mounted && value != null && value.isNotEmpty) {
+                          setState(
+                            () => _items.add(
+                              AssignmentItem(
+                                id: widget.store.newAssignmentId(),
+                                title: value,
+                              ),
+                            ),
+                          );
+                        }
+                      },
                     ),
-                  FilledButton(
-                    key: const ValueKey('save-assignment'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(widget.copy.saveAssignment),
-                  ),
-                ],
+                    if (_error != null)
+                      Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    FilledButton(
+                      key: const ValueKey('save-assignment'),
+                      onPressed: _saving ? null : _save,
+                      child: Text(widget.copy.saveAssignment),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -31,6 +31,7 @@ class CourseDetails extends StatefulWidget {
 
 class _CourseDetailsState extends State<CourseDetails> {
   int _tab = 0;
+  bool get editable => widget.store.canEditCourse(widget.courseId);
   ProjectCopy get projectCopy => ProjectCopy(widget.copy.persian);
 
   Future<void> _addProject() async {
@@ -91,23 +92,24 @@ class _CourseDetailsState extends State<CourseDetails> {
           ],
         ),
         actions: [
-          IconButton(
-            key: const ValueKey('edit-course'),
-            tooltip: copy.editCourse,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () async {
-              await Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => CourseForm(
-                    store: widget.store,
-                    copy: copy,
-                    course: course,
+          if (editable)
+            IconButton(
+              key: const ValueKey('edit-course'),
+              tooltip: copy.editCourse,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () async {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => CourseForm(
+                      store: widget.store,
+                      copy: copy,
+                      course: course,
+                    ),
                   ),
-                ),
-              );
-              if (mounted) setState(() {});
-            },
-          ),
+                );
+                if (mounted) setState(() {});
+              },
+            ),
         ],
       ),
       body: SafeArea(
@@ -242,24 +244,25 @@ class _CourseDetailsState extends State<CourseDetails> {
                           ]
                         : _tab == 1
                         ? [
-                            FilledButton.icon(
-                              key: const ValueKey('add-assignment'),
-                              onPressed: () async {
-                                await Navigator.push<void>(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AssignmentForm(
-                                      store: widget.store,
-                                      courseId: course.id,
-                                      copy: assignmentCopy,
+                            if (editable)
+                              FilledButton.icon(
+                                key: const ValueKey('add-assignment'),
+                                onPressed: () async {
+                                  await Navigator.push<void>(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => AssignmentForm(
+                                        store: widget.store,
+                                        courseId: course.id,
+                                        copy: assignmentCopy,
+                                      ),
                                     ),
-                                  ),
-                                );
-                                if (mounted) setState(() {});
-                              },
-                              icon: const Icon(Icons.add),
-                              label: Text(assignmentCopy.addAssignment),
-                            ),
+                                  );
+                                  if (mounted) setState(() {});
+                                },
+                                icon: const Icon(Icons.add),
+                                label: Text(assignmentCopy.addAssignment),
+                              ),
                             if (assignments.isEmpty) Text(copy.noActivities),
                             for (final assignment in assignments)
                               Material(
@@ -312,12 +315,13 @@ class _CourseDetailsState extends State<CourseDetails> {
                                 ),
                               ),
                             const SizedBox(height: 12),
-                            FilledButton.icon(
-                              key: const ValueKey('add-project'),
-                              onPressed: _addProject,
-                              icon: const Icon(Icons.add),
-                              label: Text(projectCopy.addProject),
-                            ),
+                            if (editable)
+                              FilledButton.icon(
+                                key: const ValueKey('add-project'),
+                                onPressed: _addProject,
+                                icon: const Icon(Icons.add),
+                                label: Text(projectCopy.addProject),
+                              ),
                           ]
                         : [
                             Icon(
@@ -366,23 +370,24 @@ class _CourseDetailsState extends State<CourseDetails> {
               style: Theme.of(context).textTheme.headlineMedium,
             ),
           ),
-          IconButton(
-            key: const ValueKey('add-assessment'),
-            tooltip: copy.add,
-            onPressed: () async {
-              await Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => AssessmentForm(
-                    store: widget.store,
-                    courseId: widget.courseId,
-                    copy: copy,
+          if (editable)
+            IconButton(
+              key: const ValueKey('add-assessment'),
+              tooltip: copy.add,
+              onPressed: () async {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => AssessmentForm(
+                      store: widget.store,
+                      courseId: widget.courseId,
+                      copy: copy,
+                    ),
                   ),
-                ),
-              );
-              if (mounted) setState(() {});
-            },
-            icon: const Icon(Icons.add),
-          ),
+                );
+                if (mounted) setState(() {});
+              },
+              icon: const Icon(Icons.add),
+            ),
         ],
       ),
       if (assessments.isEmpty) Text(copy.empty),

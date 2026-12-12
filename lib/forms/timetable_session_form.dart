@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'archived_course_notice.dart';
+
 import '../localization/semester_copy.dart';
 import '../models/timetable_session.dart';
 import '../localization/timetable_copy.dart';
@@ -115,94 +117,102 @@ class _TimetableSessionFormState extends State<TimetableSessionForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: Text(
-        widget.session == null
-            ? copy.choose('افزودن جلسه', 'Add session')
-            : copy.choose('ویرایش جلسه', 'Edit session'),
+  Widget build(BuildContext context) {
+    if (widget.session != null &&
+        !widget.store.canEditCourse(widget.session!.courseId)) {
+      return ArchivedCourseNotice(persian: widget.copy.persian);
+    }
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.session == null
+              ? copy.choose('افزودن جلسه', 'Add session')
+              : copy.choose('ویرایش جلسه', 'Edit session'),
+        ),
       ),
-    ),
-    body: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          DropdownButtonFormField<String>(
-            initialValue: _courseId,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: copy.choose('درس', 'Course'),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            DropdownButtonFormField<String>(
+              initialValue: _courseId,
+              isExpanded: true,
+              decoration: InputDecoration(
+                labelText: copy.choose('درس', 'Course'),
+              ),
+              items: [
+                for (final course in widget.store.activeCourses)
+                  DropdownMenuItem(value: course.id, child: Text(course.title)),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (value) {
+                      if (value == null) return;
+                      setState(() {
+                        if (_room.text ==
+                            widget.store.course(_courseId).defaultRoom) {
+                          _room.text = widget.store.course(value).defaultRoom;
+                        }
+                        _courseId = value;
+                      });
+                    },
             ),
-            items: [
-              for (final course in widget.store.activeCourses)
-                DropdownMenuItem(value: course.id, child: Text(course.title)),
-            ],
-            onChanged: _saving
-                ? null
-                : (value) {
-                    if (value == null) return;
-                    setState(() {
-                      if (_room.text ==
-                          widget.store.course(_courseId).defaultRoom) {
-                        _room.text = widget.store.course(value).defaultRoom;
-                      }
-                      _courseId = value;
-                    });
-                  },
-          ),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<int>(
-            initialValue: _weekday,
-            decoration: InputDecoration(
-              labelText: copy.choose('روز هفته', 'Weekday'),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              initialValue: _weekday,
+              decoration: InputDecoration(
+                labelText: copy.choose('روز هفته', 'Weekday'),
+              ),
+              items: [
+                for (final constDay in const [6, 7, 1, 2, 3, 4, 5])
+                  DropdownMenuItem(
+                    value: constDay,
+                    child: Text(timetableDay(copy, constDay)),
+                  ),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (value) {
+                      if (value != null) setState(() => _weekday = value);
+                    },
             ),
-            items: [
-              for (final constDay in const [6, 7, 1, 2, 3, 4, 5])
-                DropdownMenuItem(
-                  value: constDay,
-                  child: Text(timetableDay(copy, constDay)),
-                ),
-            ],
-            onChanged: _saving
-                ? null
-                : (value) {
-                    if (value != null) setState(() => _weekday = value);
-                  },
-          ),
-          ListTile(
-            title: Text(copy.choose('زمان شروع', 'Start time')),
-            trailing: Text(_time(_start).format(context)),
-            onTap: _saving ? null : () => _pickTime(start: true),
-          ),
-          ListTile(
-            title: Text(copy.choose('زمان پایان', 'End time')),
-            trailing: Text(_time(_end).format(context)),
-            onTap: _saving ? null : () => _pickTime(start: false),
-          ),
-          TextField(
-            controller: _room,
-            enabled: !_saving,
-            decoration: InputDecoration(labelText: copy.choose('کلاس', 'Room')),
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(copy.choose('تکرار هفتگی', 'Repeat weekly')),
-            value: _weekly,
-            onChanged: _saving
-                ? null
-                : (value) => setState(() => _weekly = value),
-          ),
-          if (_error case final error?)
-            Text(
-              error,
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ListTile(
+              title: Text(copy.choose('زمان شروع', 'Start time')),
+              trailing: Text(_time(_start).format(context)),
+              onTap: _saving ? null : () => _pickTime(start: true),
             ),
-          FilledButton(
-            onPressed: _saving ? null : _save,
-            child: Text(copy.choose('ذخیره', 'Save')),
-          ),
-        ],
+            ListTile(
+              title: Text(copy.choose('زمان پایان', 'End time')),
+              trailing: Text(_time(_end).format(context)),
+              onTap: _saving ? null : () => _pickTime(start: false),
+            ),
+            TextField(
+              controller: _room,
+              enabled: !_saving,
+              decoration: InputDecoration(
+                labelText: copy.choose('کلاس', 'Room'),
+              ),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(copy.choose('تکرار هفتگی', 'Repeat weekly')),
+              value: _weekly,
+              onChanged: _saving
+                  ? null
+                  : (value) => setState(() => _weekly = value),
+            ),
+            if (_error case final error?)
+              Text(
+                error,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            FilledButton(
+              onPressed: _saving ? null : _save,
+              child: Text(copy.choose('ذخیره', 'Save')),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

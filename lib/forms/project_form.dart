@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'archived_course_notice.dart';
+
 import '../localization/project_copy.dart';
 import '../models/project.dart';
 import '../storage/semester_store.dart';
@@ -72,73 +74,79 @@ class _ProjectFormState extends State<ProjectForm> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_saving,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.project == null
-              ? widget.copy.addProject
-              : widget.copy.editProject,
+  Widget build(BuildContext context) {
+    if (!widget.store.canEditCourse(widget.courseId)) {
+      return ArchivedCourseNotice(persian: widget.copy.persian);
+    }
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.project == null
+                ? widget.copy.addProject
+                : widget.copy.editProject,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Form(
-              key: _form,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextFormField(
-                    key: const ValueKey('project-title'),
-                    controller: _title,
-                    enabled: !_saving,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.projectTitle,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Form(
+                key: _form,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    TextFormField(
+                      key: const ValueKey('project-title'),
+                      controller: _title,
+                      enabled: !_saving,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.projectTitle,
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? widget.copy.requiredField
+                          : null,
                     ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? widget.copy.requiredField
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const ValueKey('project-description'),
-                    controller: _description,
-                    enabled: !_saving,
-                    maxLines: 4,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.description,
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-                  if (_error != null)
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const ValueKey('project-description'),
+                      controller: _description,
+                      enabled: !_saving,
+                      maxLines: 4,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.description,
                       ),
                     ),
-                  FilledButton(
-                    key: const ValueKey('save-project'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(
-                      _saving ? widget.copy.saving : widget.copy.saveProject,
+                    const SizedBox(height: 24),
+                    if (_error != null)
+                      Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    FilledButton(
+                      key: const ValueKey('save-project'),
+                      onPressed: _saving ? null : _save,
+                      child: Text(
+                        _saving ? widget.copy.saving : widget.copy.saveProject,
+                      ),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: _saving
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: Text(widget.copy.cancel),
-                  ),
-                ],
+                    TextButton(
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: Text(widget.copy.cancel),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

@@ -29,24 +29,25 @@ class _AssessmentDetailsState extends State<AssessmentDetails> {
       appBar: AppBar(
         title: RecordText(assessment.title),
         actions: [
-          IconButton(
-            key: const ValueKey('edit-assessment'),
-            tooltip: copy.editAssessment,
-            icon: const Icon(Icons.edit_outlined),
-            onPressed: () async {
-              await Navigator.of(context).push<void>(
-                MaterialPageRoute(
-                  builder: (_) => AssessmentForm(
-                    store: widget.store,
-                    courseId: assessment.courseId,
-                    copy: copy,
-                    assessment: assessment,
+          if (widget.store.canEditCourse(assessment.courseId))
+            IconButton(
+              key: const ValueKey('edit-assessment'),
+              tooltip: copy.editAssessment,
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: () async {
+                await Navigator.of(context).push<void>(
+                  MaterialPageRoute(
+                    builder: (_) => AssessmentForm(
+                      store: widget.store,
+                      courseId: assessment.courseId,
+                      copy: copy,
+                      assessment: assessment,
+                    ),
                   ),
-                ),
-              );
-              if (mounted) setState(() {});
-            },
-          ),
+                );
+                if (mounted) setState(() {});
+              },
+            ),
         ],
       ),
       body: SafeArea(

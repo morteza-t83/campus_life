@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'archived_course_notice.dart';
+
 import '../localization/course_copy.dart';
 import '../models/course.dart';
 import '../storage/semester_store.dart';
@@ -95,6 +97,10 @@ class _CourseFormState extends State<CourseForm> {
 
   @override
   Widget build(BuildContext context) {
+    final course = widget.course;
+    if (course != null && !widget.store.canEditCourse(course.id)) {
+      return ArchivedCourseNotice(persian: widget.copy.persian);
+    }
     final copy = widget.copy;
     final colors = {
       '#2563EB',
