@@ -1,8 +1,8 @@
 # CampusLife implementation tickets
 
-Published locally from the approved, refined breakdown. Tickets 01, 02, 03, and 04 were explicitly authorized and completed; see their verification records. Other tickets retain their recorded authorization and status.
+Tickets 01–24 are resolved. Tickets 25 and 26 are ready for agent work, and ticket 27 awaits triage. The individual records are the source for authorization, acceptance, and verification. New work requires explicit authorization.
 
-[Specification](../../docs/SPEC.md) · [Shared acceptance rules and coverage](../../docs/IMPLEMENTATION_TICKET_PROPOSAL.md) · [Tracker conventions](../../docs/agents/issue-tracker.md)
+[Specification](../../docs/SPEC.md) · [Shared acceptance rules, coverage, and publication history](../../docs/IMPLEMENTATION_TICKET_PROPOSAL.md) · [Tracker conventions](../../docs/agents/issue-tracker.md)
 
 Hard blockers are listed in each ticket. Recommended order is guidance only. Prioritize P0, then polished P1, then required P2; independent tickets within a priority can run in parallel after authorization. Conditional iOS work is P3 and does not block Android delivery.
 

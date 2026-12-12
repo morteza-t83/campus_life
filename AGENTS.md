@@ -9,7 +9,7 @@
 
 ## Scope and references
 
-The specification is approved; application implementation is on hold until explicitly requested. Keep documentation-only tasks limited to documentation.
+Consult the local ticket index and individual records for implementation status and verification evidence. New implementation and follow-up changes require explicit authorization. Keep documentation-only tasks limited to documentation.
 
 Read relevant documentation sections and source files, expanding only for dependencies or unresolved questions; avoid routine repository-wide inspections. Preserve assignment requirements, acceptance criteria, visual fidelity, and required validation.
 
@@ -26,7 +26,7 @@ Read relevant documentation sections and source files, expanding only for depend
 - Organize `lib/` by responsibility (`forms/`, `localization/`, `models/`, `screens/`, `storage/`, `theme/`). Keep small layers flat; add feature subdirectories such as `screens/courses/` when useful. Only application entry points belong directly under `lib/`; create directories as responsibilities emerge.
 - Choose the simplest adequate persistence/state approach; Riverpod and Drift are optional. Keep changes scoped to the ticket; avoid unrelated refactoring, unnecessary abstractions, and speculative framework changes.
 - Keep platform calls behind narrow, replaceable boundaries so domain rules, persistence, and application flows are testable on the host. Test fakes must not replace the required real production integrations.
-- Before screen implementation, complete Figcraft phone-frame rendering and font preparation, including Inter. Inspect only frames and nodes relevant to the ticket; reuse exported references when their design source is unchanged. Render or repeat visual comparisons only for changed visuals, stale references, or unresolved discrepancies, while covering required visual acceptance checks. Follow the typography guide; record design corrections instead of silently substituting visuals or fonts.
+- Use the existing [rendered FigCraft references](docs/design-reference/README.md) and [font setup](docs/TYPOGRAPHY.md) before changing screens. Inspect only frames and nodes relevant to the ticket; reuse exported references when their design source is unchanged. Render or repeat visual comparisons only for changed visuals, stale references, or unresolved discrepancies, while covering required visual acceptance checks. Follow the typography guide; record design corrections instead of silently substituting visuals or fonts.
 - Preserve Persian/English, RTL/LTR, date, theme, and responsive behavior when changing UI. Follow the specification for details rather than restating feature rules here.
 - Write communication and documentation in English. Keep product text localized as specified. Update the relevant documentation when an approved requirement or material decision changes.
 - Keep command output and progress reports concise; inspect detailed logs when needed to diagnose failures or uncertainty. Complete required skill workflows; repeat reviews only for new changes or unresolved findings.
@@ -39,7 +39,7 @@ Read relevant documentation sections and source files, expanding only for depend
 - Use lowercase, kebab-case branch names with an appropriate prefix: `feat`, `fix`, `refactor`, `test`, `docs`, `chore`, or `build`. Examples: `feat/06-course-management`, `fix/12-timetable-overlap`, `chore/02-font-setup`, `docs/update-readme`.
 - Always use Conventional Commits (`<type>[optional scope]: <description>`). Keep commits atomic, focused, and descriptive.
 - After completing a ticket, validate the changes, record validation evidence and update its status in the corresponding local ticket within the same branch, then commit using Conventional Commits. Inspect the staged diff for unnecessary files and secrets before committing any changes.
-- Push the working branch and open a pull request targeting `master`. Include the exact ticket ID for ticket-related work, an implementation summary, and validation results in the pull request. For work unrelated to tickets, state that no ticket applies.
+- Push the working branch and open or update the applicable pull request targeting `master`. Include the exact ticket ID for ticket-related work, an implementation summary, and validation results in the pull request. For work unrelated to tickets, state that no ticket applies.
 - Use Conventional Commits for pull request titles and ensure each title accurately describes the proposed changes.
 - Integrate pull requests into `master` using squash merging to maintain a clean, linear commit history. Ensure every squash commit message follows Conventional Commits and accurately describes the integrated changes.
 - Never merge pull requests without explicit user approval.

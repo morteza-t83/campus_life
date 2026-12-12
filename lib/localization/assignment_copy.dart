@@ -8,7 +8,6 @@ class AssignmentCopy extends CourseCopy {
   String get saveAssignment => choose('ذخیره تمرین', 'Save Assignment');
   String get definitionDate => choose('تاریخ تعریف', 'Definition date');
   String get deadlineTime => choose('ساعت مهلت', 'Deadline time');
-  String get invalidTime => choose('ساعت نامعتبر است', 'Enter a valid time');
   String get titleLabel => choose('عنوان تمرین', 'Assignment title');
   String get descriptionLabel => choose('توضیحات', 'Description');
   String get deadlineLabel => choose('مهلت', 'Deadline');
