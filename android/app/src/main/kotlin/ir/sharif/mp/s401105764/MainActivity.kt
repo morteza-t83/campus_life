@@ -12,9 +12,13 @@ import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
+import java.io.ByteArrayOutputStream
 
 class MainActivity : FlutterFragmentActivity() {
+    // Leave room for the channel payload, decoded JSON, and embedded media.
+    private val backupSizeLimit = Runtime.getRuntime().maxMemory() / 4
     private var pendingBackup: Pair<ByteArray, MethodChannel.Result>? = null
+    private var pendingRestore: MethodChannel.Result? = null
     private var selections: EventChannel.EventSink? = null
     private var pendingSelection: String? = null
     private var permissionResult: MethodChannel.Result? = null
@@ -38,13 +42,19 @@ class MainActivity : FlutterFragmentActivity() {
             }
         }
         MethodChannel(messenger, "campus_life/backup").setMethodCallHandler { call, result ->
-            if (call.method != "save") {
+            if (call.method == "pick") {
+                pickBackup(result)
+            } else if (call.method != "save") {
                 result.notImplemented()
-            } else if (pendingBackup != null) {
+            } else if (pendingBackup != null || pendingRestore != null) {
                 result.error("export_pending", null, null)
             } else {
                 try {
                     val bytes = requireNotNull(call.argument<ByteArray>("bytes"))
+                    if (bytes.size > backupSizeLimit) {
+                        result.error("backup_too_large", null, null)
+                        return@setMethodCallHandler
+                    }
                     val name = requireNotNull(call.argument<String>("name"))
                     val picker = Intent(Intent.ACTION_CREATE_DOCUMENT)
                         .addCategory(Intent.CATEGORY_OPENABLE)
@@ -77,6 +87,10 @@ class MainActivity : FlutterFragmentActivity() {
     @Deprecated("Uses the activity result API provided by FlutterFragmentActivity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == OPEN_BACKUP) {
+            readBackup(resultCode, data?.data)
+            return
+        }
         if (requestCode != CREATE_BACKUP) return
         val (bytes, result) = pendingBackup ?: return
         if (resultCode == RESULT_CANCELED) {
@@ -106,8 +120,68 @@ class MainActivity : FlutterFragmentActivity() {
         }.start()
     }
 
+    private fun pickBackup(result: MethodChannel.Result) {
+        if (pendingBackup != null || pendingRestore != null) {
+            result.error("backup_pending", null, null)
+            return
+        }
+        try {
+            // Some document providers label JSON as plain text or binary data.
+            val picker = Intent(Intent.ACTION_OPEN_DOCUMENT)
+                .addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("*/*")
+                .putExtra(
+                    Intent.EXTRA_MIME_TYPES,
+                    arrayOf("application/json", "text/plain", "application/octet-stream")
+                )
+            pendingRestore = result
+            startActivityForResult(picker, OPEN_BACKUP)
+        } catch (failure: Exception) {
+            pendingRestore = null
+            result.error("import_failed", failure.message, null)
+        }
+    }
+
+    private fun readBackup(resultCode: Int, source: Uri?) {
+        val result = pendingRestore ?: return
+        if (resultCode != RESULT_OK || source == null) {
+            pendingRestore = null
+            if (resultCode == RESULT_CANCELED) result.success(null)
+            else result.error("import_failed", null, null)
+            return
+        }
+        Thread {
+            val read = runCatching {
+                checkNotNull(contentResolver.openInputStream(source)).use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (output.size().toLong() + count > backupSizeLimit) throw BackupTooLarge()
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                }
+            }
+            runOnUiThread {
+                pendingRestore = null
+                read.fold(
+                    onSuccess = result::success,
+                    onFailure = {
+                        val code = if (it is BackupTooLarge) "backup_too_large" else "import_failed"
+                        result.error(code, it.message, null)
+                    }
+                )
+            }
+        }.start()
+    }
+
+    private class BackupTooLarge : Exception()
+
     private companion object {
         const val CREATE_BACKUP = 21
+        const val OPEN_BACKUP = 22
     }
 
     override fun onNewIntent(intent: Intent) {

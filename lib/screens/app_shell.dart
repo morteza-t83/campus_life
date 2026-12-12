@@ -482,8 +482,15 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           MaterialPageRoute(
             builder: (context) => DataManagementScreen(
               store: widget.store,
-              copy: copy,
+              copy: SemesterCopy(
+                Localizations.localeOf(context).languageCode == 'fa',
+              ),
               now: widget.now,
+              onRestored: () {
+                if (!mounted) return;
+                setState(() {});
+                widget.onPreferencesChanged();
+              },
             ),
           ),
         ),

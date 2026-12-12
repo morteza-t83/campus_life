@@ -43,7 +43,7 @@ class Event {
     'id': id,
     'title': title,
     'description': description,
-    'dateTime': dateTime.toIso8601String(),
+    'dateTime': dateTime.toUtc().toIso8601String(),
     'location': location,
     'organizer': organizer,
     'category': category.name,
@@ -54,7 +54,7 @@ class Event {
   factory Event.fromJson(Map<String, dynamic> json) => Event(
     id: json['id'] as String,
     title: json['title'] as String,
-    dateTime: DateTime.parse(json['dateTime'] as String),
+    dateTime: DateTime.parse(json['dateTime'] as String).toLocal(),
     description: json['description'] as String,
     location: json['location'] as String,
     organizer: json['organizer'] as String,

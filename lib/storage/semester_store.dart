@@ -12,6 +12,43 @@ import '../models/timetable_session.dart';
 import '../models/project.dart';
 import '../models/assignment.dart';
 import '../models/reminder_timing.dart';
+import '../models/activity.dart';
+import 'activity_sources.dart';
+import 'backup_validation.dart';
+
+const _backupVersion = 1;
+const _backupApplication = 'ir.sharif.mp.s401105764';
+const _backupCollections = [
+  'semesters',
+  'courses',
+  'timetableSessions',
+  'assignments',
+  'projects',
+  'assessments',
+  'events',
+];
+const _portableSettings = [
+  'locale',
+  'theme',
+  'weekStart',
+  'reminderDefault',
+  'reminderOverrides',
+];
+
+class ValidatedBackup {
+  ValidatedBackup._(SemesterStore snapshot)
+    : _data = snapshot._data,
+      _semesters = snapshot._semesters,
+      _courses = snapshot._courses,
+      _projects = snapshot._projects,
+      _profile = snapshot._profile;
+
+  final Map<String, dynamic> _data;
+  final List<Semester> _semesters;
+  final List<Course> _courses;
+  final List<Project> _projects;
+  final StudentProfile _profile;
+}
 
 class SemesterStore {
   SemesterStore._(
@@ -85,6 +122,10 @@ class SemesterStore {
         'semesters': <dynamic>[],
       };
     }
+    return _read(file, data);
+  }
+
+  static SemesterStore _read(File file, Map<String, dynamic> data) {
     final semesters = (data['semesters'] as List)
         .map((value) => Semester.fromJson(value as Map<String, dynamic>))
         .toList();
@@ -407,34 +448,127 @@ class SemesterStore {
     final preferences = data['settings'] as Map<String, dynamic>;
     // Allowlist portable preferences so device protection stays device-local.
     return const JsonEncoder.withIndent('  ').convert({
-      'version': 1,
-      'application': 'ir.sharif.mp.s401105764',
+      'version': _backupVersion,
+      'application': _backupApplication,
       'exportedAt': exportedAt.toUtc().toIso8601String(),
       'onboardingCompleted': !needsOnboarding,
       'settings': {
-        for (final key in [
-          'locale',
-          'theme',
-          'weekStart',
-          'reminderDefault',
-          'reminderOverrides',
-        ])
+        for (final key in _portableSettings)
           if (preferences.containsKey(key)) key: preferences[key],
       },
       'profile': StudentProfile.fromJson(
         data['profile'] as Map<String, dynamic>? ?? {},
       ).toJson(),
-      for (final key in [
-        'semesters',
-        'courses',
-        'timetableSessions',
-        'assignments',
-        'projects',
-        'assessments',
-        'events',
-      ])
-        key: data[key] ?? [],
+      for (final key in _backupCollections)
+        key: switch (key) {
+          'events' => events.map((item) => item.toJson()).toList(),
+          'assessments' => assessments.map((item) => item.toJson()).toList(),
+          _ => data[key] ?? [],
+        },
     });
+  }
+
+  Future<ValidatedBackup> validateBackup(List<int> bytes) async {
+    try {
+      final backup = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
+      if (backup['version'] is! int ||
+          backup['version'] != _backupVersion ||
+          backup['application'] != _backupApplication) {
+        throw const FormatException('Unsupported backup format');
+      }
+      validateBackupDate(backup['exportedAt']);
+      final settings = backup['settings'] as Map<String, dynamic>;
+      final weekStart = settings['weekStart'] as int?;
+      if (!['fa', 'en'].contains(settings['locale']) ||
+          !['light', 'dark', 'system'].contains(settings['theme']) ||
+          (weekStart != null && (weekStart < 1 || weekStart > 7))) {
+        throw const FormatException('Invalid backup preferences');
+      }
+      final defaultMinutes = settings['reminderDefault'] as int?;
+      validateBackupReminder(defaultMinutes);
+      final portable = <String, dynamic>{
+        'version': 1,
+        'onboardingCompleted': backup['onboardingCompleted'] as bool,
+        'settings': {
+          for (final key in _portableSettings)
+            if (settings.containsKey(key)) key: settings[key],
+        },
+        'profile': backup['profile'] as Map<String, dynamic>,
+        for (final key in _backupCollections) key: backup[key] as List,
+      };
+      final snapshot = _read(_file, portable);
+      validateBackupDates(portable);
+      final assignments = snapshot.assignments;
+      final events = snapshot.events;
+      for (final assignment in assignments) {
+        var previous = assignment.deadline;
+        for (final extension in assignment.extensions) {
+          if (!extension.deadline.isAfter(previous)) {
+            throw const FormatException('Invalid deadline extension history');
+          }
+          previous = extension.deadline;
+        }
+      }
+      final overrides =
+          settings['reminderOverrides'] as Map<String, dynamic>? ?? {};
+      final sources = {
+        for (final source in activitySources(
+          snapshot,
+          snapshot._courses.map((course) => course.id).toSet(),
+        ))
+          activityKey(source): source,
+      };
+      for (final key in overrides.keys) {
+        final source = sources[key];
+        if (source == null || source.type == ActivityType.event) {
+          throw const FormatException('Invalid Reminder override');
+        }
+      }
+      for (final entry in sources.entries) {
+        final source = entry.value;
+        final minutes = overrides.containsKey(entry.key)
+            ? overrides[entry.key] as int
+            : source.reminderMinutes ?? defaultMinutes;
+        validateBackupReminder(minutes, source.date);
+      }
+      if (snapshot.profile.image case final image?) {
+        await validateBackupImage(image);
+      }
+      for (final event in events) {
+        if (event.poster case final poster?) {
+          await validateBackupImage(base64Decode(poster));
+        }
+      }
+      // Re-serialize the known record fields before accepting an external file.
+      portable.addAll({
+        'profile': snapshot.profile.toJson(),
+        'semesters': snapshot._semesters.map((item) => item.toJson()).toList(),
+        'courses': snapshot._courses.map((item) => item.toJson()).toList(),
+        'timetableSessions': snapshot.timetableSessions
+            .map((item) => item.toJson())
+            .toList(),
+        'assignments': assignments.map((item) => item.toJson()).toList(),
+        'projects': snapshot._projects.map((item) => item.toJson()).toList(),
+        'assessments': snapshot.assessments
+            .map((item) => item.toJson())
+            .toList(),
+        'events': events.map((item) => item.toJson()).toList(),
+      });
+      return ValidatedBackup._(snapshot);
+    } on TypeError {
+      throw const FormatException('Invalid backup fields');
+    } on ArgumentError {
+      throw const FormatException('Invalid backup values');
+    }
+  }
+
+  Future<void> restoreBackup(ValidatedBackup backup) async {
+    if (_saving) throw StateError('A save is already in progress');
+    await _save(backup._data);
+    _semesters = backup._semesters;
+    _courses = backup._courses;
+    _projects = backup._projects;
+    _profile = backup._profile;
   }
 
   String newEventId() => _newId();
@@ -498,14 +632,21 @@ class SemesterStore {
 
   Future<void> _save(Map<String, dynamic> data) async {
     _saving = true;
+    final pending = File('${_file.path}.pending');
     try {
       await _file.parent.create(recursive: true);
-      final pending = File('${_file.path}.pending');
       await pending.writeAsString(jsonEncode(data), flush: true);
       await pending.rename(_file.path);
       _data = data;
       // Let save callers update their cached records before publishing.
       if (_changes.hasListener) Timer.run(() => _changes.add(null));
+    } on FileSystemException {
+      try {
+        if (await pending.exists()) await pending.delete();
+      } on FileSystemException {
+        // Keep the original write or rename failure for the caller.
+      }
+      rethrow;
     } finally {
       _saving = false;
     }
