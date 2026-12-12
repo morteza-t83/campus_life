@@ -34,3 +34,4 @@ Hard blockers are listed in each ticket. Recommended order is guidance only. Pri
 | [24: Restore by validated, confirmed, atomic replacement](issues/24-restore-by-validated-confirmed-atomic-replacement.md) | P2, C | 21, 22. |
 | [25: Preserve modest-effort iOS compatibility/configuration](issues/25-preserve-modest-effort-ios-compatibility-configuration.md) | P3, C* | 21, 23. |
 | [26: Verify required coverage and prepare Android delivery/presentation](issues/26-verify-required-coverage-and-prepare-android-delivery-presentation.md) | mandatory Android release gate, A/C; after P2 | 3, 14, 15, 17, 19, 23, 24. |
+| [27: Keep Project Phase deadlines on the selected calendar day](issues/27-project-phase-deadline-timezone.md) | P1, C | Pending triage. |
