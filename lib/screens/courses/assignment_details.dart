@@ -74,6 +74,7 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
   @override
   Widget build(BuildContext context) {
     final assignment = widget.store.assignment(widget.assignmentId);
+    final readOnly = !widget.store.canEditCourse(assignment.courseId);
     final copy = widget.copy;
     return Scaffold(
       appBar: AppBar(
@@ -82,7 +83,7 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
           IconButton(
             key: const ValueKey('edit-assignment'),
             tooltip: copy.editAssignment,
-            onPressed: _saving
+            onPressed: readOnly || _saving
                 ? null
                 : () async {
                     await Navigator.push<void>(
@@ -122,7 +123,7 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
                 ),
                 OutlinedButton.icon(
                   key: const ValueKey('extend-deadline'),
-                  onPressed: _saving
+                  onPressed: readOnly || _saving
                       ? null
                       : () async {
                           await showModalBottomSheet<void>(
@@ -172,13 +173,13 @@ class _AssignmentDetailsState extends State<AssignmentDetails> {
                     key: ValueKey('assignment-item-${assignment.items[i].id}'),
                     value: assignment.items[i].checked,
                     title: RecordText(assignment.items[i].title),
-                    onChanged: _saving
+                    onChanged: readOnly || _saving
                         ? null
                         : (value) => _check(assignment, i, value ?? false),
                   ),
                 FilledButton(
                   key: const ValueKey('toggle-assignment-completion'),
-                  onPressed: _saving
+                  onPressed: readOnly || _saving
                       ? null
                       : () => _update(
                           assignment.copyWith(

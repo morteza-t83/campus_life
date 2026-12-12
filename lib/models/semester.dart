@@ -32,6 +32,17 @@ class Semester {
   final int totalCredits;
   final double? gpa;
 
+  Semester archive() => Semester(
+    id: id,
+    title: title,
+    startDate: startDate,
+    endDate: endDate,
+    createdAt: createdAt,
+    isArchived: true,
+    totalCredits: totalCredits,
+    gpa: gpa,
+  );
+
   Map<String, Object?> toJson() => {
     'id': id,
     'title': title,

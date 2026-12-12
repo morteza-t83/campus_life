@@ -26,6 +26,7 @@ class ProjectDetails extends StatefulWidget {
 class _ProjectDetailsState extends State<ProjectDetails> {
   bool _saving = false;
   Project get project => widget.store.project(widget.projectId);
+  bool get readOnly => !widget.store.canEditCourse(project.courseId);
 
   Future<void> _editProject() async {
     await Navigator.of(context).push<String>(
@@ -88,7 +89,7 @@ class _ProjectDetailsState extends State<ProjectDetails> {
           IconButton(
             key: const ValueKey('edit-project'),
             tooltip: widget.copy.editProject,
-            onPressed: _saving ? null : _editProject,
+            onPressed: readOnly || _saving ? null : _editProject,
             icon: const Icon(Icons.edit_outlined),
           ),
         ],
@@ -151,7 +152,7 @@ class _ProjectDetailsState extends State<ProjectDetails> {
                             IconButton(
                               key: ValueKey('phase-up-$index'),
                               tooltip: widget.copy.moveEarlier,
-                              onPressed: _saving || index == 0
+                              onPressed: readOnly || _saving || index == 0
                                   ? null
                                   : () => _move(index, -1),
                               icon: const Icon(Icons.arrow_upward),
@@ -160,7 +161,9 @@ class _ProjectDetailsState extends State<ProjectDetails> {
                               key: ValueKey('phase-down-$index'),
                               tooltip: widget.copy.moveLater,
                               onPressed:
-                                  _saving || index == current.phases.length - 1
+                                  readOnly ||
+                                      _saving ||
+                                      index == current.phases.length - 1
                                   ? null
                                   : () => _move(index, 1),
                               icon: const Icon(Icons.arrow_downward),
@@ -173,7 +176,7 @@ class _ProjectDetailsState extends State<ProjectDetails> {
                 const SizedBox(height: 12),
                 FilledButton.icon(
                   key: const ValueKey('add-phase'),
-                  onPressed: _saving ? null : () => _phase(),
+                  onPressed: readOnly || _saving ? null : () => _phase(),
                   icon: const Icon(Icons.add),
                   label: Text(widget.copy.addPhase),
                 ),
@@ -207,6 +210,7 @@ class ProjectPhaseDetails extends StatefulWidget {
 class _ProjectPhaseDetailsState extends State<ProjectPhaseDetails> {
   bool _saving = false;
   Project get project => widget.store.project(widget.projectId);
+  bool get readOnly => !widget.store.canEditCourse(project.courseId);
   ProjectPhase get phase =>
       project.phases.firstWhere((p) => p.id == widget.phaseId);
 
@@ -275,7 +279,7 @@ class _ProjectPhaseDetailsState extends State<ProjectPhaseDetails> {
           IconButton(
             key: const ValueKey('edit-phase'),
             tooltip: widget.copy.editPhase,
-            onPressed: _saving
+            onPressed: readOnly || _saving
                 ? null
                 : () async {
                     await Navigator.of(context).push<String>(
@@ -327,14 +331,14 @@ class _ProjectPhaseDetailsState extends State<ProjectPhaseDetails> {
                     key: ValueKey('phase-task-$index'),
                     value: current.tasks[index].isChecked,
                     title: RecordText(current.tasks[index].title),
-                    onChanged: _saving
+                    onChanged: readOnly || _saving
                         ? null
                         : (value) => _check(index, value ?? false),
                   ),
                 const SizedBox(height: 20),
                 FilledButton(
                   key: const ValueKey('toggle-phase-completion'),
-                  onPressed: _saving
+                  onPressed: readOnly || _saving
                       ? null
                       : () => _save(
                           current.copyWith(isCompleted: !current.isCompleted),

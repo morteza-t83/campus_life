@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'archived_course_notice.dart';
+
 import '../localization/assessment_copy.dart';
 import '../models/assessment.dart';
 import '../storage/semester_store.dart';
@@ -130,125 +132,130 @@ class _AssessmentFormState extends State<AssessmentForm> {
   );
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_busy,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.assessment == null
-              ? widget.copy.add
-              : widget.copy.editAssessment,
+  Widget build(BuildContext context) {
+    if (!widget.store.canEditCourse(widget.courseId)) {
+      return ArchivedCourseNotice(persian: widget.copy.persian);
+    }
+    return PopScope(
+      canPop: !_busy,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            widget.assessment == null
+                ? widget.copy.add
+                : widget.copy.editAssessment,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Form(
-              key: _form,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  _field(
-                    'assessment-title',
-                    _title,
-                    widget.copy.title,
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? widget.copy.requiredField
-                        : null,
-                  ),
-                  DropdownButtonFormField<AssessmentType>(
-                    key: const ValueKey('assessment-type'),
-                    initialValue: _type,
-                    decoration: InputDecoration(labelText: widget.copy.type),
-                    items: [
-                      for (final type in AssessmentType.values)
-                        DropdownMenuItem(
-                          value: type,
-                          child: Text(widget.copy.typeName(type)),
-                        ),
-                    ],
-                    onChanged: _busy
-                        ? null
-                        : (value) => setState(() => _type = value!),
-                  ),
-                  const SizedBox(height: 16),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ActivityDateField(
-                      fieldKey: const ValueKey('assessment-date'),
-                      controller: _date,
-                      copy: widget.copy,
-                      enabled: !_busy,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Form(
+                key: _form,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    _field(
+                      'assessment-title',
+                      _title,
+                      widget.copy.title,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? widget.copy.requiredField
+                          : null,
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ActivityTimeField(
-                      fieldKey: const ValueKey('assessment-time'),
-                      controller: _time,
-                      copy: widget.copy,
-                      label: widget.copy.time,
-                      enabled: !_busy,
+                    DropdownButtonFormField<AssessmentType>(
+                      key: const ValueKey('assessment-type'),
+                      initialValue: _type,
+                      decoration: InputDecoration(labelText: widget.copy.type),
+                      items: [
+                        for (final type in AssessmentType.values)
+                          DropdownMenuItem(
+                            value: type,
+                            child: Text(widget.copy.typeName(type)),
+                          ),
+                      ],
+                      onChanged: _busy
+                          ? null
+                          : (value) => setState(() => _type = value!),
                     ),
-                  ),
-                  _field(
-                    'assessment-location',
-                    _location,
-                    widget.copy.location,
-                    validator: (v) => v == null || v.trim().isEmpty
-                        ? widget.copy.requiredField
-                        : null,
-                  ),
-                  _field('assessment-seat', _seat, widget.copy.seat),
-                  _field(
-                    'assessment-topics',
-                    _topics,
-                    widget.copy.topics,
-                    lines: 3,
-                  ),
-                  _field(
-                    'assessment-notes',
-                    _notes,
-                    widget.copy.notes,
-                    lines: 3,
-                  ),
-                  _field(
-                    'assessment-preparation',
-                    _preparation,
-                    widget.copy.preparation,
-                    numeric: true,
-                    validator: (v) {
-                      final number = int.tryParse(
-                        widget.copy.normalizeDigits((v ?? '').trim()),
-                      );
-                      return number == null || number < 0 || number > 100
-                          ? widget.copy.preparationError
-                          : null;
-                    },
-                  ),
-                  if (_error != null)
-                    Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                    const SizedBox(height: 16),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: ActivityDateField(
+                        fieldKey: const ValueKey('assessment-date'),
+                        controller: _date,
+                        copy: widget.copy,
+                        enabled: !_busy,
                       ),
                     ),
-                  FilledButton(
-                    key: const ValueKey('save-assessment'),
-                    onPressed: _busy ? null : _save,
-                    child: Text(
-                      _busy
-                          ? widget.copy.choose('در حال ذخیره', 'Saving')
-                          : widget.copy.save,
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: ActivityTimeField(
+                        fieldKey: const ValueKey('assessment-time'),
+                        controller: _time,
+                        copy: widget.copy,
+                        label: widget.copy.time,
+                        enabled: !_busy,
+                      ),
                     ),
-                  ),
-                ],
+                    _field(
+                      'assessment-location',
+                      _location,
+                      widget.copy.location,
+                      validator: (v) => v == null || v.trim().isEmpty
+                          ? widget.copy.requiredField
+                          : null,
+                    ),
+                    _field('assessment-seat', _seat, widget.copy.seat),
+                    _field(
+                      'assessment-topics',
+                      _topics,
+                      widget.copy.topics,
+                      lines: 3,
+                    ),
+                    _field(
+                      'assessment-notes',
+                      _notes,
+                      widget.copy.notes,
+                      lines: 3,
+                    ),
+                    _field(
+                      'assessment-preparation',
+                      _preparation,
+                      widget.copy.preparation,
+                      numeric: true,
+                      validator: (v) {
+                        final number = int.tryParse(
+                          widget.copy.normalizeDigits((v ?? '').trim()),
+                        );
+                        return number == null || number < 0 || number > 100
+                            ? widget.copy.preparationError
+                            : null;
+                      },
+                    ),
+                    if (_error != null)
+                      Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    FilledButton(
+                      key: const ValueKey('save-assessment'),
+                      onPressed: _busy ? null : _save,
+                      child: Text(
+                        _busy
+                            ? widget.copy.choose('در حال ذخیره', 'Saving')
+                            : widget.copy.save,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

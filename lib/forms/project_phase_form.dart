@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'archived_course_notice.dart';
+
 import '../localization/project_copy.dart';
 import '../models/project.dart';
 import '../storage/semester_store.dart';
@@ -96,143 +98,151 @@ class _ProjectPhaseFormState extends State<ProjectPhaseForm> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !_saving,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _original == null ? widget.copy.addPhase : widget.copy.editPhase,
+  Widget build(BuildContext context) {
+    if (!widget.store.canEditCourse(
+      widget.store.project(widget.projectId).courseId,
+    )) {
+      return ArchivedCourseNotice(persian: widget.copy.persian);
+    }
+    return PopScope(
+      canPop: !_saving,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(
+            _original == null ? widget.copy.addPhase : widget.copy.editPhase,
+          ),
         ),
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: Form(
-              key: _form,
-              child: ListView(
-                padding: const EdgeInsets.all(16),
-                children: [
-                  TextFormField(
-                    key: const ValueKey('phase-title'),
-                    controller: _title,
-                    enabled: !_saving,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.phaseTitle,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 600),
+              child: Form(
+                key: _form,
+                child: ListView(
+                  padding: const EdgeInsets.all(16),
+                  children: [
+                    TextFormField(
+                      key: const ValueKey('phase-title'),
+                      controller: _title,
+                      enabled: !_saving,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.phaseTitle,
+                      ),
+                      validator: (value) =>
+                          value == null || value.trim().isEmpty
+                          ? widget.copy.requiredField
+                          : null,
                     ),
-                    validator: (value) => value == null || value.trim().isEmpty
-                        ? widget.copy.requiredField
-                        : null,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const ValueKey('phase-description'),
-                    controller: _description,
-                    enabled: !_saving,
-                    maxLines: 3,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.description,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const ValueKey('phase-deadline'),
-                    controller: _deadline,
-                    enabled: !_saving,
-                    textDirection: TextDirection.ltr,
-                    keyboardType: TextInputType.datetime,
-                    decoration: InputDecoration(
-                      labelText: widget.copy.deadline,
-                      hintText: widget.copy.dateHint,
-                      helperText: widget.copy.dateHelp,
-                    ),
-                    validator: (value) =>
-                        widget.copy.parseDate(value ?? '') == null
-                        ? widget.copy.invalidDate
-                        : null,
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    widget.copy.tasks,
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  for (var index = 0; index < _taskIds.length; index++)
-                    Padding(
-                      key: ValueKey('task-row-${_taskIds[index]}'),
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextFormField(
-                              key: ValueKey('task-title-$index'),
-                              controller: _taskTitles[index],
-                              enabled: !_saving,
-                              decoration: InputDecoration(
-                                labelText: widget.copy.taskTitle,
-                              ),
-                              validator: (value) =>
-                                  value == null || value.trim().isEmpty
-                                  ? widget.copy.requiredField
-                                  : null,
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: widget.copy.choose(
-                              'حذف کار',
-                              'Remove task',
-                            ),
-                            onPressed: _saving
-                                ? null
-                                : () => setState(() {
-                                    _taskIds.removeAt(index);
-                                    _taskChecks.removeAt(index);
-                                    _taskTitles.removeAt(index).dispose();
-                                  }),
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                        ],
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const ValueKey('phase-description'),
+                      controller: _description,
+                      enabled: !_saving,
+                      maxLines: 3,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.description,
                       ),
                     ),
-                  TextButton.icon(
-                    key: const ValueKey('add-phase-task'),
-                    onPressed: _saving
-                        ? null
-                        : () => setState(() {
-                            _taskIds.add(widget.store.newProjectId());
-                            _taskChecks.add(false);
-                            _taskTitles.add(RecordTextController());
-                          }),
-                    icon: const Icon(Icons.add),
-                    label: Text(widget.copy.addTask),
-                  ),
-                  if (_error != null)
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      key: const ValueKey('phase-deadline'),
+                      controller: _deadline,
+                      enabled: !_saving,
+                      textDirection: TextDirection.ltr,
+                      keyboardType: TextInputType.datetime,
+                      decoration: InputDecoration(
+                        labelText: widget.copy.deadline,
+                        hintText: widget.copy.dateHint,
+                        helperText: widget.copy.dateHelp,
+                      ),
+                      validator: (value) =>
+                          widget.copy.parseDate(value ?? '') == null
+                          ? widget.copy.invalidDate
+                          : null,
+                    ),
+                    const SizedBox(height: 24),
                     Text(
-                      _error!,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
+                      widget.copy.tasks,
+                      style: Theme.of(context).textTheme.headlineMedium,
+                    ),
+                    const SizedBox(height: 8),
+                    for (var index = 0; index < _taskIds.length; index++)
+                      Padding(
+                        key: ValueKey('task-row-${_taskIds[index]}'),
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextFormField(
+                                key: ValueKey('task-title-$index'),
+                                controller: _taskTitles[index],
+                                enabled: !_saving,
+                                decoration: InputDecoration(
+                                  labelText: widget.copy.taskTitle,
+                                ),
+                                validator: (value) =>
+                                    value == null || value.trim().isEmpty
+                                    ? widget.copy.requiredField
+                                    : null,
+                              ),
+                            ),
+                            IconButton(
+                              tooltip: widget.copy.choose(
+                                'حذف کار',
+                                'Remove task',
+                              ),
+                              onPressed: _saving
+                                  ? null
+                                  : () => setState(() {
+                                      _taskIds.removeAt(index);
+                                      _taskChecks.removeAt(index);
+                                      _taskTitles.removeAt(index).dispose();
+                                    }),
+                              icon: const Icon(Icons.remove_circle_outline),
+                            ),
+                          ],
+                        ),
+                      ),
+                    TextButton.icon(
+                      key: const ValueKey('add-phase-task'),
+                      onPressed: _saving
+                          ? null
+                          : () => setState(() {
+                              _taskIds.add(widget.store.newProjectId());
+                              _taskChecks.add(false);
+                              _taskTitles.add(RecordTextController());
+                            }),
+                      icon: const Icon(Icons.add),
+                      label: Text(widget.copy.addTask),
+                    ),
+                    if (_error != null)
+                      Text(
+                        _error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    const SizedBox(height: 16),
+                    FilledButton(
+                      key: const ValueKey('save-phase'),
+                      onPressed: _saving ? null : _save,
+                      child: Text(
+                        _saving ? widget.copy.saving : widget.copy.savePhase,
                       ),
                     ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    key: const ValueKey('save-phase'),
-                    onPressed: _saving ? null : _save,
-                    child: Text(
-                      _saving ? widget.copy.saving : widget.copy.savePhase,
+                    TextButton(
+                      onPressed: _saving
+                          ? null
+                          : () => Navigator.of(context).pop(),
+                      child: Text(widget.copy.cancel),
                     ),
-                  ),
-                  TextButton(
-                    onPressed: _saving
-                        ? null
-                        : () => Navigator.of(context).pop(),
-                    child: Text(widget.copy.cancel),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
